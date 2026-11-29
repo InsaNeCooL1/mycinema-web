@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 
+window.loadScript('src/watch-history.js');
+
 /* Тести повного циклу reconcileWithCloud без реального Supabase.
    Мок імітуєuser_library + profiles і записує відправлені рядки. */
 
@@ -114,5 +116,29 @@ describe('reconcileWithCloud — втрати даних бути не пови�
     await window.reconcileWithCloud();
 
     expect(window._dirtyItems.has('movie-d')).toBe(true);
+  });
+
+  it('історія перегляду синхронізується через profiles.settings', async () => {
+    localStorage.setItem(window.MCWH.KEY, JSON.stringify({
+      ts: Date.now(),
+      sessions: [{ id: 'local', title: 'Локальний', ts: 1, seconds: 30, position: 120 }],
+      resume: {}
+    }));
+    const spy = mockSupabase({
+      profile: {
+        settings: {
+          watchHistory: {
+            ts: Date.now(),
+            sessions: [{ id: 'cloud', title: 'Хмарний', ts: 2, seconds: 60, position: 240 }],
+            resume: {}
+          }
+        }
+      }
+    });
+
+    await window.reconcileWithCloud();
+
+    const sent = spy.profileRows[0].settings.watchHistory;
+    expect(sent.sessions.map(s => s.id).sort()).toEqual(['cloud', 'local']);
   });
 });

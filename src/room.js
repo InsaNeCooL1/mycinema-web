@@ -242,6 +242,13 @@
     if (!/^https?:\/\//i.test(u)) return; // лише http(s), нічого іншого від кімнати не приймаємо
     var title = String(m.title || (card && card.title) || '');
     var player = String(m.player || '');
+    /* Той самий ключ позиції, що й у вбудованому плеєрі: <key>|s<S>|e<E>. */
+    var baseKey = String(m.key || (card && card.key) || title || 'Кімната');
+    var season = parseInt(m.season, 10) || 0;
+    var episode = parseInt(m.episode, 10) || 0;
+    var resumeKey = baseKey + '|s' + season + '|e' + episode;
+    var part = (season || episode) ? 'S' + season + 'E' + String(episode).padStart(2, '0') : '';
+    var source = player || 'торрент';
     var P = extPlugin();
     if (P && typeof P.open === 'function') {
       P.open({ url: u, title: title, player: player }).then(function (r) {
@@ -257,13 +264,19 @@
     // У браузері відкриваємо окрему вкладку з плеєром — кімната лишається видною.
     try {
       var page = new URL('player.html?src=' + encodeURIComponent(u) +
-        '&title=' + encodeURIComponent(title || 'Кімната'), location.href).href;
+        '&title=' + encodeURIComponent(title || 'Кімната') +
+        '&key=' + encodeURIComponent(baseKey) +
+        '&season=' + season + '&episode=' + episode +
+        '&source=' + encodeURIComponent(source), location.href).href;
       var popup = window.open(page, '_blank');
       if (popup) return;
     } catch (e) {}
     // Якщо браузер заблокував popup — граємо убудованим оверлеєм.
     if (typeof window.mcStreamsOpen === 'function') {
-      window.mcStreamsOpen(u, title || 'Кімната');
+      window.mcStreamsOpen(u, title || 'Кімната', {
+        key: baseKey, part: part, source: source, resumeKey: resumeKey,
+        type: (card && card.type) || ''
+      });
       return;
     }
     if (copyText(u)) toast('URL потоку скопійовано');

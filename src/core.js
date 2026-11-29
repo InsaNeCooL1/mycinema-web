@@ -897,6 +897,7 @@ function mergeCloudExtras(cloud) {
 
   if (cloud.appearance) applyCloudAppearance(cloud.appearance);
   if (cloud.online) { if (applyCloudOnline(cloud.online)) changed = true; }
+  if (cloud.watchHistory && window.MCWH && window.MCWH.mergeCloud(cloud.watchHistory)) changed = true;
 
   return changed;
 }
@@ -1100,7 +1101,8 @@ async function reconcileWithCloud() {
       actorAdjustTs,
       appearance: getAppearancePayload(),
       deleted: libTombstones,
-      online: getOnlineConfig()
+      online: getOnlineConfig(),
+      watchHistory: window.MCWH ? window.MCWH.getCloud() : null
     },
     updated_at: new Date().toISOString()
   });

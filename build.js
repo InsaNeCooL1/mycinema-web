@@ -6,6 +6,7 @@ const esbuild = require('esbuild');
 // ⚠️ Порядок ТОЧНО як у index.html — критично, бо скрипти залежать один від одного
 const SRC_FILES = [
   'src/config.js',
+  'src/watch-history.js',
   'src/core.js',
   'src/api.js',
   'src/title-logos.js',

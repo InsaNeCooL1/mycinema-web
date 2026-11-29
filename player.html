@@ -95,6 +95,7 @@
     </div>
   </div>
 </div>
+<script src="src/watch-history.js"></script>
 <script src="src/player-overlay.js"></script>
 <script src="src/player-controls.js?v=2"></script>
 <script>
@@ -103,6 +104,16 @@
   var params = new URLSearchParams(location.search);
   var src = params.get('src') || '';
   var title = params.get('title') || 'MyCinema';
+  /* Історія перегляду: ключ тайтлу + серія/серія і джерело приходять із кімнати. */
+  var whKey = params.get('key') || '';
+  var whSeason = parseInt(params.get('season'), 10) || 0;
+  var whEpisode = parseInt(params.get('episode'), 10) || 0;
+  var whSource = params.get('source') || 'торрент';
+  var whPart = (whSeason || whEpisode)
+    ? 'S' + whSeason + 'E' + String(whEpisode).padStart(2, '0') : '';
+  var resumeKey = whKey ? (whKey + '|s' + whSeason + '|e' + whEpisode) : '';
+  var whId = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 9);
+  var whWatchedMs = 0, whPlayAt = 0, whRecorded = false, lastWhSave = 0;
   var variants = [];
   try { variants = JSON.parse(params.get('playlist') || '[]') || []; } catch (e) {}
   if (!variants.length && src) {
@@ -128,8 +139,64 @@
   var hideTimer = null;
   var loaderHidden = false;
   var hlsInstance = null, statsStarted = false, pendingSeek = 0;
+  /* Продовження з останньої позиції: для fMP4 міняємо ?start=, для HLS/MP4 —
+     звичайний pendingSeek, який застосовується після loadedmetadata. */
+  var resumeAt = 0;
+  if (resumeKey && window.MCWH) {
+    resumeAt = window.MCWH.getResume(resumeKey);
+    if (resumeAt > 15) {
+      if (isFragmented(src)) {
+        try {
+          var ru = new URL(src, location.href);
+          ru.searchParams.set('start', String(resumeAt));
+          src = ru.href;
+        } catch (e) {}
+      } else {
+        pendingSeek = resumeAt;
+      }
+    }
+  }
   var streamStart = 0; // зсув часу для fMP4 з ?start=: video.currentTime рахується з 0
   var absoluteTimestamps = false; // чи приходить fMP4 вже з абсолютними timestamps
+
+  /* ---- Історія перегляду: позиція + реально відтворені секунди ---- */
+  function whPosition() {
+    if (!window.MCWH) return 0;
+    var t = Math.floor(video.currentTime || 0);
+    if (isFragmented(src) && !absoluteTimestamps) t = Math.floor(streamStart + t);
+    return Math.max(0, t);
+  }
+  function whDuration() {
+    var d = sourceDuration(src) || 0;
+    if (!d && isFinite(video.duration)) d = video.duration;
+    return Math.floor(d || 0);
+  }
+  function whFlush() {
+    if (whPlayAt) { whWatchedMs += Date.now() - whPlayAt; whPlayAt = 0; }
+  }
+  function whSave() {
+    if (window.MCWH && resumeKey) window.MCWH.setResume(resumeKey, whPosition(), whDuration());
+  }
+  function whRecord() {
+    if (whRecorded || !window.MCWH || !whKey) return;
+    whFlush();
+    if (whWatchedMs < 3000) return; // фіксуємо саме перегляд, а не відкриття вкладки
+    whRecorded = true;
+    whSave();
+    window.MCWH.record({
+      id: whId, key: whKey, title: title, part: whPart, source: whSource,
+      seconds: Math.floor(whWatchedMs / 1000), position: whPosition(), duration: whDuration()
+    });
+  }
+  video.addEventListener('play', function () { if (!whPlayAt) whPlayAt = Date.now(); });
+  video.addEventListener('pause', function () { whFlush(); whSave(); });
+  video.addEventListener('ended', function () { whFlush(); whSave(); whRecord(); });
+  video.addEventListener('timeupdate', function () {
+    var now = Date.now();
+    if (now - lastWhSave > 5000) { lastWhSave = now; whSave(); }
+  });
+  window.addEventListener('pagehide', whRecord);
+  window.addEventListener('beforeunload', whRecord);
 
   function isFragmented(u) {
     try { return /\/stream\/?$/.test(new URL(u || src, location.href).pathname); }
@@ -432,7 +499,7 @@
         onSeek: isFragmented(src) ? seekFragmented : null,
         onMenu: overlay && overlay.hasOptions() ? function () { overlay.toggle(); } : null,
         onFullscreen: toggleFullscreen,
-        onBack: function () { window.close(); }
+        onBack: function () { whRecord(); window.close(); }
       });
     }
     setTitle(variants[0]);

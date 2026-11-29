@@ -333,6 +333,9 @@ function openAccountMenu(evt) {
     return b;
   }
 
+  menu.appendChild(mkItem('Історія перегляду', '', function() {
+    if (typeof openWatchHistoryModal === 'function') openWatchHistoryModal();
+  }));
   menu.appendChild(mkItem('Вийти', '', function() {
     if (typeof logoutUser === 'function') logoutUser();
   }));

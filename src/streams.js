@@ -63,11 +63,14 @@
 
   function getResumePos(resumeKey) {
     if (!resumeKey) return 0;
+    /* Позиції тепер живуть в історії перегляду й синхронізуються з акаунтом. */
+    if (window.MCWH) return window.MCWH.getResume(resumeKey);
     var r = readJsonStore(RESUME_KEY)[resumeKey];
     return r && r.t > 15 ? r.t : 0;
   }
   function saveResumePos(resumeKey, t, duration) {
     if (!resumeKey) return;
+    if (window.MCWH) { window.MCWH.setResume(resumeKey, t, duration); return; }
     var all = readJsonStore(RESUME_KEY);
     if (duration > 60 && (duration - t) < 25) {
       delete all[resumeKey];
@@ -898,6 +901,15 @@
       if (vid) {
         watchedTime = vid.currentTime || 0;
         if (v._resumeKey) saveResumePos(v._resumeKey, vid.currentTime || 0, vid.duration || 0);
+        if (v._whPlayAt) { v._whWatchedMs = (v._whWatchedMs || 0) + (Date.now() - v._whPlayAt); v._whPlayAt = 0; }
+        if (window.MCWH && v._whMeta && (v._whWatchedMs || 0) >= 3000) {
+          window.MCWH.record({
+            key: v._whMeta.key || '', title: v._whMeta.title || '', type: v._whMeta.type || '',
+            part: v._whMeta.part || '', source: v._whMeta.source || 'балансер',
+            seconds: Math.floor(v._whWatchedMs / 1000),
+            position: watchedTime, duration: vid.duration || 0
+          });
+        }
         vid.pause();
       }
       if (v._hls) { try { v._hls.destroy(); } catch (e) {} }
@@ -1030,6 +1042,9 @@
     ov.id = 'streams-video';
     ov._resumeKey = meta.resumeKey || '';
     ov._onClosed = meta.onClosed || null;
+    ov._whMeta = meta.history || null; // ключ тайтлу, серія, джерело — для історії перегляду
+    ov._whWatchedMs = 0;
+    ov._whPlayAt = 0;
     ov.style.cssText = 'position:fixed;inset:0;height:100dvh;width:100vw;background:#000;z-index:10000;display:flex;flex-direction:column;overflow:hidden;';
 
     var videoWrap = document.createElement('div');
@@ -1075,10 +1090,23 @@
         saveResumePos(activeResumeKey, video.currentTime || 0, video.duration || 0);
       }
     });
+    /* Лічимо реально відтворені секунди, а не позицію в таймлайні:
+       відновлення з 30-ї хвилини не має додавати 30 хвилин перегляду. */
+    video.addEventListener('play', function () {
+      if (!ov._whPlayAt) ov._whPlayAt = Date.now();
+    });
+    function flushWatchedMs() {
+      if (ov._whPlayAt) {
+        ov._whWatchedMs += Date.now() - ov._whPlayAt;
+        ov._whPlayAt = 0;
+      }
+    }
     video.addEventListener('pause', function () {
+      flushWatchedMs();
       if (switchingSource) return;
       if (activeResumeKey) saveResumePos(activeResumeKey, video.currentTime || 0, video.duration || 0);
     });
+    video.addEventListener('ended', flushWatchedMs);
     video.addEventListener('webkitbeginfullscreen', function () { setNativeFullscreen(true); });
     video.addEventListener('webkitendfullscreen', function () { setNativeFullscreen(false); });
 
@@ -1099,7 +1127,7 @@
     function fallbackToIframe() {
       if (fellBackToIframe || !iframeFallbackUrl) return;
       fellBackToIframe = true;
-      openIframeOverlay(iframeFallbackUrl, baseTitle);
+      openIframeOverlay(iframeFallbackUrl, baseTitle, ov._whMeta);
     }
 
     function variantCode(v) {
@@ -1216,6 +1244,7 @@
           switchingSource = true;
           if (activeResumeKey) saveResumePos(activeResumeKey, video.currentTime || 0, video.duration || 0);
           currentVariant = v;
+          if (ov._whMeta) ov._whMeta.part = variantCode(v);
           var newKey = variantResumeKey(v);
           activeResumeKey = newKey;
           meta.resumeKey = newKey;
@@ -1247,9 +1276,18 @@
     }
   }
 
-  function openIframeOverlay(url, title) {
+  function openIframeOverlay(url, title, hist) {
     closeVideoOverlay();
     ensureStreamsHistoryGuard();
+    /* У iframe ми не бачимо <video>, тому фіксуємо факт відкриття плеєра —
+       це єдиний надійний сигнал реального перегляду на балансері. */
+    if (window.MCWH && hist) {
+      window.MCWH.record({
+        key: hist.key || '', title: hist.title || title || '', type: hist.type || '',
+        part: hist.part || '', source: hist.source || 'балансер',
+        seconds: 0, position: 0, opened: true
+      });
+    }
     var ov = document.createElement('div');
     ov.id = 'streams-video';
     ov.style.cssText = 'position:fixed;inset:0;height:100dvh;width:100vw;background:#000;z-index:10000;display:flex;flex-direction:column;overflow:hidden;';
@@ -1406,6 +1444,12 @@
           iframeFallback: variants[0].iframeFallback || '',
           /* Озвучка, вибрана раніше, має застосовуватись і в оверлеї */
           initialTranslation: ui.translation,
+          history: {
+            key: mediaKey || '', title: mediaTitle || '',
+            type: (roomCard && roomCard.type) || '',
+            part: (epMeta && epMeta.code) || '',
+            source: (prov && prov.label) || 'балансер'
+          },
           onVariantSwitch: function (v) {
             if (!v) return;
             if (v.translation) {
@@ -1520,7 +1564,13 @@
         ifBtn.type = 'button';
         ifBtn.className = 'streams-play-btn';
         ifBtn.textContent = '▶ Відкрити плеєр балансера';
-        ifBtn.addEventListener('click', function () { openIframeOverlay(iframeItem.iframeUrl, mediaTitle); });
+        ifBtn.addEventListener('click', function () {
+          openIframeOverlay(iframeItem.iframeUrl, mediaTitle, {
+            key: mediaKey, title: mediaTitle,
+            type: (roomCard && roomCard.type) || '',
+            source: (prov && prov.label) || 'балансер'
+          });
+        });
         body.appendChild(ifBtn);
       } else if (!playable.length) {
         var errEl = document.createElement('div');
@@ -1673,10 +1723,19 @@
   window.closeStreamPicker = function () { closeModal(false); };
   // Використовується кімнатою у браузері: відкрити
   // потік убудованим плеєром замість спроби запустити VLC.
-  window.mcStreamsOpen = function (url, title) {
+  window.mcStreamsOpen = function (url, title, opts) {
     if (!url) return;
     ensureStreamsHistoryGuard(); /* Back закриває плеєр, а не картку під ним */
-    openVideo(url, '', { title: title || 'MyCinema' });
+    opts = opts || {};
+    openVideo(url, '', {
+      resumeKey: opts.resumeKey || '',
+      title: title || 'MyCinema',
+      history: {
+        key: opts.key || '', title: title || 'MyCinema',
+        type: opts.type || '', part: opts.part || '',
+        source: opts.source || 'торрент'
+      }
+    });
   };
   window._streamsUtil = {
     scoreCandidate: scoreCandidate, extractSnippetMeta: extractSnippetMeta, normStr: normStr,

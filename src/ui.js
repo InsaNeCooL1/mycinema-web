@@ -50,6 +50,21 @@ function toggleDesktopSearch() {
   }
 }
 
+function closeDesktopSearch() {
+  if (!document.body.classList.contains('mc-search-open')) return;
+  document.body.classList.remove('mc-search-open');
+  if (typeof hideAutocomplete === 'function') hideAutocomplete();
+  if (typeof hideFilterDropdown === 'function') hideFilterDropdown();
+}
+
+/* Рядок пошуку закривається кліком будь-куди, окрім самого рядка й лупи. */
+document.addEventListener('click', (e) => {
+  if (!document.body.classList.contains('mc-search-open')) return;
+  if (!e.target || !e.target.closest) return;
+  if (e.target.closest('.search-container, #desktop-search-toggle, #mob-top-search')) return;
+  closeDesktopSearch();
+});
+
 function closeNavDropdowns() {
   document.querySelectorAll('.nav-group.open').forEach(g => g.classList.remove('open'));
 }
