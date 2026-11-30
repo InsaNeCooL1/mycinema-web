@@ -1,7 +1,7 @@
 {
   "name": "mycinema-web",
   "version": "1.0.0",
-  "description": "MyCinema WEB — desktop-only web client",
+  "description": "MyCinema WEB — PWA client",
   "main": "index.js",
   "scripts": {
     "build": "node build.js",
@@ -24,11 +24,5 @@
     "esbuild": "^0.28.2",
     "jsdom": "^31.0.1",
     "vitest": "^5.1.0"
-  },
-  "dependencies": {
-    "@capacitor/android": "^8.6.2",
-    "@capacitor/app": "^8.1.2",
-    "@capacitor/cli": "^8.6.2",
-    "@capacitor/core": "^8.6.2"
   }
 }

@@ -223,14 +223,8 @@
     }
   }
 
-  function extPlugin() {
-    try { return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ExternalPlayer) || null; } catch (e) { return null; }
-  }
-  function getPlayers() {
-    var P = extPlugin();
-    if (!P || typeof P.listPlayers !== 'function') return Promise.resolve([]);
-    return P.listPlayers().then(function (r) { return (r && r.players) || []; }).catch(function () { return []; });
-  }
+  /* PWA-only: немає нативного мосту до зовнішніх плеєрів — повертаємо порожній список. */
+  function getPlayers() { return Promise.resolve([]); }
   function copyText(t) {
     try {
       if (navigator.clipboard) { navigator.clipboard.writeText(t).catch(function () {}); return true; }
@@ -249,17 +243,7 @@
     var resumeKey = baseKey + '|s' + season + '|e' + episode;
     var part = (season || episode) ? 'S' + season + 'E' + String(episode).padStart(2, '0') : '';
     var source = player || 'торрент';
-    var P = extPlugin();
-    if (P && typeof P.open === 'function') {
-      P.open({ url: u, title: title, player: player }).then(function (r) {
-        toast(r && r.via === 'chooser' ? '▶️ Вибір плеєра' : '▶️ Відкрито в плеєрі');
-      }).catch(function () {
-        if (copyText(u)) toast('Плеєр не знайдено — URL скопійовано');
-        else toast('Плеєр не знайдено');
-      });
-      return;
-    }
-    // У звичайному браузері Capacitor-моста немає — граємо вбудованим плеєром
+    // PWA: немає зовнішнього нативного плеєра — граємо вбудованим плеєром
     // замість того, щоб лише копіювати URL у буфер.
     // У браузері відкриваємо окрему вкладку з плеєром — кімната лишається видною.
     try {

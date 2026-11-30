@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EXCLUDE_DIRS = {'.git', 'node_modules', '.cache', 'backups', '__pycache__'}
 EXCLUDE_FILES = {'bundle.js', 'styles.css', 'package-lock.json'}
 
-TEXT_EXT = {'.js', '.css', '.html', '.py', '.json', '.md', '.xml', '.java', '.gradle', '.toml', '.yml', '.yaml', '.svg', '.txt'}
+TEXT_EXT = {'.js', '.css', '.html', '.py', '.json', '.md', '.xml', '.toml', '.yml', '.yaml', '.svg', '.txt'}
 
 
 def section_for(path):
@@ -33,8 +33,6 @@ def section_for(path):
         return 'Тести · tests'
     if rel.startswith('worker/'):
         return 'Документація · worker'
-    if rel.startswith('android/'):
-        return 'Android · нативна частина'
     if rel.startswith('.github/'):
         return 'CI · .github'
     if path.suffix == '.md':
@@ -76,7 +74,7 @@ def main():
         'JS · модулі (src)', 'JS · картка (src/card)', 'Дані · згенеровані добірки',
         'CSS · стилі (styles)', 'HTML · розмітка', 'Скрипти · tools', 'Тести · tests',
         'Документація · worker', 'Документація', 'Дані · сирі та звіти',
-        'Android · нативна частина', 'CI · .github', 'Корінь · конфіги',
+        'CI · .github', 'Корінь · конфіги',
     ]
 
     print('═' * 68)

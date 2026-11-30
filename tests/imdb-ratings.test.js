@@ -116,7 +116,7 @@ describe('IMDb ratings client (imdb-ratings)', () => {
     expect(body.movies).not.toContain(-5);
   });
 
-  it('IMDB_CACHE_KEY доступний з window (браузер/APK)', () => {
+  it('IMDB_CACHE_KEY доступний з window (браузер/PWA)', () => {
     expect(window.IMDB_CACHE_KEY).toBe('mycinema.imdbRatings.v1');
     expect(window.IMDB_MISS_TTL).toBe(24 * 60 * 60 * 1000);
   });
