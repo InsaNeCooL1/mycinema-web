@@ -1521,77 +1521,6 @@ function updateTopTasteButton(taste) {
   }
 }
 
-function renderTasteSummary(taste) {
-  const container = el('div', 'taste-summary-container' + (state.home.tasteExpanded ? ' is-expanded' : ''));
-  const hasTaste = taste && taste.count >= 3;
-  const avatarData = computeTempAvatarData();
-
-  let summaryVal = '—';
-  if (hasTaste) {
-    const vals = RATING_CRITERIA.map(c => taste[c.key] || 0).filter(v => v > 0);
-    if (vals.length) summaryVal = fmtNum(vals.reduce((a, b) => a + b, 0) / vals.length) + '/10';
-  }
-
-  // [LAYOUT] Синхронізуємо блок «Твій смак» на верхній панелі (десктоп).
-  if (document.getElementById('taste-top-btn')) {
-    const topAvatar = document.getElementById('taste-top-avatar');
-    if (topAvatar) topAvatar.innerHTML = buildTempAvatarSVG(avatarData, 26);
-    const topValue = document.getElementById('taste-top-value');
-    if (topValue) topValue.textContent = summaryVal;
-  }
-
-  const btn = el('button', 'taste-summary');
-  const iconWrap = el('span', 'taste-summary-avatar');
-  iconWrap.innerHTML = buildTempAvatarSVG(avatarData, 32);
-  btn.append(iconWrap);
-  const labelText = avatarData.empty ? 'Твій смак у цифрах' : `Твій смак · ${avatarData.title}`;
-  btn.append(el('span', 'taste-summary-label', labelText));
-  btn.append(el('span', 'taste-summary-value', summaryVal));
-  const chev = el('span', 'taste-summary-chevron', '▾');
-  btn.append(chev);
-  if (state.home.tasteExpanded) btn.classList.add('expanded');
-
-  const panel = el('div', 'taste-panel');
-  panel.style.display = state.home.tasteExpanded ? 'block' : 'none';
-  panel.append(buildTempAvatarCard(avatarData));
-
-  if (hasTaste) {
-    panel.append(buildTasteCard(taste));
-  } else {
-    const empty = el('div', 'taste-card');
-    empty.append(el('div', 'taste-empty', 'Оціни хоча б 3 тайтли — і тут з\'явиться радарна карта твого смаку.'));
-    panel.append(empty);
-  }
-
-  btn.addEventListener('click', () => {
-    state.home.tasteExpanded = !state.home.tasteExpanded;
-    btn.classList.toggle('expanded', state.home.tasteExpanded);
-    container.classList.toggle('is-expanded', state.home.tasteExpanded);
-    panel.style.display = state.home.tasteExpanded ? 'block' : 'none';
-  });
-
-  container.append(btn, panel);
-  return container;
-}
-
-function renderMoodPills() {
-  const pills = el('div', 'mood-pills');
-  const allPill = el('button', 'mood-pill' + (!state.home.mood ? ' active' : ''), '✨ Будь-який');
-  allPill.addEventListener('click', () => { state.home.mood = null; state.home.sig = null; refresh(); });
-  pills.append(allPill);
-  for (const [key, m] of Object.entries(MOODS)) {
-    const p = el('button', 'mood-pill' + (state.home.mood === key ? ' active' : ''));
-    p.textContent = `${m.emoji} ${m.label}`;
-    p.addEventListener('click', () => {
-      state.home.mood = state.home.mood === key ? null : key;
-      state.home.sig = null;
-      refresh();
-    });
-    pills.append(p);
-  }
-  return pills;
-}
-
 // ============ LOAD & RENDER ============
 /* FIX-RECS-CACHE-V2 */
 function computeCriticalSig() {
@@ -1769,13 +1698,6 @@ async function loadHome() {
   finally { if (state.home.loading === sig) state.home.loading = false; }
 }
 
-function buildRecsControlsBar() {
-  /* [LAYOUT] Режими «Баланс/Перлини/Свіже» остаточно прибрано — лишаємо настрої. */
-  const controlsBar = el('div', 'recs-controls-bar');
-  controlsBar.append(renderMoodPills());
-  return controlsBar;
-}
-
 function renderHomeSkeleton(taste) {
   box.style.padding = 'var(--mc-home-pad, 0)';
   box.replaceChildren();
@@ -1865,75 +1787,6 @@ function recCard(item, allowDismiss, wide) {
   c._mcItem = item;
   c.addEventListener('click', () => openCard(item));
   return c;
-}
-
-function buildPlannedByMoodSection() {
-  const allPlanned = Object.values(lib)
-    .filter(x => x.status === 'planned' && x.poster)
-    .sort((a, b) => (b.updated || 0) - (a.updated || 0));
-  if (!allPlanned.length) return null;
-
-  /* [LAYOUT] Усі заплановані вже відсортовані за датою зміни (спадання). */
-  const pool = allPlanned;
-  const sec = el('section', 'home-section planned-mood-sec home-recs-panel');
-  const head = el('div', 'section-head');
-  const titleWrap = el('div', 'planned-head-left');
-  titleWrap.append(el('h2', 'section-title', '🎯 З твого «Планую»'));
-
-  const rouletteBtn = el('button', 'roulette-btn', '🎲 Вибрати за мене');
-  rouletteBtn.type = 'button';
-  rouletteBtn.addEventListener('click', () => {
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    if (pick) openCard(pick);
-  });
-
-  head.append(titleWrap, rouletteBtn);
-  sec.append(head);
-
-  /* [LAYOUT] Горизонтальна стрічка зі стрілками — як у блоці «Для тебе». */
-  const stripWrap = el('div', 'recs-strip-wrap');
-  const strip = el('div', 'home-grid recs-strip');
-  pool.forEach(item => strip.append(recCard(item, false)));
-
-  const step = () => {
-    const card = strip.querySelector('.rec-card');
-    return card ? (card.getBoundingClientRect().width + 12) * 3 : 360;
-  };
-  const prev = el('button', 'recs-strip-arrow recs-strip-prev');
-  const next = el('button', 'recs-strip-arrow recs-strip-next');
-  prev.type = 'button'; next.type = 'button';
-  prev.title = 'Назад'; next.title = 'Далі';
-  prev.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
-  next.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
-  prev.addEventListener('click', () => strip.scrollBy({ left: -step(), behavior: 'smooth' }));
-  next.addEventListener('click', () => strip.scrollBy({ left: step(), behavior: 'smooth' }));
-
-  stripWrap.append(prev, strip, next);
-  sec.append(stripWrap);
-  return sec;
-}
-
-function buildHomeTypeSwitch(taste) {
-  const sw = el('div', 'home-inline-type-switch');
-  const mBtn = el('button', 'home-inline-pill' + (state.home.tab === 'movie' ? ' active' : ''), '🎬 Фільми');
-  const tBtn = el('button', 'home-inline-pill' + (state.home.tab === 'tv' ? ' active' : ''), '📺 Серіали');
-  mBtn.type = 'button'; tBtn.type = 'button';
-  mBtn.addEventListener('click', () => {
-    if (state.home.tab === 'movie') return;
-    state.home.tab = 'movie';
-    try { localStorage.setItem('mycinema.home.tab', 'movie'); } catch (e) {}
-    state.home.shown.movie = 14;
-    renderHomeContent(taste);
-  });
-  tBtn.addEventListener('click', () => {
-    if (state.home.tab === 'tv') return;
-    state.home.tab = 'tv';
-    try { localStorage.setItem('mycinema.home.tab', 'tv'); } catch (e) {}
-    state.home.shown.tv = 14;
-    renderHomeContent(taste);
-  });
-  sw.append(mBtn, tBtn);
-  return sw;
 }
 
 

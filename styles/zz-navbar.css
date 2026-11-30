@@ -148,6 +148,39 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 }
 .search-island .desktop-search-toggle:hover { background: rgba(255,255,255,.09); color: #fff; }
 
+/* Історія — поруч із лупою у верхньому меню */
+.history-island {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: rgba(255,255,255,.035);
+  border: 1px solid rgba(255,255,255,.05);
+}
+.history-island .history-top-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255,255,255,.62);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.history-island .history-top-btn svg { flex-shrink: 0; }
+.history-island .history-top-btn:hover { background: rgba(255,255,255,.09); color: #fff; }
+@media (max-width: 1100px) {
+  .history-island .btn-label { display: none; }
+  .history-island .history-top-btn { padding: 0 8px; }
+}
+
 /* Мій топ — окремий острівець після mood-чіпа */
 .top-island {
   display: flex;
@@ -339,7 +372,7 @@ body:has(.home-hero) { padding-top: 0 !important; }
 }
 
 /* Скляні пігульки хедера поверх кінокадру */
-.sidebar-nav, .search-island, .utility-dock, .top-island, .taste-top-btn.mood-chip {
+.sidebar-nav, .search-island, .history-island, .utility-dock, .top-island, .taste-top-btn.mood-chip {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }

@@ -190,7 +190,7 @@
     var ov = mk('div', 'wh-modal-overlay');
     var box = mk('div', 'wh-modal');
     var head = mk('div', 'wh-head');
-    head.append(mk('h3', 'wh-title', 'Історія перегляду'));
+    head.append(mk('h3', 'wh-title', 'Історія'));
     var acts = mk('div', 'wh-actions');
     var clearBtn = mk('button', 'wh-btn', 'Очистити');
     clearBtn.type = 'button';

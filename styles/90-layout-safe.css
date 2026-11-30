@@ -31,38 +31,6 @@
   /* Але залишаємо акторів та нотатки */
   
 
-  .desktop-details-block {
-    background: var(--bg-1);
-    padding: 16px;
-    border-radius: var(--r-md);
-    border: 1px solid rgba(var(--white-rgb), .04);
-  }
-
-  .desktop-details-block .details-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  
-  .desktop-details-block .detail-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    background: transparent;
-    padding: 0;
-    border: none;
-  }
-  
-  .desktop-details-block .detail-label {
-    margin-bottom: 0;
-    font-size: 13.2px; /* 12px + 10% */
-  }
-  
-  .desktop-details-block .detail-value {
-    font-size: 14.3px; /* 13px + 10% */
-    text-align: right;
-  }
-
   /* Стилі для правої колонки (трохи більші шрифти) */
   .card-desktop-right .title-main {
     font-size: 42px; /* Більша назва на ПК */

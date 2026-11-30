@@ -8,15 +8,6 @@ var SETTINGS_GROUPS = {
   data: 'settings-data-modal'
 };
 
-function openSettings() {
-  closeSidebar();
-  renderSettingsSwatches();
-  injectSnowToggle();
-  injectExtraSettings();
-  if (typeof injectDismissedReset === 'function') injectDismissedReset();
-  openSettingsMenu();
-}
-
 function openSettingsMenu() {
   closeAllSettingsModals();
   refreshSettingsControls();
@@ -104,14 +95,6 @@ function onStreamingUAToggle(on) {
   if (state.tab === 'home') refresh();
 }
 
-function onTitleLogoToggle(on) {
-  settings.titleLogos = !!on;
-  try { localStorage.setItem('mycinema.titleLogos', on ? 'true' : 'false'); } catch (e) {}
-  if (typeof save === 'function') save();
-  if (typeof cardStack !== 'undefined' && cardStack.length && typeof renderCard === 'function') renderCard(true);
-  showSyncToast(on ? '🅰️ Логотипи в картці' : '🔤 Звичайні назви');
-}
-
 /* FIX-STATUS-TOGGLE */
 function onStatusBadgeToggle(on) {
   settings.showStatusBadges = !!on;
@@ -129,14 +112,6 @@ function onPosterBgToggle(on) {
   localStorage.setItem('mycinema.posterBg', on ? 'true' : 'false');
   if (typeof touchAppearance === 'function') touchAppearance();
   if (cardStack.length) renderCard();
-}
-
-function restartOnboardingFromSettings() {
-  closeSettings();
-  if (confirm('Пройти налаштування знову? Обрані тайтли додадуться з оцінкою 8.')) {
-    localStorage.removeItem('onboardingDone');
-    startOnboarding();
-  }
 }
 
 function renderSettingsSwatches() {

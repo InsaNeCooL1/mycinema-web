@@ -1,13 +1,33 @@
 'use strict';
 
-/* TMDB_FETCH_TIMEOUT */
+/* TMDB_FETCH_TIMEOUT + in-flight dedup + короткий кеш відповідей.
+   tmdbFetch лишається sync-API: повертає Promise. Кеш у пам'яті, 5 хв;
+   запити за тим самим path дедуплікуються, поки летять. */
+const _TMDB_TTL = 5 * 60 * 1000;
+const _TMDB_MAX = 500;
+const _tmdbCache = new Map(); // path -> { p, ts }
+function _tmdbTrim() {
+  while (_tmdbCache.size > _TMDB_MAX) {
+    const k = _tmdbCache.keys().next().value;
+    _tmdbCache.delete(k);
+  }
+}
 function tmdbFetch(path, timeoutMs = 8500) {
+  const key = String(path);
+  const now = Date.now();
+  const hit = _tmdbCache.get(key);
+  if (hit && now - hit.ts < _TMDB_TTL) return hit.p;
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const tmr = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
-  return fetch(PROXY_URL + path, ctrl ? { signal: ctrl.signal } : {})
+  const p = fetch(PROXY_URL + key, ctrl ? { signal: ctrl.signal } : {})
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .finally(() => { if (tmr) clearTimeout(tmr); });
+    .finally(() => { if (tmr) clearTimeout(tmr); })
+    .catch(e => { _tmdbCache.delete(key); throw e; });
+  _tmdbCache.set(key, { p, ts: now });
+  _tmdbTrim();
+  return p;
 }
+function tmdbFetchFlush() { _tmdbCache.clear(); }
 
 function normalizeItem(r) {
   const type = r.media_type || (r.first_air_date ? 'tv' : 'movie');
@@ -32,11 +52,6 @@ function findAllTrailers(videos, originalLang) {
       typeRank(a) - typeRank(b) || langRank(a) - langRank(b) ||
       (b.official ? 1 : 0) - (a.official ? 1 : 0) || new Date(b.published_at) - new Date(a.published_at))
     .filter(v => { if (seen.has(v.key)) return false; seen.add(v.key); return true; }).slice(0, 5);
-}
-
-function trailerLabel(t) {
-  const lang = t.iso_639_1 === 'uk' ? 'UA' : (t.iso_639_1 ? t.iso_639_1.toUpperCase() : '—');
-  return (t.type === 'Teaser' ? 'Тізер' : 'Трейлер') + ' · ' + lang;
 }
 
 // ============ WIKIDATA / WIKIPEDIA ============

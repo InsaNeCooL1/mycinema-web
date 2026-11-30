@@ -13,7 +13,8 @@ const _IDB_KEYS = [
   'mycinema.releaseCache.v1',
   // FIX-IMDB-IDB: mcCacheSet() пише цей ключ в IndexedDB і чистить localStorage.
   // Без нього у списку завантаження 7-денний IMDb-кеш гине при кожному старті.
-  'mycinema.imdbRatings.v1'
+  'mycinema.imdbRatings.v1',
+  'mycinema.titleLogos.v2'
 ];
 let _idbDbPromise = null;
 
@@ -123,6 +124,21 @@ window.mcCacheReady = (function initIdbCache() {
             }
           };
         });
+        /* FIX-IDB-HYDRATE: mcCacheSet() писав у IDB будь-який ключ і видаляв
+           localStorage-копію, але назад читалися лише _IDB_KEYS. Через це
+           mycinema.hub.* і логотипи щоразу перезавантажувалися після старту. */
+        const allReq = store.getAllKeys();
+        allReq.onsuccess = () => {
+          (allReq.result || []).forEach(k => {
+            if (_IDB_KEYS.includes(k)) return;
+            const g = store.get(k);
+            g.onsuccess = () => {
+              if (g.result === undefined) return;
+              if (!_idbMem.has(k)) _idbMem.set(k, g.result);
+              try { localStorage.removeItem(k); } catch {}
+            };
+          });
+        };
         tx.oncomplete = () => resolve();
         tx.onerror = () => resolve();
         tx.onabort = () => resolve();
@@ -239,7 +255,6 @@ function computeAverage(ratings) {
   const vals = RATING_CRITERIA.map(c => ratings[c.key] || 0).filter(v => v > 0);
   return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
 }
-function countFilled(ratings) { return ratings ? RATING_CRITERIA.filter(c => ratings[c.key] > 0).length : 0; }
 function computeItemRating(item) {
   if (!item) return { avg: 0, complete: false, rated: 0, total: 0 };
   if (item.type === 'tv') {
@@ -712,15 +727,20 @@ function evictHeavyCaches() {
   expendable.forEach(k => mcCacheDel(k));
 }
 
+let _lastLocalLib = null, _lastLocalDel = null;
+function _writeLocalSnapshots() {
+  const a = JSON.stringify(lib);
+  if (a !== _lastLocalLib || localStorage.getItem(LS) === null) { localStorage.setItem(LS, a); _lastLocalLib = a; }
+  const b = JSON.stringify(libTombstones);
+  if (b !== _lastLocalDel || localStorage.getItem(LS_DEL) === null) { localStorage.setItem(LS_DEL, b); _lastLocalDel = b; }
+}
 function saveLocalOnly() {
   try {
-    localStorage.setItem(LS, JSON.stringify(lib));
-    localStorage.setItem(LS_DEL, JSON.stringify(libTombstones));
+    _writeLocalSnapshots();
   } catch (e) {
     evictHeavyCaches();
     try {
-      localStorage.setItem(LS, JSON.stringify(lib));
-      localStorage.setItem(LS_DEL, JSON.stringify(libTombstones));
+      _writeLocalSnapshots();
     } catch (e2) {
       console.error(e2);
       showSyncToast('⚠ Сховище переповнене');
@@ -1122,6 +1142,7 @@ function saveToCloud(isManual = false) {
     try {
       setSyncStatus('saving', isManual ? 'Синхронізую...' : 'Зберігаю...');
       const changed = await reconcileWithCloud();
+      window._mcLastCloudSync = Date.now();
       /* Фоновий синк не має скидати поле, в яке користувач зараз друкує */
       const tag = (document.activeElement && document.activeElement.tagName) || '';
       const onScrolledHome = typeof state !== 'undefined' && state.tab === 'home' && window.scrollY > 200;
@@ -1157,24 +1178,6 @@ function setSyncStatus(status, text) {
   syncIndicator.className = 'sync-indicator visible ' + status;
   syncIndicator.textContent = text;
   if (status === 'saved') setTimeout(() => syncIndicator.classList.remove('visible'), 1800);
-}
-
-function showCenterToast(text) {
-  /* FIX-TOAST-STACK */
-  document.querySelectorAll('.center-toast').forEach(t => t.remove());
-  const toast = document.createElement('div');
-  toast.className = 'center-toast';
-  toast.textContent = text;
-  document.body.appendChild(toast);
-  
-  // Trigger animation
-  setTimeout(() => toast.classList.add('show'), 10);
-  
-  // Remove after 2 seconds
-  setTimeout(() => {
-    toast.classList.remove('show');
-    setTimeout(() => toast.remove(), 300);
-  }, 2000);
 }
 
 function showSyncToast(text) {
@@ -1340,14 +1343,6 @@ function dismissRec(item) {
   clearTimeout(_saveTimer);
   _saveTimer = setTimeout(saveToCloud, 800);
 }
-function undismissRec(key) {
-  const old = dismissedRecs[key];
-  delete dismissedRecs[key];
-  logActivity({ cat: 'dismiss', sub: 'undismiss', icon: '👁️', text: 'Повернуто в рекомендації', key, title: old?.title || key });
-  saveDismissed();
-  clearTimeout(_saveTimer);
-  _saveTimer = setTimeout(saveToCloud, 800);
-}
 function clearDismissed() {
   const cnt = Object.keys(dismissedRecs || {}).length;
   dismissedRecs = {};
@@ -1437,6 +1432,8 @@ function setKbdNavEnabled(on) {
 
   let active = false;
   let observer = null;
+  let pendingNodes = new Set();
+  let a11yFrame = 0;
 
   const makeFocusable = (node) => {
     if (node.nodeType === 1 && node.matches(selectors) && !node.hasAttribute('tabindex')) {
@@ -1450,20 +1447,29 @@ function setKbdNavEnabled(on) {
     if (active || !isKbdNavEnabled()) return;
     active = true;
     document.querySelectorAll(selectors).forEach(makeFocusable);
+    /* Re-рендери додають сотні вузлів — обробляємо їх одним кадром,
+       а не на кожну мутацію окремо. */
+    const flushNodes = () => {
+      a11yFrame = 0;
+      const nodes = pendingNodes;
+      pendingNodes = new Set();
+      nodes.forEach(node => {
+        if (!node.isConnected || node.nodeType !== 1 || node.classList.contains('ripple')) return;
+        if (node.matches(selectors)) makeFocusable(node);
+        node.querySelectorAll(selectors).forEach(makeFocusable);
+      });
+    };
     observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        for (const node of mutation.addedNodes) {
-          if (node.nodeType !== 1 || node.classList.contains('ripple')) continue;
-          if (node.matches(selectors)) makeFocusable(node);
-          node.querySelectorAll(selectors).forEach(makeFocusable);
-        }
-      }
+      mutations.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) pendingNodes.add(n); }));
+      if (!a11yFrame) a11yFrame = requestAnimationFrame(flushNodes);
     });
     observer.observe(document.body, { childList: true, subtree: true });
   };
 
   const deactivate = () => {
     active = false;
+    if (a11yFrame) { cancelAnimationFrame(a11yFrame); a11yFrame = 0; }
+    pendingNodes.clear();
     if (observer) { observer.disconnect(); observer = null; }
     document.querySelectorAll('[data-mc-a11y="1"]').forEach(el => {
       el.removeAttribute('tabindex');

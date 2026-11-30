@@ -60,6 +60,8 @@ function setTab(t, opts) {
   _cardClosingForNav = false;
   if (t !== 'settings' && typeof restoreSettingsPageBoxes === 'function') restoreSettingsPageBoxes();
   state.tab = t;
+  /* Слайдер головної не має крутитись, коли ми вже на іншій вкладці. */
+  if (t !== 'home' && typeof _clearHeroTimer === 'function') _clearHeroTimer();
   if (typeof VALID_TABS !== 'undefined' && VALID_TABS.has(t)) {
     try { localStorage.setItem('mycinema.activeTab', t); } catch {}
   }
@@ -218,10 +220,15 @@ window.addEventListener('online', () => {
   syncFromCloud();
 });
 
-/* Realtime-підписки немає — тому раз на хвилину підтягуємо changes з хмари,
-   щоб друга відкрита вкладка/пристрій бачив нові правки без ручного оновлення. */
+/* Realtime-підписки немає — раз на хвилину перевіряємо, чи треба підтягнути
+   зміни з хмари. Повний reconcile дорогий, тому якщо локально нічого не
+   змінено й останній успішний синк був нещодавно — пропускаємо. */
 setInterval(() => {
-  if (document.visibilityState === 'visible' && window.currentUser && window.firebaseReady) syncFromCloud();
+  if (document.visibilityState !== 'visible' || !window.currentUser || !window.firebaseReady) return;
+  const dirty = (typeof _dirtyItems !== 'undefined' && _dirtyItems && _dirtyItems.size) || 0;
+  const last = window._mcLastCloudSync || 0;
+  if (!dirty && Date.now() - last < 5 * 60 * 1000) return;
+  syncFromCloud();
 }, 60000);
 
 // Закриття модалок по кліку на темний фон
@@ -288,7 +295,13 @@ document.getElementById('auth-modal')?.addEventListener('click', (e) => {
   }
   if (document.readyState !== 'loading') apply();
   else document.addEventListener('DOMContentLoaded', apply);
-  var obs = new MutationObserver(apply);
+  var scheduled = false;
+  function scheduleApply() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () { scheduled = false; apply(); });
+  }
+  var obs = new MutationObserver(scheduleApply);
   obs.observe(document.body, { childList: true, subtree: true });
   document.addEventListener('click', function(e) {
     var light = e.target.closest && e.target.closest('.light');
@@ -333,9 +346,6 @@ function openAccountMenu(evt) {
     return b;
   }
 
-  menu.appendChild(mkItem('Історія перегляду', '', function() {
-    if (typeof openWatchHistoryModal === 'function') openWatchHistoryModal();
-  }));
   menu.appendChild(mkItem('Вийти', '', function() {
     if (typeof logoutUser === 'function') logoutUser();
   }));

@@ -66,8 +66,6 @@
 #results .rating-rt { font-size: calc(1.1 * 13px); }
 #results .rating-mc { font-size: calc(1.1 * 13px); }
 #results .title-watch-btn { font-size: calc(1.1 * 13px); }
-#results .uakino-grad-text { font-size: calc(1.1 * 15px); }
-#results .ai-grad-text { font-size: calc(1.1 * 14px); }
 #results .status-btn { font-size: calc(1.1 * 14px); }
 #results .overview-src button { font-size: calc(1.1 * 11.5px); }
 #results .overview-text { font-size: calc(1.1 * 14.5px); }
@@ -114,7 +112,6 @@
 #results .streams-mark-txt { font-size: calc(1.1 * 12.5px); }
 #results .streams-mark-yes { font-size: calc(1.1 * 12px); }
 #results .streams-mark-no { font-size: calc(1.1 * 12px); }
-#results .home-view-pill { font-size: calc(1.1 * 13.5px); }
 #results .home-inline-pill { font-size: calc(1.1 * 12.5px); }
 #results .world-map-title { font-size: calc(1.1 * 11.5px); }
 #results .world-map-tip { font-size: calc(1.1 * 12px); }
@@ -179,22 +176,6 @@
 #results .insight-text { font-size: calc(1.1 * 14px); }
 #results .trend-labels { font-size: calc(1.1 * 12px); }
 #results .trend-legend { font-size: calc(1.1 * 10px); }
-#results .game-title { font-size: calc(1.1 * 28px); }
-#results .game-subtitle { font-size: calc(1.1 * 13px); }
-#results .game-stats { font-size: calc(1.1 * 12px); }
-#results .game-stats span { font-size: calc(1.1 * 14px); }
-#results .game-vs-label { font-size: calc(1.1 * 11px); }
-#results .game-card-title { font-size: calc(1.1 * 15px); }
-#results .game-card-meta { font-size: calc(1.1 * 11.5px); }
-#results .game-card-elo { font-size: calc(1.1 * 11px); }
-#results .game-card-crown { font-size: calc(1.1 * 22px); }
-#results .game-btn { font-size: calc(1.1 * 14px); }
-#results .game-history h3 { font-size: calc(1.1 * 16px); }
-#results .history-item { font-size: calc(1.1 * 12px); }
-#results .history-item .hi-title { font-size: calc(1.1 * 13px); }
-#results .history-item .hi-meta { font-size: calc(1.1 * 10.5px); }
-#results .rank-delta { font-size: calc(1.1 * 11px); }
-#results .game-over h2 { font-size: calc(1.1 * 28px); }
 #results .calendar-select { font-size: calc(1.1 * 14px); }
 #results .timeline-date { font-size: calc(1.1 * 13px); }
 #results /* ============ CENTER TOAST ============ */
@@ -262,8 +243,6 @@
 #results .rec-poster-wrap::before { font-size: calc(1.1 * 15px); }
 #results /* Назва поверх горизонтального постера (або український логотип) */
 .wide-poster-title { font-size: calc(1.1 * clamp(13px, 1.05vw, 17px)); }
-#results .desktop-details-block .detail-label { font-size: calc(1.1 * 13.2px); }
-#results .desktop-details-block .detail-value { font-size: calc(1.1 * 14.3px); }
 #results /* Стилі для правої колонки (трохи більші шрифти) */
   .card-desktop-right .title-main { font-size: calc(1.1 * 42px); }
 #results .card-desktop-right .score-total-label { font-size: calc(1.1 * 24px); }
@@ -276,7 +255,6 @@
 #results градієнт як у назви фільму. */
   .search-hint { font-size: calc(1.1 * 15px); }
 #results .home-recs-panel .home-inline-pill { font-size: calc(1.1 * 14.4px); }
-#results .home-recs-panel .home-refresh-btn { font-size: calc(1.1 * 13.5px); }
 #results .ep-reaction-trigger.has-reaction { font-size: calc(1.1 * 20px); }
 #results .reaction-emoji-btn { font-size: calc(1.1 * 32px); }
 #results /* FIX-MISSING-UI-CSS-V1 */

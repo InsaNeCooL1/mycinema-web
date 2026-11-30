@@ -120,9 +120,8 @@ async function fetchAllMissingMeta() {
     state.stats.castProgress.done = Math.min(missing.length, i + batchSize);
     const lt = document.getElementById('meta-loader-progress-text');
     if (lt) lt.textContent = `Оновлюю метадані (актори, час, стрімінги): ${state.stats.castProgress.done}/${state.stats.castProgress.total}...`;
-    save(); /* FIX-META-SAVE-BATCH */
-    await new Promise(r => setTimeout(r, 200));
   }
+  /* Одне збереження наприкінці, а не сотні повних переписувань бібліотеки. */
   save();
 }
 
