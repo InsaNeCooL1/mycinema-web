@@ -315,7 +315,6 @@ function renderObservatoryShareCanvas(tabId, format) {
   const bodyTop = isStory ? 320 : 276;
   const bodyW = W - pad * 2;
   const footerY = H - 84;
-  const maxBodyH = footerY - 36 - bodyTop;
 
   // Content per tab
   if (tabId === 'mytop') {
@@ -738,7 +737,6 @@ function openObservatoryShare(tabId) {
   const boxEl = el('div', 'share-modal-box');
 
   const head = el('div', 'share-modal-head');
-  const fileTag = tabId === 'mytop' ? ('top10-' + (state.topTypeFilter || 'all')) : tabId;
   head.append(el('h3', '', '📤 Поділитися'));
   const closeBtn = el('button', 'settings-close', '✕');
   const cleanup = () => {

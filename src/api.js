@@ -27,7 +27,6 @@ function tmdbFetch(path, timeoutMs = 8500) {
   _tmdbTrim();
   return p;
 }
-function tmdbFetchFlush() { _tmdbCache.clear(); }
 
 function normalizeItem(r) {
   const type = r.media_type || (r.first_air_date ? 'tv' : 'movie');

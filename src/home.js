@@ -2063,7 +2063,6 @@ function _hubDiscover(hub, extra) {
   return '/discover/tv?' + p.toString();
 }
 
-const HUB_POOL_SIZE = 60;
 const HUB_WINDOW = 30;
 const HUB_ROTATE_MS = 2 * 24 * 60 * 60 * 1000;
 

@@ -770,34 +770,6 @@
       }];
     });
   }
-  function searchProviderSmart(searchFn, title, origTitle, year, type) {
-    var q1 = String(title || '').replace(/[«»"“”]/g, '').trim();
-    var q2 = String(origTitle || '').replace(/[«»"“”]/g, '').trim();
-    return searchFn(q1).catch(function () { return []; }).then(function (res1) {
-      var scored1 = res1.map(function (c) {
-        c.score = scoreCandidate(c, title, origTitle, year, type);
-        return c;
-      }).sort(function (a, b) { return b.score - a.score; });
-
-      var bestScore = scored1.length ? scored1[0].score : -1;
-      var needOrig = q2 && normStr(q2) !== normStr(q1) && (!scored1.length || bestScore < 65);
-      if (!needOrig) return scored1;
-
-      return searchFn(q2).catch(function () { return []; }).then(function (res2) {
-        var byHref = {};
-        scored1.forEach(function (c) { byHref[c.href] = c; });
-        res2.forEach(function (c) {
-          if (!byHref[c.href]) {
-            c.score = scoreCandidate(c, title, origTitle, year, type);
-            byHref[c.href] = c;
-          }
-        });
-        return Object.keys(byHref).map(function (k) { return byHref[k]; })
-          .sort(function (a, b) { return b.score - a.score; });
-      });
-    });
-  }
-
   // ─── Resolvers ───
   function flatten(tree, path) {
     path = path || {};
@@ -817,29 +789,6 @@
       if (n.folder) out = out.concat(flatten(n.folder, np));
     });
     return out;
-  }
-
-  function resolveGenericDetailAndEmbed(cand) {
-    var ref = cand.href.replace(/^(https?:\/\/[^/]+).*$/, '$1/');
-    return px(cand.href).then(function (html) {
-      var m = html.match(/class="[^"]*tabs_b[^"]*visible[^"]*"[^>]*>[\s\S]{0,3000}?<iframe[^>]+(?:data-)?src="([^"]+)"/)
-        || html.match(/<iframe[^>]+(?:data-)?src="(https?:\/\/[^"]*(?:ashdi|tortuga|hdvbua|csst|monstro|qeruya|ufdub)[^"]+)"/i)
-        || html.match(/<iframe[^>]+(?:data-)?src="([^"]+)"/i);
-      if (!m) throw new Error('Player iframe не знайдено');
-      var embedUrl = m[1];
-      if (embedUrl.indexOf('//') === 0) embedUrl = 'https:' + embedUrl;
-      return px(embedUrl, { referer: ref }).then(function (eHtml) {
-        var fm = eHtml.match(/file\s*:\s*'([^']+)'/) || eHtml.match(/file\s*:\s*"([^"]+)"/);
-        if (fm) {
-          var raw = fm[1];
-          if (raw.indexOf('http') === 0) return [{ title: 'HD', file: raw }];
-          try { return JSON.parse(raw); } catch (e) {}
-        }
-        return [{ title: 'Плеєр (Iframe)', iframeUrl: embedUrl }];
-      }).catch(function () {
-        return [{ title: 'Плеєр (Iframe)', iframeUrl: embedUrl }];
-      });
-    });
   }
 
   function loadFlatForResult(cand) {

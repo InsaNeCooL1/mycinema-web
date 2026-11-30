@@ -20,8 +20,6 @@ def section_for(path):
     if rel.startswith('src/card/'):
         return 'JS · картка (src/card)'
     if rel.startswith('src/'):
-        if rel in ('src/collections-data.js', 'src/tops-data.js'):
-            return 'Дані · згенеровані добірки'
         return 'JS · модулі (src)'
     if rel.startswith('styles/'):
         return 'CSS · стилі (styles)'
@@ -37,7 +35,7 @@ def section_for(path):
         return 'CI · .github'
     if path.suffix == '.md':
         return 'Документація'
-    if rel in ('collections-raw.json', 'tools/unresolved.json', 'tools/unresolved-tops.json'):
+    if rel.startswith('tools/') and rel.endswith('.json'):
         return 'Дані · сирі та звіти'
     return 'Корінь · конфіги'
 
@@ -71,7 +69,7 @@ def main():
         total += count
 
     order = [
-        'JS · модулі (src)', 'JS · картка (src/card)', 'Дані · згенеровані добірки',
+        'JS · модулі (src)', 'JS · картка (src/card)',
         'CSS · стилі (styles)', 'HTML · розмітка', 'Скрипти · tools', 'Тести · tests',
         'Документація · worker', 'Документація', 'Дані · сирі та звіти',
         'CI · .github', 'Корінь · конфіги',
