@@ -1,4 +1,4 @@
-/* Автогенеровано: шрифти вмісту головной +10%. Верхнє меню не зачіпаємо. */
+
 #results { font-size: calc(1.1 * 16px); }
 #results .hamburger { font-size: calc(1.1 * 22px); }
 #results input#q { font-size: calc(1.1 * 15px); }
@@ -12,9 +12,7 @@
 #results .nav-icon { font-size: calc(1.1 * 16px); }
 #results .logout-btn-side { font-size: calc(1.1 * 14px); }
 #results .login-btn-side { font-size: calc(1.1 * 14px); }
-#results /* =========================================
-   AUTH BANNER & FILTERS
-   ========================================= */
+#results 
 #auth-banner { font-size: calc(1.1 * 13px); }
 #results #auth-banner button { font-size: calc(1.1 * 12px); }
 #results .filter-btn { font-size: calc(1.1 * 13px); }
@@ -96,12 +94,12 @@
 #results .streams-ep-qual { font-size: calc(1.1 * 11px); }
 #results .streams-status { font-size: calc(1.1 * 14px); }
 #results .streams-error { font-size: calc(1.1 * 13.5px); }
-#results /* FIX-SIDEBAR-MOBILE-EVEN */
+#results 
 
 
-/* RELEASE SCHEDULE */
+
 .release-tag { font-size: calc(1.1 * 11px); }
-#results /* STAGE1-UX-UPGRADES */
+#results 
 .cw-next-btn { font-size: calc(1.1 * 10.5px); }
 #results .rw-cnt { font-size: calc(1.1 * 12px); }
 #results .note-edit-btn { font-size: calc(1.1 * 14px); }
@@ -178,9 +176,9 @@
 #results .trend-legend { font-size: calc(1.1 * 10px); }
 #results .calendar-select { font-size: calc(1.1 * 14px); }
 #results .timeline-date { font-size: calc(1.1 * 13px); }
-#results /* ============ CENTER TOAST ============ */
+#results 
 .center-toast { font-size: calc(1.1 * 16px); }
-#results /* --- Історія пошуку --- */
+#results 
 .ac-header { font-size: calc(1.1 * 11px); }
 #results .filter-dropdown-title { font-size: calc(1.1 * 16px); }
 #results .filter-dropdown-close { font-size: calc(1.1 * 15px); }
@@ -201,9 +199,9 @@
 #results .person-wiki-link { font-size: calc(1.1 * 12px); }
 #results .franchise-chev { font-size: calc(1.1 * 12px); }
 #results .mood-pill { font-size: calc(1.1 * clamp(11px, 1vw, 13px)); }
-#results /* FIX-ACTOR-BTN-SIZE — tap target 22→30px для mobile a11y */
+#results 
 .actor-adjust-btn { font-size: calc(1.1 * 13px); }
-#results /* FIX-RELEASE-REC-BADGE-CSS — badge on poster (home) */
+#results 
 .rec-badge { font-size: calc(1.1 * 12px); }
 #results .settings-group-btn { font-size: calc(1.1 * 15px); }
 #results .settings-group-icon { font-size: calc(1.1 * 18px); }
@@ -223,7 +221,7 @@
 #results .quick-note-close { font-size: calc(1.1 * 20px); }
 #results .quick-note-textarea { font-size: calc(1.1 * 15px); }
 #results .quick-note-btn { font-size: calc(1.1 * 14px); }
-#results /* FIX-NOTES-TIMELINE */
+#results 
 .btn-add-note { font-size: calc(1.1 * 14px); }
 #results .note-date { font-size: calc(1.1 * 11px); }
 #results .note-del-btn { font-size: calc(1.1 * 14px); }
@@ -241,9 +239,9 @@
 #results .rail-expand { font-size: calc(1.1 * 11px); }
 #results .rec-match { font-size: calc(1.1 * 10px); }
 #results .rec-poster-wrap::before { font-size: calc(1.1 * 15px); }
-#results /* Назва поверх горизонтального постера (або український логотип) */
+#results 
 .wide-poster-title { font-size: calc(1.1 * clamp(13px, 1.05vw, 17px)); }
-#results /* Стилі для правої колонки (трохи більші шрифти) */
+#results 
   .card-desktop-right .title-main { font-size: calc(1.1 * 42px); }
 #results .card-desktop-right .score-total-label { font-size: calc(1.1 * 24px); }
 #results .card-desktop-right .score-total-val { font-size: calc(1.1 * 24px); }
@@ -251,13 +249,12 @@
 #results .sidebar-logo { font-size: calc(1.1 * 24px); }
 #results .taste-top-value { font-size: calc(1.1 * 12px); }
 #results .nav-item { font-size: calc(1.1 * 13px); }
-#results /* [LAYOUT] Підказка над рядком: шрифт як у плейсхолдера { font-size: calc(1.1 * 15px); }
-#results градієнт як у назви фільму. */
+#results 
   .search-hint { font-size: calc(1.1 * 15px); }
 #results .home-recs-panel .home-inline-pill { font-size: calc(1.1 * 14.4px); }
 #results .ep-reaction-trigger.has-reaction { font-size: calc(1.1 * 20px); }
 #results .reaction-emoji-btn { font-size: calc(1.1 * 32px); }
-#results /* FIX-MISSING-UI-CSS-V1 */
+#results 
 .label { font-size: calc(1.1 * 12px); }
 #results .episode-card.watched .episode-poster-wrap::after { font-size: calc(1.1 * 12px); }
 #results .company-logo-box.empty { font-size: calc(1.1 * 36px); }
@@ -269,7 +266,7 @@
 #results .temp-avatar-meta { font-size: calc(1.1 * 11px); }
 #results .temp-proj-chip { font-size: calc(1.1 * 11.5px); }
 #results .country-flag-box { font-size: calc(1.1 * 22px); }
-#results /* FIX-OBS-SHARE-CSS */
+#results 
 .obs-share-btn { font-size: calc(1.1 * 13px); }
 #results .share-modal-head h3 { font-size: calc(1.1 * 17px); }
 

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, beforeAll, vi } from 'vitest';
 
 describe('submitOnboarding', () => {
   beforeAll(() => {
-    // submitOnboarding викликає refresh() в кінці — не тягнемо app.js
+    
     window.refresh = vi.fn();
     expect(window.submitOnboarding).toBeTypeOf('function');
   });

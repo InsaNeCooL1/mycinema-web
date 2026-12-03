@@ -1,4 +1,4 @@
-/* Повноцінний профіль стрімінгу: логотип, статистика, фільми/серіали, сортування. */
+
 'use strict';
 
 const STREAM_PROVIDERS = {
@@ -6,7 +6,7 @@ const STREAM_PROVIDERS = {
   disney: 337, hulu: 15, peacock: 386, sky: 29
 };
 
-/* Ручний довідник: company_id -> slug стрімінгу (не шукаємо через /search/company). */
+
 const STREAM_COMPANY_MAP = { 3268: 'hbo', 320325: 'prime' };
 if (typeof window !== 'undefined') window.STREAM_COMPANY_MAP = STREAM_COMPANY_MAP;
 
@@ -244,7 +244,7 @@ function renderStreamingCard(ctx, scroll) {
   header.append(info);
   scroll.append(header);
 
-  // вкладки
+  
   const mTotal = ctx.pages.movie?.totalResults || 0;
   const tTotal = ctx.pages.tv?.totalResults || 0;
   const tabs = el('div', 'card-tabs');

@@ -1,11 +1,9 @@
 'use strict';
 
-/* TMDB_FETCH_TIMEOUT + in-flight dedup + короткий кеш відповідей.
-   tmdbFetch лишається sync-API: повертає Promise. Кеш у пам'яті, 5 хв;
-   запити за тим самим path дедуплікуються, поки летять. */
+
 const _TMDB_TTL = 5 * 60 * 1000;
 const _TMDB_MAX = 500;
-const _tmdbCache = new Map(); // path -> { p, ts }
+const _tmdbCache = new Map(); 
 function _tmdbTrim() {
   while (_tmdbCache.size > _TMDB_MAX) {
     const k = _tmdbCache.keys().next().value;
@@ -35,7 +33,7 @@ function normalizeItem(r) {
     title: r.title || r.name, year: (r.release_date || r.first_air_date || '').slice(0, 4),
     releaseDate: r.release_date || r.first_air_date || '',
     poster: r.poster_path, 
-    backdrop: r.backdrop_path, // <--- ДОДАЙ ЦЕ
+    backdrop: r.backdrop_path, 
     overview: r.overview || '', tmdbRating: r.vote_average || 0,
     votes: r.vote_count || 0, popularity: r.popularity || 0,
     genres: r.genre_ids || (r.genres ? r.genres.map(g => g.id) : [])
@@ -53,10 +51,10 @@ function findAllTrailers(videos, originalLang) {
     .filter(v => { if (seen.has(v.key)) return false; seen.add(v.key); return true; }).slice(0, 5);
 }
 
-// ============ WIKIDATA / WIKIPEDIA ============
+
 const _wikiSitelinksCache = new Map();
 const _wikiMediaCache = new Map();
-const _WIKI_CACHE_MAX = 500; /* FIX-WIKI-LRU-DECL */
+const _WIKI_CACHE_MAX = 500; 
 function _lruTrimWiki(map) {
   while (map.size > _WIKI_CACHE_MAX) {
     const fk = map.keys().next().value;
@@ -76,7 +74,7 @@ async function fetchWikiSitelinks(wikidataId) {
   if (!wikidataId) return null;
   if (_wikiSitelinksCache.has(wikidataId)) return _wikiSitelinksCache.get(wikidataId);
   try {
-    // [WIKI-API-FIX] URLSearchParams для коректного кодування |
+    
     const wdParams = new URLSearchParams({
       action: 'wbgetentities', ids: wikidataId, props: 'sitelinks',
       sitefilter: 'ukwiki|enwiki', format: 'json', origin: '*'
@@ -84,7 +82,7 @@ async function fetchWikiSitelinks(wikidataId) {
     const wdUrl = `https://www.wikidata.org/w/api.php?${wdParams.toString()}`;
     const wd = await fetchJsonTimeout(wdUrl, 3000);
     const links = wd?.entities?.[wikidataId]?.sitelinks || null;
-    if (links) { _wikiSitelinksCache.set(wikidataId, links); _lruTrimWiki(_wikiSitelinksCache); } /* FIX-WIKI-LRU-SET-1 */
+    if (links) { _wikiSitelinksCache.set(wikidataId, links); _lruTrimWiki(_wikiSitelinksCache); } 
     return links;
   } catch {
     return null;
@@ -153,7 +151,7 @@ async function fetchWikiMediaDescription(wikidataId) {
     const url = page?.fullurl || ('https://uk.wikipedia.org/wiki/' + encodeURIComponent(ukTitle.replace(/ /g, '_')));
     const res = { text, url };
     _wikiMediaCache.set(wikidataId, res);
-    _lruTrimWiki(_wikiMediaCache); /* FIX-WIKI-LRU-SET-2 */
+    _lruTrimWiki(_wikiMediaCache); 
     return res;
   } catch {
     return null;

@@ -1,6 +1,6 @@
-/* ========================================================= */
-/* CARD — Apple TV+ style: open page, sticky art, calm type    */
-/* ========================================================= */
+
+
+
 
 #overlay {
   top: 0;
@@ -63,7 +63,7 @@
 .card-desktop-left { position: sticky; top: 96px; gap: 20px; }
 .card-desktop-right { gap: 26px; padding-bottom: 40px; }
 
-/* Менше рамок */
+
 .mobile-score, .card-info-block, .desktop-details-block {
   background: rgba(255,255,255,.035);
   border: 0;
@@ -88,7 +88,7 @@
 .card-info-block .detail-label { font-size: 12.1px; color: rgba(255,255,255,.5); margin-bottom: 2px; }
 .card-info-block .detail-value { font-size: 13.2px; text-align: left; color: rgba(255,255,255,.9); }
 
-/* Головна дія */
+
 .mobile-actions { gap: 10px; }
 .btn-watch-primary {
   flex: 0 0 auto;
@@ -104,7 +104,7 @@
 .btn-watch-primary:hover { background: #ffd0a0; border: 0; }
 .mobile-actions .btn-watched { border: 0; height: 46px; background: rgba(20,20,22,.55); backdrop-filter: blur(14px); }
 
-/* Статуси — легкі іконкові дії */
+
 .mobile-statuses { gap: 8px; flex-wrap: wrap; }
 .mobile-statuses .status-btn {
   border: 0;
@@ -117,7 +117,7 @@
 .mobile-statuses .status-btn:hover { background: rgba(255,255,255,.12); }
 .mobile-statuses .status-btn.active { background: rgba(157,229,195,.16); color: var(--mint, #9de5c3); }
 
-/* Рейтинги — типографіка замість «світлофора» */
+
 .meta-ratings-wrap { gap: 12px; }
 .rating-tmdb, .rating-imdb, .rating-rt, .rating-mc {
   background: none;
@@ -136,7 +136,7 @@
 }
 .title-watch-btn { border: 0; background: rgba(255,255,255,.07); border-radius: 10px; }
 
-/* Моя оцінка — totaл зверху, тонкі смужки, без цеглин */
+
 .mobile-score { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; }
 .mobile-score .score-total { order: -1; display: flex; align-items: baseline; justify-content: space-between; margin-top: 0; padding-top: 0; border-top: 0; }
 .mobile-score .score-total-label { font-size: 13.2px; color: rgba(255,255,255,.55); }
@@ -152,7 +152,7 @@
 .light.on { background: var(--accent); box-shadow: none; }
 .score-val { font-size: 11px; color: rgba(255,255,255,.5); min-width: 38px; text-align: right; }
 
-/* Актори */
+
 .actor-grid { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; padding: 6px 2px 12px; }
 .actor-grid::-webkit-scrollbar { display: none; }
 .actor-tile { flex: 0 0 104px; }
@@ -163,7 +163,7 @@
   font-size: 17.6px; font-weight: 700;
 }
 
-/* Фінальне зняття рамок */
+
 #overlay { background: var(--bg-0); }
 #overlay #card { border: 0; border-radius: 0; box-shadow: none; max-width: none; height: auto; }
 .genres-left .genre-tag {
@@ -178,7 +178,7 @@
 .overview-src button { background: none; border: 0; padding: 2px 4px; font-size: 10.5px; color: rgba(255,255,255,.4); }
 .overview-src button.active { background: none; border: 0; color: var(--accent); }
 
-/* Агрегатори — іконки замість літерних підписів */
+
 .rating-tmdb svg, .rating-imdb svg, .rating-rt svg, .rating-mc svg {
   width: 15px; height: 15px;
   margin-right: 5px;
@@ -187,7 +187,7 @@
 }
 .rating-tmdb:hover svg, .rating-imdb:hover svg, .rating-rt:hover svg, .rating-mc:hover svg { opacity: 1; }
 
-/* Моя оцінка — помітно більша й акцентна, окремо від агрегаторів */
+
 .mobile-score {
   background: linear-gradient(135deg, rgba(var(--accent-rgb, 255,184,108), .07), rgba(255,255,255,.02));
 }
@@ -201,7 +201,7 @@
   font-weight: 700;
 }
 
-/* ---- Мікро-чіпи агрегаторів ---- */
+
 .rate-chip {
   display: inline-block;
   font-size: 10px;
@@ -221,7 +221,7 @@
   margin-left: 6px;
 }
 
-/* ---- Єдиний селектор статусу ---- */
+
 .mobile-actions .btn-watched,
 .mobile-statuses,
 .title-watch-btn { display: none !important; }
@@ -270,11 +270,11 @@
 }
 .btn-notes-icon:hover { background: rgba(255,255,255,.12); }
 
-/* ---- Оцінка: згорнутий стан ---- */
+
 .mobile-score.collapsed .score-row { display: none; }
 .score-toggle { border: 0; background: none; font-size: 11px; color: var(--accent); cursor: pointer; }
 
-/* ---- Сезони: м'яка маска справа ---- */
+
 .season-tabs-bar {
   overflow-x: auto;
   scrollbar-width: none;
@@ -283,7 +283,7 @@
 }
 .season-tabs-bar::-webkit-scrollbar { display: none; }
 
-/* ---- Вікі/TMDB — окремі пігулки ---- */
+
 .overview-src {
   display: inline-flex;
   flex-wrap: wrap;
@@ -308,10 +308,10 @@
   color: var(--accent) !important;
 }
 
-/* ---- Логотип каналу: приглушено ---- */
+
 .tv-icon-badge-logo { opacity: .72; background: rgba(20,20,22,.55); backdrop-filter: blur(10px); }
 
-/* ---- Кнопка «Назад» ---- */
+
 .card-bar { padding-left: 0; justify-content: flex-start; }
 .card-bar .card-x {
   width: auto; height: 34px;
@@ -321,7 +321,7 @@
   font-weight: 600;
 }
 
-/* ---- Вирівнювання назви й постера ---- */
+
 .card-desktop-right { padding-top: 12px; }
 .rating-tmdb .rate-tmdb { color: #38bdf8; }
 .rating-imdb .rate-imdb { color: #f5c518; }
@@ -331,16 +331,16 @@
 .actor-strip-wrap .recs-strip-prev { left: -6px; }
 .actor-strip-wrap .recs-strip-next { right: -6px; }
 
-/* Прибираємо відокремлену зону «Загальна —» у сезонній оцінці */
+
 .season-score .score-total,
 .tv-score-total { display: none !important; }
 .season-score { max-width: 560px; }
 
-/* Вирівнювання колонок: права не має бути вище за ліву */
+
 .card-desktop-right { padding-top: 0; }
 .card-desktop-left { top: 72px; }
 
-/* Блок оцінок: +20% до шрифтів і висоти слайдерів */
+
 .season-score .score-label { font-size: 14.4px; }
 .season-score .score-title { font-size: 15.8px; }
 .season-score .score-val { font-size: 13.2px; }
@@ -351,7 +351,7 @@
 .stream-profile-header .person-name { color: var(--hub-accent, var(--accent)); }
 .stream-profile-header .company-logo-box { border-color: var(--hub-accent, rgba(255,255,255,.1)); }
 
-/* Брендова hero-шапка профілю стрімінгу */
+
 .stream-profile-header {
   position: relative;
   overflow: hidden;
@@ -399,7 +399,7 @@
 .stream-profile-header .company-logo-img.logo-screen { filter: none; mix-blend-mode: screen; }
 .stream-profile-header .company-logo-img.logo-multiply { filter: none; mix-blend-mode: multiply; }
 
-/* Блок оцінок серіалу — у стилі фільмового */
+
 .tv-main-score.collapsed .tv-score-body { display: none; }
 .tv-season-select { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .tv-season-pill {
@@ -425,7 +425,7 @@
   cursor: pointer;
 }
 
-/* Шрифти блоку оцінок +20% (фільми й серіали) */
+
 .mobile-score .score-label,
 .mobile-score .score-total-label,
 .mobile-score .quick-rate-lbl,

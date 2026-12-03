@@ -11,9 +11,9 @@ const PERSON_DEPT_UA = {
   Art: 'Художня постановка'
 };
 
-// [NO-DUP-FETCH-JSON] fetchJsonTimeout живе в api.js — не дублюємо тут
 
-// [WIKI-FIX-V2] URLSearchParams для коректного кодування |
+
+
 async function fetchWikiBio(wikidataId) {
   if (!wikidataId) return null;
   try {
@@ -54,7 +54,7 @@ async function resolvePersonBiography(details) {
   }
 
   const wid = details?.external_ids?.wikidata_id || null;
-   // [BIO-LOG]
+   
   const wikiRes = await fetchWikiBio(wid);
   if (wikiRes?.text) {  return wikiRes; }
   
@@ -132,7 +132,7 @@ async function loadPersonCardData(ctx) {
     ]);
     ctx.details = details;
     ctx.images = (imagesData?.profiles || []).filter(p => p.file_path);
-    /* FIX-BIO-ASYNC */
+    
     const _fallbackBio = (details.biography || '').trim();
     ctx.bioMeta = { text: _fallbackBio, source: _fallbackBio ? 'TMDB (UA)' : '', url: null };
     resolvePersonBiography(details).then(function(bio) {
@@ -144,7 +144,7 @@ async function loadPersonCardData(ctx) {
         }
       }
     }).catch(function() {});
-  } catch (e) { ctx.error = e.message; } /* FIX-PERSON-ERR-ESC: екранує renderCard */
+  } catch (e) { ctx.error = e.message; } 
 }
 
 async function loadPersonForForward(id) {
@@ -202,7 +202,7 @@ function renderPersonCard(ctx, scroll) {
   }
   if (d.place_of_birth) info.append(el('div', 'person-meta', d.place_of_birth));
 
-  /* FIX-LIBSTAT-CACHE */ if (!ctx.libStat) ctx.libStat = getPersonLibraryStats(ctx.id, d);
+   if (!ctx.libStat) ctx.libStat = getPersonLibraryStats(ctx.id, d);
   const libStat = ctx.libStat;
   if (libStat.count > 0) {
     const statTxt = `📚 У бібліотеці: ${libStat.count}` + (libStat.avg > 0 ? ` · ⭐ ${fmtNum(libStat.avg)}` : '');

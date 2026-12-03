@@ -1,18 +1,18 @@
 'use strict';
 
-// ════════════════════════════════════════════════════════════════
-// Клієнтська частина IMDb-рейтингів.
-// TMDB лишається каталогом; тут ми лише зв'язуємо tmdb_id → IMDb
-// rating/votes через воркер POST /imdb/batch і кешуємо на 7 днів.
-//
-// НЕ підключено до математики рекомендацій — поки що тільки база.
-// ════════════════════════════════════════════════════════════════
+
+
+
+
+
+
+
 
 const IMDB_CACHE_KEY = 'mycinema.imdbRatings.v1';
-const IMDB_CACHE_TTL = 7 * 24 * 60 * 60 * 1000; // 7 днів (позитивні записи)
-const IMDB_MISS_TTL = 24 * 60 * 60 * 1000;      // 1 доба (негативний кеш промахів)
-const IMDB_CACHE_MAX = 3000;                    // стеля записів у кеші
-const IMDB_SEND_MAX = 400;                      // стеля ID на тип за запит
+const IMDB_CACHE_TTL = 7 * 24 * 60 * 60 * 1000; 
+const IMDB_MISS_TTL = 24 * 60 * 60 * 1000;      
+const IMDB_CACHE_MAX = 3000;                    
+const IMDB_SEND_MAX = 400;                      
 
 function imdbType(t) {
   return (t === 'tv' || t === 'show' || t === 'series') ? 'tv' : 'movie';
@@ -44,7 +44,7 @@ function imdbWriteCache(cache) {
     }
     if (typeof mcCacheSet === 'function') mcCacheSet(IMDB_CACHE_KEY, cache);
     else localStorage.setItem(IMDB_CACHE_KEY, JSON.stringify(cache));
-  } catch (_) { /* кеш не критичний */ }
+  } catch (_) {  }
 }
 
 function imdbEntryFrom(val, now) {
@@ -56,7 +56,7 @@ function imdbEntryFrom(val, now) {
   };
 }
 
-/** Синхронний lookup. Повертає entry або null, якщо даних немає/прострочені. */
+
 function imdbLookup(type, id) {
   const key = imdbKey(type, id);
   if (!key || key.endsWith(':0')) return null;
@@ -66,7 +66,7 @@ function imdbLookup(type, id) {
   return entry;
 }
 
-/** Негативний кеш: відомий промах MDBList, ще не прострочений. */
+
 function imdbIsKnownMissing(type, id) {
   const key = imdbKey(type, id);
   if (!key || key.endsWith(':0')) return false;
@@ -81,7 +81,7 @@ function imdbStore(data, want) {
   let added = 0;
   for (const [type, bucket] of [['movie', data.movie], ['tv', data.tv]]) {
     if (!bucket || typeof bucket !== 'object') continue;
-    // Кешуємо лише те, що справді просили — зайві ID з відповіді не цікаві.
+    
     const allowed = want && want[type] ? new Set(want[type].map(String)) : null;
     for (const [id, val] of Object.entries(bucket)) {
       if (!val || !(Number(val.imdbRating) > 0)) continue;
@@ -96,7 +96,7 @@ function imdbStore(data, want) {
   return added;
 }
 
-/** Кешує підтверджені воркером промахи, щоб не спамити MDBList при кожному старті. */
+
 function imdbStoreMissing(missing, want) {
   if (!missing || typeof missing !== 'object') return 0;
   const cache = imdbReadCache();
@@ -111,7 +111,7 @@ function imdbStoreMissing(missing, want) {
       const key = imdbKey(type, id);
       if (key.endsWith(':0')) continue;
       const old = cache[key];
-      // Не перетираємо свіжий позитивний запис помилковим «missing».
+      
       if (old && Number(old.imdbRating) > 0 && (now - (old.ts || 0)) < IMDB_CACHE_TTL) continue;
       cache[key] = { miss: true, ts: now };
       added++;
@@ -136,7 +136,7 @@ function imdbCleanIds(arr) {
   return out;
 }
 
-/** Пакетний виклик воркера. Ніколи не кидає — повертає ok:false при будь-якій помилці. */
+
 async function imdbFetchBatch(movies, tv) {
   const body = { movies: imdbCleanIds(movies), tv: imdbCleanIds(tv) };
   if (!body.movies.length && !body.tv.length) {
@@ -172,11 +172,7 @@ async function imdbFetchBatch(movies, tv) {
   }
 }
 
-/**
- * Головний вхід: підтягує IMDb для перелічених tmdb_id, використовуючи
- * локальний кеш. При ok:false (квота/мережа/воркер) повертає лише те,
- * що вже є в кеші, і fallback:true — викликач має впасти на TMDB.
- */
+
 async function imdbLoadFor(movies, tv) {
   const want = { movie: imdbCleanIds(movies), tv: imdbCleanIds(tv) };
   const todo = { movie: [], tv: [] };
@@ -199,8 +195,8 @@ async function imdbLoadFor(movies, tv) {
   const res = await imdbFetchBatch(todo.movie, todo.tv);
   const fetched = imdbStore(res.data, want);
 
-  // FIX-IMDB-RETURN: imdbStore пише в кеш, але результат мав повертати
-  // щойно завантажені елементи й при холодному старті (fetched > 0, data: {}).
+  
+  
   const now = Date.now();
   for (const type of ['movie', 'tv']) {
     const bucket = res.data && res.data[type];
@@ -215,8 +211,8 @@ async function imdbLoadFor(movies, tv) {
     }
   }
 
-  // Промахи кешуємо тільки для валідної відповіді воркера: при ok:false
-  // (квота/мережа) res.missing = усе, що не вдалося з'ясувати — не підтвердження.
+  
+  
   if (res.ok !== false) imdbStoreMissing(res.missing, want);
 
   const missing = { movie: [...knownMissing.movie], tv: [...knownMissing.tv] };
@@ -243,10 +239,7 @@ async function imdbLoadFor(movies, tv) {
   };
 }
 
-/**
- * Уніфіковане джерело рейтингу для математики (пізніше):
- * IMDb якщо є, інакше TMDB — з явним полем source.
- */
+
 function imdbRef(item) {
   if (!item || typeof item !== 'object') {
     return { rating: 0, votes: 0, imdbId: null, source: 'none' };
@@ -286,7 +279,7 @@ function imdbClearCache() {
   } catch (_) {}
 }
 
-// Публічний API (classic script + зручно для тестів)
+
 window.IMDB_CACHE_KEY = IMDB_CACHE_KEY;
 window.IMDB_CACHE_TTL = IMDB_CACHE_TTL;
 window.IMDB_MISS_TTL = IMDB_MISS_TTL;

@@ -1,6 +1,6 @@
 'use strict';
 
-// ============ INDEXEDDB CACHE LAYER ============
+
 const _idbMem = new Map();
 const _IDB_NAME = 'mycinema_cache_db';
 const _IDB_STORE = 'kv';
@@ -11,8 +11,8 @@ const _IDB_KEYS = [
   'mycinema.colCache.v1',
   'mycinema.companyCache.v1',
   'mycinema.releaseCache.v1',
-  // FIX-IMDB-IDB: mcCacheSet() пише цей ключ в IndexedDB і чистить localStorage.
-  // Без нього у списку завантаження 7-денний IMDb-кеш гине при кожному старті.
+  
+  
   'mycinema.imdbRatings.v1',
   'mycinema.titleLogos.v2'
 ];
@@ -24,7 +24,7 @@ function _openIdb() {
   let p, resolveOpen;
   const fail = () => {
     resolveOpen(null);
-    // Помилка або blocked не має кешуватися назавжди — дозволяємо повторну спробу.
+    
     Promise.resolve().then(() => { if (_idbDbPromise === p) _idbDbPromise = null; });
   };
   p = new Promise((resolve) => {
@@ -37,8 +37,8 @@ function _openIdb() {
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = fail;
-      // Інакше mcCacheReady може висіти назавжди (наприклад, blocked upgrade),
-      // і startAppWithIdbCache ніколи не викличе boot().
+      
+      
       req.onblocked = fail;
     } catch { fail(); }
   });
@@ -73,11 +73,11 @@ function mcCacheSet(key, val) {
   _idbMem.set(key, val);
   const toLocal = () => { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} };
   _openIdb().then(db => {
-    if (!db) { toLocal(); return; } // IDB недоступний — лишаємо localStorage як сховище
+    if (!db) { toLocal(); return; } 
     try {
       const tx = db.transaction(_IDB_STORE, 'readwrite');
       tx.onabort = tx.onerror = toLocal;
-      // Видаляємо localStorage-копію лише після успішного запису в IDB.
+      
       tx.oncomplete = () => { try { localStorage.removeItem(key); } catch {} };
       tx.objectStore(_IDB_STORE).put(val, key);
     } catch { toLocal(); }
@@ -124,9 +124,7 @@ window.mcCacheReady = (function initIdbCache() {
             }
           };
         });
-        /* FIX-IDB-HYDRATE: mcCacheSet() писав у IDB будь-який ключ і видаляв
-           localStorage-копію, але назад читалися лише _IDB_KEYS. Через це
-           mycinema.hub.* і логотипи щоразу перезавантажувалися після старту. */
+        
         const allReq = store.getAllKeys();
         allReq.onsuccess = () => {
           (allReq.result || []).forEach(k => {
@@ -147,20 +145,20 @@ window.mcCacheReady = (function initIdbCache() {
   });
 })();
 
-// ============ SETTINGS ============
+
 const settings = {
   themeBg: localStorage.getItem('mycinema.theme.bg') || 'navy',
   themeAccent: localStorage.getItem('mycinema.theme.accent') || 'amber',
   posterBg: localStorage.getItem('mycinema.posterBg') === 'true',
-  /* FIX-RELEASE-SETTINGS */
-  digitalOnly: localStorage.getItem('mycinema.digitalOnly') !== 'false',       // default true
-  streamingOnlyUA: localStorage.getItem('mycinema.streamingOnlyUA') === 'true', // default false
-  showStatusBadges: localStorage.getItem('mycinema.showStatusBadges') !== 'false', // FIX-STATUS-TOGGLE
+  
+  digitalOnly: localStorage.getItem('mycinema.digitalOnly') !== 'false',       
+  streamingOnlyUA: localStorage.getItem('mycinema.streamingOnlyUA') === 'true', 
+  showStatusBadges: localStorage.getItem('mycinema.showStatusBadges') !== 'false', 
   enableStreams: localStorage.getItem('mycinema.enableStreams') !== 'false',
-  titleLogos: localStorage.getItem('mycinema.titleLogos') === 'true' // FIX-TITLE-LOGOS
+  titleLogos: localStorage.getItem('mycinema.titleLogos') === 'true' 
 };
 
-/* FIX-RELEASE-HELPERS — спільні для card.js і home.js */
+
 function extractDigitalDate(d) {
   const results = (d && d.release_dates && d.release_dates.results) || [];
   const regions = ['UA', 'US', 'GB', 'PL'];
@@ -187,9 +185,9 @@ function extractProvidersUA(d) {
   }).filter(Boolean);
 }
 
-// ============ STATE ============
+
 let lib = load();
-/* FIX-HOIST */
+
 let _dirtyItems = new Set();
 let _saveTimer = null;
 let actorAdjust = (() => { try { return JSON.parse(localStorage.getItem(ACTOR_ADJUST_KEY)) || {}; } catch { return {}; } })();
@@ -206,22 +204,22 @@ let state = {
     loading: false, 
     recs: null, 
     sig: null, 
-    shown: { movie: 14, tv: 14 }, /* FIX-SHOWN-14-INIT */ // <--- ДОДАНО ОСЬ ЦЕ
-    tab: localStorage.getItem('mycinema.home.tab') || 'movie', /* FIX-TAB-PERSIST */ 
+    shown: { movie: 14, tv: 14 },  
+    tab: localStorage.getItem('mycinema.home.tab') || 'movie',  
     general: null, 
     mood: null, 
-    mode: localStorage.getItem('mycinema.home.mode') || 'balance', /* FIX-MODE-PERSIST */
+    mode: localStorage.getItem('mycinema.home.mode') || 'balance', 
     tasteExpanded: false 
   },
   stats: { tab: 'taste', actorTab: 'rating', castLoading: false, castProgress: { done: 0, total: 0 } },
-  librarySearch: '', librarySort: localStorage.getItem('mycinema.librarySort') || 'updated', /* FIX-SORT-PERSIST */
+  librarySearch: '', librarySort: localStorage.getItem('mycinema.librarySort') || 'updated', 
   calendarMonth: null, calendarStatus: 'all'
 };
 let cardStack = [];
 let filterPage = 1;
 let filterLoading = false;
 
-// ============ DOM REFS ============
+
 const input = document.getElementById("q");
 const box = document.getElementById("results");
 const overlay = document.getElementById("overlay");
@@ -230,7 +228,7 @@ const autocomplete = document.getElementById("autocomplete");
 const typeFilterBar = document.getElementById("type-filter");
 const syncIndicator = document.getElementById('sync-indicator');
 
-// ============ UTILS ============
+
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function clampNum(v, min, max) { return Math.max(min, Math.min(max, v)); }
 function fmtNum(n) { return n.toFixed(1).replace('.', ','); }
@@ -242,14 +240,14 @@ function plural(n, one, few, many) {
 }
 function ratingClass(avg) { return avg >= 8 ? 'green' : (avg >= 6 ? 'yellow' : 'red'); }
 
-// [ESCAPE-HTML] Безпечне екранування для вставок у HTML
+
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
   ));
 }
 
-// ============ RATINGS ============
+
 function computeAverage(ratings) {
   if (!ratings) return 0;
   const vals = RATING_CRITERIA.map(c => ratings[c.key] || 0).filter(v => v > 0);
@@ -336,7 +334,7 @@ function getItemFranchiseKey(item) {
 function computeActorProfiles() {
   const items = Object.values(lib);
 
-  // IMDb як джерело залишку; якщо даних немає — tmdbRating (timely fallback).
+  
   const refOf = (item) => (typeof imdbRef === 'function')
     ? imdbRef(item).rating
     : (Number(item && item.tmdbRating) || 0);
@@ -345,13 +343,13 @@ function computeActorProfiles() {
     .map(item => ({ item, castRating: getItemCastRating(item), refRating: refOf(item) }))
     .filter(x => x.castRating > 0);
 
-  // Історичне середнє критерію «Персонажі і каст»
+  
   const globalCastAvg = ratedCastItems.length
     ? ratedCastItems.reduce((s, x) => s + x.castRating, 0) / ratedCastItems.length
     : 7.2;
 
-  // gT тепер перераховується на IMDb-базі (інакше серіали з їхнім
-  // завищеним IMDb викривили б recSignal).
+  
+  
   const refPairs = ratedCastItems.filter(x => x.refRating > 0);
   const globalRefAvg = refPairs.length
     ? refPairs.reduce((s, x) => s + x.refRating, 0) / refPairs.length
@@ -414,7 +412,7 @@ function computeActorProfiles() {
       continue;
     }
 
-    // Сильніша/головніша частина кожної франшизи = 1.0, далі 0.45 -> 0.25 -> 0.15
+    
     const sorted = [...rated].sort((x, y) => {
       const lx = x.idx <= ACTOR_LEAD_MAX_INDEX ? 1 : 0;
       const ly = y.idx <= ACTOR_LEAD_MAX_INDEX ? 1 : 0;
@@ -467,7 +465,7 @@ function computeActorProfiles() {
       }
 
       if (delta < ACTOR_PENALTY_START) {
-        // Плавний % штраф: -0.85 -> 10%, -1.50 -> ~20%, кап 25%
+        
         const projPen = Math.min(ACTOR_PENALTY_CAP, 0.10 * Math.pow((ACTOR_PENALTY_START - delta) / 0.50, 0.85));
         penWeightedSum += w * projPen;
         if (delta <= ACTOR_PENALTY_10_DELTA) missCount++;
@@ -484,7 +482,7 @@ function computeActorProfiles() {
     const rawAvg = sumW > 0 ? sumWC / sumW : 0;
     const stabAvg = (effCount * rawAvg + 2.0 * G) / (effCount + 2.0);
 
-    // Прогресія відносно бази 6 (тільки для Топу в Обсерваторії)
+    
     let countMod = 0;
     if (effCount < ACTOR_REF_PROJECTS) {
       countMod = -2.20 * Math.pow((ACTOR_REF_PROJECTS - effCount) / (ACTOR_REF_PROJECTS - 1), 1.65);
@@ -497,7 +495,7 @@ function computeActorProfiles() {
     const hitBonusPct = 0.055 * (hitW / (sumW + 2.0));
     const avgPenPct = penWeightedSum / (sumW + 0.5);
 
-    // Посилений штраф за концентрацію в одній франшизі (> 35%, до -9%)
+    
     let maxFrEff = 0;
     let maxFrRaw = 0;
     for (const fk of Object.keys(frEff)) {
@@ -511,7 +509,7 @@ function computeActorProfiles() {
       ? Math.min(ACTOR_FRANCHISE_CAP, ((frShare - 0.35) / 0.65) * ACTOR_FRANCHISE_CAP)
       : 0;
 
-    // Спосіб 1: відсоткові модифікатори до стабілізованої бази
+    
     const shrunkBase = stabAvg * (1 + leadBonusPct + hitBonusPct) * (1 - avgPenPct) * (1 - franchisePenaltyPct);
     const shrunk = shrunkBase + adj * ACTOR_ADJUST_STEP;
 
@@ -519,7 +517,7 @@ function computeActorProfiles() {
     const adjRec = adj > 0 ? adj * 0.45 : (adj < 0 ? adj * 0.85 : 0);
     const recSignal = (shrunkBase - G) * 0.75 + clampNum(avgRes, -2.5, 2.5) * 0.35 + adjRec;
 
-    // Для Топу акторів: з countMod та стелею rawAvg + 0.5 (+ ручний 🔥)
+    
     const rawScore = shrunk + countMod;
     const scoreCap = rawAvg + 0.5 + (adj > 0 ? adj * ACTOR_ADJUST_STEP : 0);
     const score = clampNum(Math.min(scoreCap, rawScore), 1, 10);
@@ -654,7 +652,7 @@ function computeDirectorProfiles() {
   return { globalAvg: G, directors: out };
 }
 
-// ============ THEMES ============
+
 function hexToRgb(hex) {
   let h = hex.replace('#', '');
   if (h.length === 3) h = h.split('').map(c => c + c).join('');
@@ -678,7 +676,7 @@ function applyTheme(bgName, accentName) {
 }
 applyTheme(settings.themeBg, settings.themeAccent);
 
-// ============ ACTOR ADJUST ============
+
 const ACTOR_ADJUST_TS_KEY = 'mycinema.actorAdjustTs';
 let actorAdjustTs = (() => { try { return JSON.parse(localStorage.getItem(ACTOR_ADJUST_TS_KEY)) || {}; } catch { return {}; } })();
 function saveActorAdjust() {
@@ -697,7 +695,7 @@ function setActorAdj(actorId, val) {
   _saveTimer = setTimeout(saveToCloud, 800);
 }
 
-// ============ STORAGE ============
+
 function load() {
   let data;
   try { data = JSON.parse(localStorage.getItem(LS)) || {}; } catch { data = {}; }
@@ -709,13 +707,11 @@ function load() {
     });
     try { localStorage.setItem(LS, JSON.stringify(data)); localStorage.setItem(LS_VER, "2"); } catch {}
   }
-  /* [CAL-STATUS-TS] Легасі-записи зі статусом, але без statusDate, мають
-     отримати фіксовану дату один раз при завантаженні. Інакше календар
-     бере updated і «переїжджає» між місяцями при кожній правці тайтлу. */
+  
   Object.values(data).forEach(item => { if (item) preserveItemTimestamps(item); });
   return data;
 }
-// ---- tombstones (видалені тайтли) ----
+
 const LS_DEL = 'mycinema.deleted';
 const TOMBSTONE_TTL = 90 * 24 * 60 * 60 * 1000;
 let libTombstones = (() => { try { return JSON.parse(localStorage.getItem(LS_DEL)) || {}; } catch { return {}; } })();
@@ -748,19 +744,17 @@ function saveLocalOnly() {
   }
 }
 
-// Журнал дій видалено — виклики logActivity лишаються безпечними no-op.
+
 function logActivity() {}
 
-// Єдина точка видалення тайтлу з lib
+
 function removeLibItem(key) {
   delete lib[key];
   libTombstones[key] = Date.now();
   if (typeof markCardLibDirty === 'function') markCardLibDirty();
 }
 
-/* [SYNC-FIELD-MERGE] Об'єкт бібліотеки зливаємо ПО ПОЛЯХ, а не цілим елементом.
-   Інакше паралельні правки різних полів (наприклад, оцінка на одному пристрої
-   і статус на іншому) затирають одна одну — звідси «зниклі» фільми й оцінки. */
+
 function _valEq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 
 function _fieldTs(item, field) {
@@ -770,9 +764,7 @@ function _fieldTs(item, field) {
     const ts = Number(ft);
     if (ts) return ts;
   }
-  /* легасі-поля, які вже мають власні таймстемпи.
-     statusDate/ratingUpdated теж мають порівнюватись САМІ по собі,
-     інакше оновлення метаданих (updated) відкочує дату статусу. */
+  
   if (field === 'status' || field === 'statusDate') return Number(item.statusDate) || 0;
   if (field === 'ratings' || field === 'ratingUpdated') return Number(item.ratingUpdated) || 0;
   return Number(item.updated) || 0;
@@ -786,8 +778,7 @@ function _mergeItem(a, b) {
   for (const f of new Set([...Object.keys(a), ...Object.keys(b)])) {
     if (f === 'seasonRatings' || f === 'seasonRatingTs' || f === '_fieldTs') continue;
     const av = a[f], bv = b[f];
-    /* Поле, яке є лише в одній копії, завжди лишаємо — не маємо права
-       викидати дані тільки через те, що інша сторона його не знає. */
+    
     if (!(f in a)) { out[f] = bv; continue; }
     if (!(f in b)) { out[f] = av; continue; }
     if (_valEq(av, bv)) {
@@ -800,16 +791,13 @@ function _mergeItem(a, b) {
     if (f in win) out[f] = win[f];
   }
 
-  /* _fieldTs об'єднуємо за максимумом — таймстемп кожного поля монотонний. */
+  
   const ft = {};
   for (const f of new Set([...(Object.keys(a._fieldTs || {})), ...(Object.keys(b._fieldTs || {}))])) {
     ft[f] = Math.max(Number(a._fieldTs && a._fieldTs[f]) || 0, Number(b._fieldTs && b._fieldTs[f]) || 0);
   }
 
-  /* Супутні таймстемпи мають відповідати вибраному значенню поля.
-     [CAL-STATUS-TS] Дата статусу — це не `updated`: вона не повинна
-     відкочуватись через пізніше оновлення метаданих чи оцінок. Якщо
-     статус однаковий на обох пристроях, беремо найпізнішу дату. */
+  
   if (out.status) {
     const at = _fieldTs(a, 'status'), bt = _fieldTs(b, 'status');
     let sd = 0;
@@ -829,7 +817,7 @@ function _mergeItem(a, b) {
     out.ratingUpdated = _fieldTs(src, 'ratings') || out.updated || Date.now();
     ft.ratings = out.ratingUpdated;
   }
-  /* Оцінки сезонів — окремо по кожному сезону. */
+  
   const sr = {}, srTs = {};
   for (const s of new Set([...Object.keys(a.seasonRatings || {}), ...Object.keys(b.seasonRatings || {})])) {
     const av = a.seasonRatings && a.seasonRatings[s], bv = b.seasonRatings && b.seasonRatings[s];
@@ -863,9 +851,8 @@ function mergeLibraries(localItems, localDel, cloudItems, cloudDel) {
     const win = _mergeItem(localItems[k], cloudItems[k]);
     if (!win) continue;
     const wUpd = Number(win.updated) || 0;
-    if (del[k] && del[k] >= wUpd) continue; // видалено після останньої правки
-    /* [SYNC-RESURRECT] Якщо тайтл додали/змінили після видалення —
-       tombstone треба прибрати, інакше новий запис щоразу видаляється з хмари. */
+    if (del[k] && del[k] >= wUpd) continue; 
+    
     if (del[k] && wUpd > del[k]) delete del[k];
     preserveItemTimestamps(win);
     items[k] = win;
@@ -873,11 +860,11 @@ function mergeLibraries(localItems, localDel, cloudItems, cloudDel) {
   return { items, deleted: del };
 }
 
-// Читає хмару, зливає з локальним, застосовує і пише назад. true — якщо локальне змінилось.
+
 function mergeCloudExtras(cloud) {
   let changed = false;
 
-  // 1. Злиття схованих рекомендацій з урахуванням очищення
+  
   const maxCleared = Math.max(dismissedClearedAt || 0, cloud.dismissedClearedAt || 0);
   const cloudDis = cloud.dismissed || {};
   const mergedDis = {};
@@ -893,7 +880,7 @@ function mergeCloudExtras(cloud) {
     changed = true;
   }
 
-  // 2. Злиття ручних оцінок акторів (🔥 / 😞)
+  
   const cAdj = cloud.actorAdjust || {};
   const cAdjTs = cloud.actorAdjustTs || {};
   const mergedAdj = {};
@@ -922,7 +909,7 @@ function mergeCloudExtras(cloud) {
   return changed;
 }
 
-// ---- синхронізація налаштувань вигляду ----
+
 const LS_APP_TS = 'mycinema.appearance.ts';
 
 function getAppearanceTs() {
@@ -936,13 +923,13 @@ function getAppearanceTs() {
   return hasLocalPref ? 1 : 0;
 }
 
-/* THEME-SYNC-DISABLED */
+
 function getAppearancePayload() {
   const snowRaw = localStorage.getItem('mycinema.snowEnabled');
   return {
     posterBg: !!settings.posterBg,
     snowEnabled: snowRaw === null ? (typeof SnowFeature !== 'undefined' ? SnowFeature.isEnabled() : false) : snowRaw === 'true',
-    showStatusBadges: settings.showStatusBadges !== false, /* FIX-STATUS-TOGGLE */
+    showStatusBadges: settings.showStatusBadges !== false, 
     ts: getAppearanceTs()
   };
 }
@@ -1004,13 +991,13 @@ function applyCloudAppearance(app) {
 
   const posterBg = typeof app.posterBg === 'boolean' ? app.posterBg : settings.posterBg;
   const snowOn = typeof app.snowEnabled === 'boolean' ? app.snowEnabled : true;
-  const statusBadgesOn = typeof app.showStatusBadges === 'boolean' ? app.showStatusBadges : settings.showStatusBadges; /* FIX-STATUS-TOGGLE */
+  const statusBadgesOn = typeof app.showStatusBadges === 'boolean' ? app.showStatusBadges : settings.showStatusBadges; 
 
   settings.posterBg = posterBg;
   try {
     localStorage.setItem('mycinema.posterBg', posterBg ? 'true' : 'false');
     localStorage.setItem('mycinema.snowEnabled', snowOn ? 'true' : 'false');
-    localStorage.setItem('mycinema.showStatusBadges', statusBadgesOn ? 'true' : 'false'); /* FIX-STATUS-TOGGLE */
+    localStorage.setItem('mycinema.showStatusBadges', statusBadgesOn ? 'true' : 'false'); 
     settings.showStatusBadges = statusBadgesOn;
     localStorage.setItem(LS_APP_TS, String(cTs));
   } catch {}
@@ -1028,38 +1015,37 @@ function applyCloudAppearance(app) {
     if (snowEl) snowEl.checked = snowOn;
   }
   if (typeof cardStack !== 'undefined' && cardStack.length && typeof renderCard === 'function') {
-    /* FIX-APPCLOUD-SCROLL */ if (typeof saveCardScroll === 'function') saveCardScroll();
+     if (typeof saveCardScroll === 'function') saveCardScroll();
     renderCard(true);
   }
   return true;
 }
 
-// [SYNC-SUPABASE]
+
 async function reconcileWithCloud() {
   const uid = window.currentUser.uid;
   
-  // 1. Читаємо хмару
+  
   const { data: cloudItems, error: err1 } = await window.supabase
     .from('user_library').select('*').eq('user_id', uid);
   if (err1) throw err1;
 
   const { data: profile, error: err2 } = await window.supabase
     .from('profiles').select('*').eq('id', uid).single();
-  if (err2 && err2.code !== 'PGRST116') throw err2; // PGRST116 = no rows
+  if (err2 && err2.code !== 'PGRST116') throw err2; 
 
-  // 2. Формуємо об'єкт cloudLib
+  
   const cloudLib = {};
   (cloudItems || []).forEach(row => { cloudLib[row.item_key] = row.user_data; });
   
   const cloudExtras = profile?.settings || {};
 
-  // 3. Зливаємо. Поки йшли запити, користувач міг змінити бібліотеку —
-  //    тому перед застосуванням результату зливаємо ще й з поточним lib.
+  
+  
   const beforeLib = lib;
   const beforeDel = libTombstones;
   let merged = mergeLibraries(lib, beforeDel, cloudLib, cloudExtras.deleted || {});
-  /* Tombstones після воскрешення прибрати, а нові видалення, зроблені під
-     час запитів, зберегти. */
+  
   const finalDel = { ...merged.deleted };
   for (const [k, t] of Object.entries(beforeDel)) {
     if (!(k in finalDel) && !merged.items[k]) finalDel[k] = t;
@@ -1071,8 +1057,7 @@ async function reconcileWithCloud() {
   libTombstones = merged.deleted;
   saveLocalOnly();
 
-  /* FIX-SYNC-RESIDUAL: офлайн-правки переживають перезавантаження —
-     порівнюємо вміст із хмарою, а не тільки `updated`. */
+  
   for (const k of Object.keys(merged.items)) {
     const cloudRow = cloudLib[k];
     if (!cloudRow || !_valEq(merged.items[k], cloudRow)) _dirtyItems.add(k);
@@ -1080,12 +1065,12 @@ async function reconcileWithCloud() {
 
   const extrasChanged = mergeCloudExtras(cloudExtras);
 
-  // 4. Пишемо назад ТІЛЬКИ ЗМІНЕНІ елементи (Upsert)
+  
   const keysToUpsert = Array.from(_dirtyItems);
   const upsertData = [];
   const sentSnapshot = {};
   keysToUpsert.forEach(key => {
-    if (!lib[key]) return; // видалено
+    if (!lib[key]) return; 
     const snapshot = JSON.parse(JSON.stringify(lib[key]));
     sentSnapshot[key] = JSON.stringify(snapshot);
     upsertData.push({ user_id: uid, item_key: key, user_data: snapshot });
@@ -1097,14 +1082,13 @@ async function reconcileWithCloud() {
       .upsert(upsertData, { onConflict: 'user_id,item_key' });
     if (errUp) throw errUp;
   }
-  /* Знімаємо прапорець тільки з реально відправлених ключів. Якщо під час
-     запису той самий ключ змінили знову — лишаємо його в черзі. */
+  
   for (const k of Object.keys(sentSnapshot)) {
     if (!lib[k] || JSON.stringify(lib[k]) === sentSnapshot[k]) _dirtyItems.delete(k);
   }
 
-  // Видаляємо з бази тільки ті ключі, яких справді немає в злитті.
-  // Воскрешені тайтли (новіша правка після tombstone) лишаються в хмарі.
+  
+  
   const deletedKeys = Object.keys(libTombstones).filter(k => !lib[k]);
   if (deletedKeys.length > 0) {
     const { error: errDel } = await window.supabase.from('user_library').delete().eq('user_id', uid).in('item_key', deletedKeys);
@@ -1131,8 +1115,8 @@ async function reconcileWithCloud() {
   return libChanged || extrasChanged;
 }
 
-/* FIX-HOIST-REMOVED */
-function save() { saveLocalOnly(); clearTimeout(_saveTimer); _saveTimer = setTimeout(function(){ saveToCloud().catch(function(e){ console.warn('[saveToCloud]', e); }); }, 800); } /* FIX-SAVE-CLOUD-ERR */
+
+function save() { saveLocalOnly(); clearTimeout(_saveTimer); _saveTimer = setTimeout(function(){ saveToCloud().catch(function(e){ console.warn('[saveToCloud]', e); }); }, 800); } 
 function saveNow() { saveLocalOnly(); clearTimeout(_saveTimer); return saveToCloud(); }
 
 let _syncing = Promise.resolve();
@@ -1143,7 +1127,7 @@ function saveToCloud(isManual = false) {
       setSyncStatus('saving', isManual ? 'Синхронізую...' : 'Зберігаю...');
       const changed = await reconcileWithCloud();
       window._mcLastCloudSync = Date.now();
-      /* Фоновий синк не має скидати поле, в яке користувач зараз друкує */
+      
       const tag = (document.activeElement && document.activeElement.tagName) || '';
       const onScrolledHome = typeof state !== 'undefined' && state.tab === 'home' && window.scrollY > 200;
       if (changed && !/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && !(onScrolledHome && !isManual)) refresh();
@@ -1158,8 +1142,7 @@ function saveToCloud(isManual = false) {
   return _syncing;
 }
 
-/* Усі точки входу йдуть через єдиний ланцюг _syncing — інакше два
-   паралельні read-modify-write затирають одне одного. */
+
 async function pullFromCloud() {
   if (!window.currentUser || !window.firebaseReady) {
     showSyncToast('❌ Увійдіть в акаунт');
@@ -1170,7 +1153,7 @@ async function pullFromCloud() {
 
 async function syncFromCloud() {
   if (!window.currentUser || !window.firebaseReady) return;
-  await saveToCloud(); // читання + злиття + запис
+  await saveToCloud(); 
   if (Object.keys(lib).length === 0 && !localStorage.getItem('onboardingDone')) startOnboarding();
 }
 
@@ -1187,7 +1170,7 @@ function showSyncToast(text) {
   showSyncToast._t = setTimeout(() => syncIndicator.classList.remove('visible'), 2000);
 }
 
-// ============ PLACEHOLDER ============
+
 function rotatePlaceholder() {
   const hint = document.getElementById('search-hint');
   const current = hint ? hint.textContent : input.placeholder;
@@ -1199,7 +1182,7 @@ function rotatePlaceholder() {
 rotatePlaceholder();
 input.addEventListener('blur', () => { if (!input.value.trim()) rotatePlaceholder(); });
 
-// ============ META & PLATFORMS ============
+
 function normalizePlatformInfo(raw) {
   if (!raw || !raw.name) return null;
   const n = raw.name.trim();
@@ -1280,10 +1263,10 @@ function extractItemMeta(d, type) {
     else if (!platMap.get(info.key).logo && info.logo) platMap.get(info.key).logo = info.logo;
   };
 
-  // 1. Оригінальні мережі для серіалів (Netflix, HBO, Apple TV+, FX...)
+  
   if (Array.isArray(d.networks)) d.networks.forEach(addPlat);
 
-  // 2. watch/providers: UA пріоритетно, або fallback US/PL/GB (тільки підписка flatrate)
+  
   const wp = d['watch/providers']?.results || {};
   const uaFlat = wp.UA?.flatrate || [];
   if (uaFlat.length) {
@@ -1311,7 +1294,7 @@ function extractItemMeta(d, type) {
   return meta;
 }
 
-// ============ DISMISSED RECS ============
+
 const DISMISSED_KEY = 'mycinema.dismissed';
 const DISMISSED_CLEARED_KEY = 'mycinema.dismissedClearedAt';
 let dismissedClearedAt = parseInt(localStorage.getItem(DISMISSED_CLEARED_KEY)) || 0;
@@ -1353,8 +1336,7 @@ function clearDismissed() {
   _saveTimer = setTimeout(saveToCloud, 800);
 }
 
-/* Одноразова міграція після видалення «Цар гори»: прибираємо мертві поля
-   і фантомні записи (status:null), створені матчами. */
+
 function migrateLegacyElo() {
   let dirty = false;
   for (const [k, x] of Object.entries(lib)) {
@@ -1380,7 +1362,7 @@ function migrateLegacyElo() {
 }
 
 function preserveItemTimestamps(entry) {
-  /* PRESERVE_TS_GUARD */
+  
   if (!entry) return;
   const statusTs = Number(entry.statusDate) || Number(entry._fieldTs && entry._fieldTs.status) || 0;
   const fallbackTs = statusTs || Number(entry.createdAt) || Number(entry.updated) || 0;
@@ -1405,7 +1387,7 @@ function preserveItemTimestamps(entry) {
   }
 }
 
-// [SAFE-A11Y] Локальне керування клавіатурою (без синхронізації в хмару)
+
 const KBD_NAV_KEY = 'mycinema.kbdNav';
 function isKbdNavEnabled() {
   const v = localStorage.getItem(KBD_NAV_KEY);
@@ -1447,8 +1429,7 @@ function setKbdNavEnabled(on) {
     if (active || !isKbdNavEnabled()) return;
     active = true;
     document.querySelectorAll(selectors).forEach(makeFocusable);
-    /* Re-рендери додають сотні вузлів — обробляємо їх одним кадром,
-       а не на кожну мутацію окремо. */
+    
     const flushNodes = () => {
       a11yFrame = 0;
       const nodes = pendingNodes;

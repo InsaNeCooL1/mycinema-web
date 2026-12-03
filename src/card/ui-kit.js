@@ -1,8 +1,8 @@
-/* UI-kit картки: спільні конструктори блоків для десктопного UI */
+
 (function () {
   'use strict';
 
-  // Допоміжні функції для кольорів та віку
+  
   function getTempClass(val) {
     if (val >= 80) return 'temp-green';
     if (val >= 66) return 'temp-yellow';
@@ -124,7 +124,7 @@
           _img.className = 'tv-icon-img';
           _tvBadge.append(_img);
         } else {
-          // name може бути null/порожнім у часткових відповідях TMDB.
+          
           var _letter = String(ctx.providerPick.name || '').trim().charAt(0).toUpperCase();
           _tvBadge.textContent = _letter || '?';
           _tvBadge.classList.add('tv-icon-badge-letter');
@@ -133,7 +133,7 @@
         _tvBadge = el('div', 'tv-icon-badge', 'TV');
       }
       if (ctx.providerPick) {
-        /* Лейба студії відкриває картку компанії. */
+        
         const companyId = ctx.providerPick.source === 'studio' ? ctx.providerPick.id : null;
         if (companyId) {
           _tvBadge.classList.add('tv-icon-badge-clickable');
@@ -148,7 +148,7 @@
     }
     const titleMain = el('h1', 'title-main', d.title || d.name);
     titleRow.append(titleMain);
-    /* FIX-TITLE-LOGOS — логотип замість назви лише всередині картки тайтлу. */
+    
     if (settings.titleLogos && typeof applyTitleLogo === 'function') {
       applyTitleLogo(r, titleMain, 'title-logo');
     }
@@ -233,7 +233,7 @@
           b.innerHTML = `${RATING_CHIPS.rt}<span class="${getTempClass(val)}">${val}</span>`;
           ratingsWrap.append(b);
         }
-        // Metacritic: у OMDb буває або в Ratings ("81/100"), або полем Metascore.
+        
         const mc = omdbRatings.find(x => x.Source === 'Metacritic');
         const mcRaw = (mc && mc.Value !== 'N/A') ? mc.Value : ctx.omdb.Metascore;
         const mcVal = parseInt(mcRaw, 10) || 0;
@@ -287,7 +287,7 @@
     const s = lib[r.key] || {};
     const wrap = el('div', 'mobile-actions');
 
-    /* LAMPA-STUB-REMOVED */
+    
     const uaTitle = d.title || d.name || r.title || '';
     const uaOrigTitle = d.original_title || d.original_name || '';
     const uaYear = (d.release_date || d.first_air_date || '').slice(0, 4) || String(r.year || '');
@@ -305,8 +305,8 @@
       };
       wrap.append(uakinoBtn);
     }
-    // Кнопку AI лишаємо лише плаваючу внизу екрана — тут вона дублювала її
-    // й стояла між UA KINO та Онлайн.
+    
+    
     const isWatched = s.status === 'watched';
     const isDropped = s.status === 'dropped';
     let btnClass = 'btn-watched';
@@ -337,7 +337,7 @@
             }
           });
         } else if (newStatus === null) {
-          // [FIX-BUG-2] Не втрачаємо прогрес: питаємо, чи очистити відмітки
+          
           if (newEps.length > 0 && !confirm('Залишити відмічені серії як прогрес перегляду?\n\nOK — залишити, Скасувати — очистити всі відмітки.')) {
             newEps = [];
           }
@@ -517,7 +517,7 @@
     const wrap = el('div', 'mobile-score tv-main-score collapsed');
     const tempCls = v => v >= 80 ? 'temp-green' : (v >= 66 ? 'temp-yellow' : (v >= 55 ? 'temp-orange' : 'temp-red'));
 
-    // Загальна оцінка — зверху, як у фільмів
+    
     const total = el('div', 'score-total tv-general-total');
     total.append(el('span', 'score-total-label', 'Загальна'));
     const ir = computeItemRating(s);
@@ -624,7 +624,7 @@
       t.append(el('span', 'score-total-val' + (avg > 0 ? ' ' + tempCls(avg * 10) : ''), avg > 0 ? fmtNum(avg) : '—'));
       body.append(t);
 
-      // Оновлюємо загальну оцінку (вона рахується зі всіх сезонів)
+      
       const totalRating = computeItemRating(cur);
       const gv = wrap.querySelector('.tv-general-total .score-total-val');
       if (gv) {
@@ -632,7 +632,7 @@
         gv.textContent = totalRating.avg > 0 ? fmtNum(totalRating.avg) : '—';
       }
 
-      // Синхронізуємо решту картки: бейдж постера, бейдж вкладки сезону, статус
+      
       const hero = card.querySelector('.mobile-hero');
       if (hero && !ctx.playingTrailer) {
         let badge = hero.querySelector('.hero-badge');
@@ -872,7 +872,7 @@
   window.openQuickNoteModal = openQuickNoteModal;
 
   
-  // Експорт для UI картки
+  
   window.MC = {
     createHero, createTitle, createActions, createStatuses, 
     createOverview, createScoreBlock, createTvScoreBlock, createTabs, openTagsModal

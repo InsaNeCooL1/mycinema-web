@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<!-- FIX-SWAP-ACC-TOP -->
+
 
 <div id="sidebar-backdrop" onclick="closeSidebar()"></div>
 <div id="sidebar">
@@ -110,7 +110,7 @@
   </div>
 </div>
 
-<!-- ── Мобільна оболонка: топ-бар + нижній Tab Bar + Боттом-шити < 768px ── -->
+
 <div id="mob-topbar">
   <div id="mob-topbar-left">
     <button type="button" class="mob-top-logo" id="mob-top-logo">MyCinema</button>
@@ -169,9 +169,9 @@
 <div id="poster-zoom"><button class="zoom-close" onclick="closeImageZoom()">✕</button><img alt=""></div>
 <input type="file" id="import-file" accept=".json" style="display:none;">
 
-<!-- ============ МОДАЛЬНІ ВІКНА ============ -->
 
-<!-- ============ НАЛАШТУВАННЯ: меню + 4 окремі групи ============ -->
+
+
 <div id="settings-modal" class="settings-modal">
   <div class="settings-box">
     <div class="settings-header">
@@ -193,7 +193,7 @@
   </div>
 </div>
 
-<!-- ── Вигляд ── -->
+
 <div id="settings-view-modal" class="settings-modal settings-group-modal">
   <div class="settings-box">
     <div class="settings-header">
@@ -221,7 +221,7 @@
   </div>
 </div>
 
-<!-- ── Онлайн ── -->
+
 <div id="settings-online-modal" class="settings-modal settings-group-modal">
   <div id="settings-online-box" class="settings-box">
     <div class="settings-header">
@@ -275,7 +275,7 @@
   </div>
 </div>
 
-<!-- ── Додаткові функції ── -->
+
 <div id="settings-extra-modal" class="settings-modal settings-group-modal">
   <div class="settings-box">
     <div class="settings-header">
@@ -283,11 +283,11 @@
       <h2>Додаткові функції</h2>
       <button class="settings-close" onclick="closeSettings()" aria-label="Закрити">✕</button>
     </div>
-    <!-- Проксі та керування клавіатурою додаються скриптами -->
+    
   </div>
 </div>
 
-<!-- ── Дані ── -->
+
 <div id="settings-data-modal" class="settings-modal settings-group-modal">
   <div class="settings-box">
     <div class="settings-header">
@@ -303,7 +303,7 @@
   </div>
 </div>
 
-<!-- [AUTH-MODAL-V2] -->
+
 <div id="auth-modal">
   <div class="auth-box">
     <h2 id="auth-title">Вхід до MyCinema</h2>
@@ -340,7 +340,7 @@
 
 
 
-<!-- ============ SUPABASE MODULE ============ -->
+
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -364,10 +364,10 @@ window.loginUser = async () => {
   if (!email || !password) { err.textContent = "Введіть email та пароль"; return; }
   
   try { 
-    /* FIX-AUTH-NO-DOUBLE */ var _lb = document.getElementById('btn-login'); _lb.disabled = true; _lb.textContent = 'Вхід...'; 
+     var _lb = document.getElementById('btn-login'); _lb.disabled = true; _lb.textContent = 'Вхід...'; 
     const { data: _aData, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
-    /* LOGIN_STORE_CACHE */
+    
     if (_aData?.user) {
       try { localStorage.setItem('mycinema.auth.user', JSON.stringify({ uid: _aData.user.id, email: _aData.user.email })); } catch (e) {}
     }
@@ -397,7 +397,7 @@ window.registerUser = async () => {
     });
     if (error) throw error;
     
-    // Якщо Supabase не вимагає підтвердження пошти, користувач одразу залогінений
+    
     alert('Акаунт створено! Якщо ви не увійшли автоматично, перевірте пошту для підтвердження.');
   } catch (e) { 
     err.textContent = "Помилка: " + e.message; 
@@ -407,7 +407,7 @@ window.registerUser = async () => {
   }
 };
 
-/* FIX-AUTH-ENTER-KEY */
+
 ['auth-email','auth-password','auth-username'].forEach(function(_id) {
   var _inp = document.getElementById(_id);
   if (_inp) _inp.addEventListener('keydown', function(e) {
@@ -485,14 +485,13 @@ window.resetPassword = async () => {
 };
 
 window.logoutUser = async () => {
-  /* FIX-LOGOUT-CLEAR */
+  
   if (!confirm('Вийти з акаунту?\n\nЛокальні дані буде очищено. Усе, що встигло зберегтися в акаунті, відновиться при наступному вході.')) return;
-  /* Спочатку перевіряємо реальний результат запису — saveToCloud сам
-     ловить помилки, тому раніше вихід міг знищити несинхронізовані правки. */
+  
   let synced = true;
   try { if (typeof saveToCloud === 'function') synced = await saveToCloud(); } catch (e) { synced = false; }
   if (!synced && !confirm('Не вдалося синхронізувати дані. Вийти все одно? Несинхронізовані правки буде втрачено.')) return;
-  /* LOGOUT_EXPLICIT */
+  
   window._isExplicitLogout = true;
   try { localStorage.removeItem('mycinema.auth.user'); } catch (e) {}
   try {
@@ -505,7 +504,7 @@ window.logoutUser = async () => {
 };
 
 window.openAuthModal = () => {
-  /* FIX-AUTH-NATIVE-FORGOT */
+  
   document.getElementById('auth-modal').style.display = 'flex';
   if (typeof window.switchAuthMode === 'function') window.switchAuthMode('login');
   var _fBtn = document.getElementById('btn-forgot');
@@ -525,7 +524,7 @@ supabase.auth.onAuthStateChange(async (event, session) => {
     return;
   }
   
-  /* RESILIENT_AUTH_CHANGE */
+  
   const user = session?.user;
   if (user) {
     window.currentUser = { uid: user.id, email: user.email };
@@ -551,10 +550,10 @@ supabase.auth.onAuthStateChange(async (event, session) => {
 });
 </script>
 
-<!-- ============ MYCINEMA MODULES ============ -->
+
 <script src="bundle.js"></script>
 <script>
-  /* PWA: Service Worker (тільки безпечний контекст — https/localhost) */
+  
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost','127.0.0.1'].includes(location.hostname))) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});

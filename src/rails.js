@@ -1,6 +1,4 @@
-/* Rails — декларативні рекомендаційні полиці.
-   Чиста логіка: не рахує скор, не ходить у мережу. Лише групує,
-   фільтрує, обертає й розкладає вже готові тайтли по гілках. */
+
 
 'use strict';
 
@@ -78,7 +76,7 @@ function railYear(item) {
   return isFinite(y) ? y : 0;
 }
 
-/* ---------- hero ---------- */
+
 
 function buildHero(ctx, rng) {
   const pool = ctx.items.slice().sort((a, b) => (b._sortScore || 0) - (a._sortScore || 0)).slice(0, 8);
@@ -88,14 +86,14 @@ function buildHero(ctx, rng) {
   return { item: main, slides };
 }
 
-/* ---------- каталог кандидатів ---------- */
+
 
 function collectCandidates(ctx) {
   const out = [];
   const add = (cfg) => out.push(cfg);
   const type = ctx.type;
 
-  // Perсональні: сіди
+  
   (ctx.seeds || []).forEach((s) => {
     if (type && s.type && s.type !== type) return;
     add({
@@ -111,7 +109,7 @@ function collectCandidates(ctx) {
     });
   });
 
-  // Актори
+  
   (ctx.topCast || []).forEach((id) => {
     const name = ctx.names && ctx.names.cast && ctx.names.cast[id];
     if (!name) return;
@@ -122,7 +120,7 @@ function collectCandidates(ctx) {
     });
   });
 
-  // Режисери
+  
   (ctx.topDirectors || []).forEach((id) => {
     const name = ctx.names && ctx.names.directors && ctx.names.directors[id];
     if (!name) return;
@@ -133,7 +131,7 @@ function collectCandidates(ctx) {
     });
   });
 
-  // Жанри
+  
   (ctx.topGenres || []).forEach((id) => {
     const name = ctx.genreNames && ctx.genreNames[id];
     if (!name) return;
@@ -144,7 +142,7 @@ function collectCandidates(ctx) {
     });
   });
 
-  // Ключові слова / теми
+  
   (ctx.topKeywords || []).forEach((id) => {
     const name = ctx.names && ctx.names.keywords && ctx.names.keywords[id];
     if (!name) return;
@@ -155,7 +153,7 @@ function collectCandidates(ctx) {
     });
   });
 
-  // Критерії смаку
+  
   (ctx.criteria || []).forEach((c) => {
     add({
       id: 'crit-' + c.key, kind: 'criterion', group: 'personal',
@@ -164,7 +162,7 @@ function collectCandidates(ctx) {
     });
   });
 
-  // Якість / час
+  
   add({
     id: 'q-topmatch', kind: 'top', group: 'core', pinned: true,
     title: 'Найточніший збіг', subtitle: 'За вашою моделлю смаку',
@@ -203,7 +201,7 @@ function collectCandidates(ctx) {
     });
   });
 
-  // Стрімінг-хаби (підключені зовні)
+  
   ctx.extraRails.forEach(d => {
     if (!d || !d.items || d.items.length < RAIL_MIN_ITEMS) return;
     add({
@@ -213,7 +211,7 @@ function collectCandidates(ctx) {
     });
   });
 
-  // Каталог
+  
   const g = ctx.general || {};
   const catalogDefs = type === 'tv'
     ? (ctx.tvStreams || []).map((s) => ({ id: 'stream-' + s.id, title: s.title, subtitle: s.logo ? 'Платформа' : 'Каталог', items: s.items || [] }))
@@ -231,7 +229,7 @@ function collectCandidates(ctx) {
     });
   });
 
-  // Доступність
+  
   add({
     id: 'avail-ua', kind: 'availability', group: 'catalog',
     title: 'Доступне в UA', subtitle: 'Дивитися зараз',
@@ -243,7 +241,7 @@ function collectCandidates(ctx) {
     pick: (items) => items.filter(x => !!x.digitalReleaseDate)
   });
 
-  // Франшизи
+  
   (ctx.collections || []).forEach((c) => {
     add({
       id: 'col-' + c.id, kind: 'collection', group: 'catalog',
@@ -252,7 +250,7 @@ function collectCandidates(ctx) {
     });
   });
 
-  // Десятиліття
+  
   (ctx.decades || []).forEach((d) => {
     add({
       id: 'decade-' + d, kind: 'decade', group: 'catalog',
@@ -262,9 +260,9 @@ function collectCandidates(ctx) {
     });
   });
 
-  // Режим — окрема гілка ('none' — указати, що гілка не потрібна)
+  
   if (ctx.mode === 'none') {
-    // немає гілки режиму
+    
   } else if (ctx.mode === 'gems') {
     add({
       id: 'mode-gems', kind: 'mode', group: 'mode', pinned: true,
@@ -294,7 +292,7 @@ function fmtRailNum(v) {
   return (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
 }
 
-/* ---------- відбір гілок ---------- */
+
 
 function selectDescriptors(ctx, candidates, rng) {
   const pinned = candidates.filter(c => c.pinned);
@@ -320,7 +318,7 @@ function selectDescriptors(ctx, candidates, rng) {
     }
   });
 
-  // Добираємо, якщо якихось груп не вистачило
+  
   const extras = railShuffle(rest.filter(c => !picked.includes(c)), rng);
   for (const c of extras) {
     if (picked.length >= ctx.limit) break;
@@ -328,7 +326,7 @@ function selectDescriptors(ctx, candidates, rng) {
     picked.push(c); bump(c);
   }
 
-  // Фіксований порядок груп, перемішування — всередині групи
+  
   const renderOrder = { core: 0, personal: 1, hub: 2, mode: 3, mood: 4, quality: 5, catalog: 6 };
   return picked.sort((a, b) => {
     const ga = renderOrder[a.group] === undefined ? 9 : renderOrder[a.group];
@@ -339,7 +337,7 @@ function selectDescriptors(ctx, candidates, rng) {
 
 function materializeRails(descs, ctx, used = new Map()) {
   const out = [];
-  // Пріоритет claim-у: ядро → режим → настрої (вони обов'язкові) → решта
+  
   const claimOrder = { core: 0, mode: 1, mood: 2, personal: 3, hub: 4, quality: 5, catalog: 6 };
   const ordered = descs.slice().sort((a, b) =>
     (claimOrder[a.group] === undefined ? 9 : claimOrder[a.group]) -
@@ -388,7 +386,7 @@ function materializeRails(descs, ctx, used = new Map()) {
   return out;
 }
 
-/* ---------- публічний API ---------- */
+
 
 function buildRails(opts) {
   const o = opts || {};

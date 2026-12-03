@@ -1,14 +1,13 @@
 'use strict';
 
-// ============ RECOMMENDATIONS ENGINE V2 ============
-const GEN_CACHE = 'mycinema.home.general.v7'; /* FIX-GEN-CACHE-BUMP */
-const RECS_TTL = 48 * 60 * 60 * 1000;  // 48 годин /* FIX-RECS-CACHE-V2 */
 
-/* Impressions: тайтли, що постійно з'являються, але не відкриваються,
-   отримують м'який exposure decay, щоб стрічка не застоювалась. */
+const GEN_CACHE = 'mycinema.home.general.v7'; 
+const RECS_TTL = 48 * 60 * 60 * 1000;  
+
+
 const _recImpressions = new Map();
 window.markRecOpened = (key) => { if (key) _recImpressions.delete(key); };
-const GEN_TTL = 12 * 60 * 60 * 1000;  // 12 годин
+const GEN_TTL = 12 * 60 * 60 * 1000;  
 
 function isExcludedShow(raw, type) {
   if (!raw) return true;
@@ -22,10 +21,10 @@ function isExcludedShow(raw, type) {
   return false;
 }
 
-const META_CACHE_KEY = 'mycinema.metaCache.v2'; /* FIX-META-CACHE-BUMP */
+const META_CACHE_KEY = 'mycinema.metaCache.v2'; 
 const META_CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
 const META_CACHE_MAX = 220;
-const _memSeedRecs = new Map(); /* FIX-MEMSEED-LRU */
+const _memSeedRecs = new Map(); 
 function _trimMemSeedRecs() {
   while (_memSeedRecs.size > 200) {
     const fk = _memSeedRecs.keys().next().value;
@@ -54,9 +53,7 @@ function seededRandom(str) {
   };
 }
 
-/* [LAYOUT] М'який зсув рекомендацій при оновленні:
-   кожна з перших 10 позицій із шансом ≤15% бере званого кандидата,
-   чим вище ранг у моделі — тим більша вага; решта лишається порядком моделі. */
+
 const RECS_SHUFFLE_CHANCE = 0.15;
 function softShuffleRecs(items, nonce) {
   if (!Array.isArray(items) || items.length < 2) return items;
@@ -96,20 +93,20 @@ function isExcludedFromTaste(x, avg) {
   if (!x) return true;
   if (x.excludeFromProfile === true) return true;
   if (x.excludeFromProfile === false) return false;
-  // Порівнюємо з IMDb, якщо він уже підтягнутий; інакше лишається TMDB.
+  
   const ref = (typeof imdbRef === 'function') ? imdbRef(x).rating : (x.tmdbRating || 0);
   if (ref > 0 && avg > 0 && Math.abs(avg - ref) > 3) return true;
   return false;
 }
 
-// Одноразовий backfill IMDb для бібліотеки — має завершитися ДО getSeeds().
+
 async function ensureLibraryImdb() {
   if (typeof imdbLoadFor !== 'function') return { ok: false, total: 0 };
   const movies = [], tv = [];
   for (const x of Object.values(lib || {})) {
     if (!x || !x.id) continue;
-    // imdbRef реально читається тільки для оцінених/улюблених/сильних сідів.
-    // Неоцінені «Планую»/watching не впливають на математику — не шлемо їх.
+    
+    
     const avg = computeItemRating(x).avg;
     const cast = getItemCastRating(x);
     const strongSignal = (x.rewatches || 0) > 0 || Object.values(x.epReactions || {}).some(v => v === '😍' || v === 'love');
@@ -124,7 +121,7 @@ async function ensureLibraryImdb() {
   for (const [t, arr] of [['movie', movies], ['tv', tv]]) {
     for (let i = 0; i < arr.length; i += 400) groups.push([t, arr.slice(i, i + 400)]);
   }
-  // Групи незалежні — паралельно, а не послідовний for ... await.
+  
   const results = await Promise.all(groups.map(([t, arr]) => {
     const p = (t === 'tv') ? imdbLoadFor([], arr) : imdbLoadFor(arr, []);
     return p.catch(() => ({ ok: false }));
@@ -191,7 +188,7 @@ function packCompactMeta(d, type) {
     genres,
     countries: (d.production_countries || []).map(c => c.iso_3166_1).filter(Boolean),
     lang: d.original_language || '',
-    /* FIX-RELEASE-PACK-META */
+    
     digitalDate: (typeof extractDigitalDate === 'function') ? extractDigitalDate(d) : null,
     providersUA: (typeof extractProvidersUA === 'function') ? extractProvidersUA(d) : []
   };
@@ -206,7 +203,7 @@ async function fetchCompactMeta(type, id, needRecs, cacheObj) {
     return { meta: cached, recs: cachedRecs || [] };
   }
 
-  /* FIX-RELEASE-COMPACT-FETCH */
+  
   const parts = [type === 'tv' ? 'credits,aggregate_credits,keywords,watch/providers' : 'credits,keywords,release_dates,watch/providers'];
   if (needRecs) parts.push('recommendations');
   const d = await tmdbFetch(`/${type}/${id}?language=uk-UA&append_to_response=${parts.join(',')}`);
@@ -217,7 +214,7 @@ async function fetchCompactMeta(type, id, needRecs, cacheObj) {
   if (needRecs) {
     recs = (d.recommendations?.results || []).slice(0, 12);
     _memSeedRecs.set(key, recs);
-    _trimMemSeedRecs(); /* FIX-MEMSEED-LRU-2 */
+    _trimMemSeedRecs(); 
   }
   return { meta, recs };
 }
@@ -235,7 +232,7 @@ async function mapBatched(items, batchSize, fn) {
 function getSeeds() {
   const taste = (typeof computeTasteVector === 'function') ? computeTasteVector() : null;
   const dom = getDominantCriterion(taste);
-  /* ДНК смаку: домінантний критерій має більшу вагу у силі сіду. */
+  
   const critW = {};
   RATING_CRITERIA.forEach(c => { critW[c.key] = (dom && dom.key === c.key) ? 1.5 : 1; });
   const wSum = RATING_CRITERIA.reduce((s, c) => s + critW[c.key], 0) || 1;
@@ -259,7 +256,7 @@ function getSeeds() {
     const eps = epSignal(x);
     const strongSignal = rewatchCount > 0 || eps.love >= 2;
 
-    /* Останній оцінений сезон просів або серіал кинутий на початку — не сід. */
+    
     let seasonDrop = false;
     if (x.type === 'tv') {
       const srTs = x.seasonRatingTs || {};
@@ -313,19 +310,19 @@ function getSeeds() {
       if (n >= quota || picked.length >= 10) break;
       if (seenKeys.has(s.key)) continue;
       const fr = s.franchiseKey || (s.colId ? 'col-' + s.colId : null);
-      if (fr && (franchiseCount.get(fr) || 0) >= 1) continue; /* 1 сід на франшизу */
+      if (fr && (franchiseCount.get(fr) || 0) >= 1) continue; 
       seenKeys.add(s.key); picked.push(s); n++;
       if (fr) franchiseCount.set(fr, (franchiseCount.get(fr) || 0) + 1);
     }
   };
-  /* Свіжі тайтли + квота movie/tv, щоб вкладка «Серіали» не була порожньою */
+  
   for (const list of Object.values(byType)) {
     const fresh = [...list].sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 1);
     take(fresh, 1);
   }
   take(byType.movie, 5);
   take(byType.tv, 5);
-  /* Добираємо до 10, якщо одного типу мало */
+  
   take(Object.values(byType).flat().sort((a, b) => b.rankScore - a.rankScore), 10);
   return picked;
 }
@@ -336,7 +333,7 @@ function getAntiSeeds() {
     .filter(x => {
       if (!x.id || x.excludeFromProfile === true) return false;
       if (x.status === 'dropped' || x.antiSeed === true) return true;
-      /* Серіали з переважанням 😴 — м'який анти-сигнал навіть без «Закинуто» */
+      
       const rs = Object.values(x.epReactions || {}).map(v => String(v));
       const bored = rs.filter(v => v === '😴' || v === 'bored' || v === 'sleep').length;
       const love = rs.filter(v => v === '😍' || v === 'love').length;
@@ -362,7 +359,7 @@ async function buildSmartRecommendations(seeds, mood, mode) {
   const taste = computeTasteVector();
   const domCrit = getDominantCriterion(taste);
   const antiSeeds = getAntiSeeds();
-  /* «Планую» за останні 30 днів — прямий сигнал поточного інтересу */
+  
   const _plannedRecent = Object.values(lib).filter(x =>
     x.status === 'planned' && (x.updated || 0) > Date.now() - 30 * 86400000);
   const plannedDirs = new Set();
@@ -371,7 +368,7 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     (x.directors || []).forEach(d => plannedDirs.add(d.id || d));
     (x.keywords || []).forEach(k => plannedKws.add(typeof k === 'object' ? k.id : k));
   });
-  /* Країни/мови: легкий Байєс-подібний профіль по вже збережених метаданих */
+  
   const _libAll = Object.values(lib);
   const animShare = _libAll.length
     ? _libAll.filter(x => (x.genres || []).includes(ANIMATION_GENRE_ID)).length / _libAll.length : 0;
@@ -398,7 +395,7 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     } catch { return null; }
   })).filter(Boolean);
 
-  // Групування сідів тільки за колекцією або самим сідом (без мережі)
+  
   const groups = new Map();
   const getGroup = (gKey) => {
     if (!groups.has(gKey)) groups.set(gKey, { directors: {}, cast: {}, genres: {}, keywords: {} });
@@ -463,7 +460,7 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     for (const [id, e] of Object.entries(grp.keywords)) signals.keywords[id] = (signals.keywords[id] || 0) + combGrp(e);
   }
 
-  // Згладжування за залишком: sum(residual) / (n + 3)
+  
   for (const [id, stat] of Object.entries(dirRes)) {
     const smooth = stat.sum / (stat.n + 3);
     signals.directors[id] *= clampNum(1 + smooth / 2, 0.5, 1.6);
@@ -473,7 +470,7 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     signals.cast[id] *= clampNum(1 + smooth / 2, 0.5, 1.6);
   }
 
-  // Профіль акторів (Б+В відносно G, без countMod і без подвійного обліку)
+  
   const actorProfiles = typeof computeActorProfiles === 'function'
     ? computeActorProfiles()
     : { globalCastAvg: 7.2, actors: new Map() };
@@ -490,7 +487,7 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     }
   }
 
-  // Ручні оцінки акторів (🔥/😞) — без повторного множення поверх recSignal
+  
   for (const [aidStr, adj] of Object.entries(actorAdjust || {})) {
     const aid = parseInt(aidStr);
     if (adj > 0) {
@@ -502,7 +499,7 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     }
   }
 
-  // Анти-сигнали (тільки dropped + ручне «не схоже» + сховані + анти-актори)
+  
   for (const { seed, meta } of antiDetails) {
     const aw = seed.antiSeed ? 1.4 : 1.0;
     (meta.dirs || []).forEach(c => { anti.directors[c.id] = (anti.directors[c.id] || 0) + aw; });
@@ -510,7 +507,7 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     gIds.forEach(gid => { anti.genres[gid] = (anti.genres[gid] || 0) + aw * 0.4; });
     (meta.kws || []).forEach(kid => { anti.keywords[kid] = (anti.keywords[kid] || 0) + aw; });
   }
-  /* Dismiss: караємо конкретну причину, а не весь широкий жанр */
+  
   const dismissTags = new Map();
   for (const d of Object.values(dismissedRecs || {})) {
     (d.genres || []).forEach(gid => { anti.genres[gid] = (anti.genres[gid] || 0) + 0.05; });
@@ -539,14 +536,14 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     const key = `${type}-${raw.id}`;
     const tracked = typeof isTrackedInLib === 'function' ? isTrackedInLib(key) : !!lib[key];
     if (tracked || (typeof isDismissed === 'function' && isDismissed(key))) return null;
-    /* FIX-RELEASE-ENSURE — Level 1+2 pre-filter */
+    
     const _today = new Date().toISOString().slice(0, 10);
     const _rel = (raw.release_date || raw.first_air_date || '').slice(0, 10);
     if (settings.digitalOnly && type === 'movie') {
-      if (_rel && _rel > _today) return null;  // ще не вийшов — точно немає digital
+      if (_rel && _rel > _today) return null;  
     }
     if (settings.streamingOnlyUA) {
-      if (_rel && _rel > _today) return null;  // streaming точно немає
+      if (_rel && _rel > _today) return null;  
     }
     let entry = unique.get(key);
     if (!entry) {
@@ -564,7 +561,7 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     entry._reasons.push({ priority, text });
   };
 
-  // Джерело 1: Прямі TMDB рекомендації від сідів
+  
   for (const { seed, recs } of seedDetails) {
     const seedRatingLabel = seed.avg > 0 ? ` (${fmtNum(seed.avg)})` : (seed.isFav ? ' ❤️' : '');
     const boost = Math.min(2.2, (seed.strength / 10) * seed.resFactor * seed.decayMult);
@@ -578,12 +575,12 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     });
   }
 
-  // Джерело 2: Discover + Акторські/Режисерські запити
+  
   const currentYear = new Date().getFullYear();
   const baseDiscover = (type) => {
     const p = new URLSearchParams({ language: 'uk-UA' });
-    // TMDB лишається лише каталогом: м'який поріг голосів, ніякого
-    // vote_average.gte — справжню якість тепер перевіряє IMDb у pre-score.
+    
+    
     p.set('vote_count.gte', type === 'movie' ? '20' : '10');
     if (mode === 'gems') {
       p.set('sort_by', 'vote_average.desc');
@@ -663,10 +660,10 @@ async function buildSmartRecommendations(seeds, mood, mode) {
       if (!entry) continue;
 
       if (batch.source === 'mood') {
-        /* FIX-MOOD-SOURCE-LEAK */
+        
         const _mw = moodData.weight || 1.0;
-        // Було 2.0 * 3.0 = 6.0 — настрій витісняв усе з pre-score.
-        // Тепер не більше REC_MOOD_SOURCE_CAP, як у інших discover-джерел.
+        
+        
         entry._sourceRaw += (typeof REC_MOOD_SOURCE_CAP !== 'undefined')
           ? Math.min(REC_MOOD_SOURCE_CAP, 0.4 * _mw)
           : Math.min(1.2, 0.4 * _mw);
@@ -692,8 +689,8 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     }
   }
 
-  // Пакетне підтягування IMDb для всього пулу — ДО pre-score,
-  // щоб якість оцінювалась за IMDb, а не за «дутими» TMDB-голосами.
+  
+  
   if (typeof imdbLoadFor === 'function') {
     const candMovies = [], candTv = [];
     for (const entry of unique.values()) {
@@ -703,7 +700,7 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     catch (e) { console.warn('[MyCinema/IMDb] candidate batch fail:', e); }
   }
 
-  // Насичення жанрів (Lift)
+  
   const poolGenreCounts = {};
   let totalPoolGenres = 0;
   for (const entry of unique.values()) {
@@ -721,12 +718,12 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     genreLift[gid] = uShare / pShare;
   }
 
-  // Попередній фільтр по режиму + попередній скор для відбору топ-60 на credits/keywords
+  
   const byType = { movie: [], tv: [] };
   for (const entry of unique.values()) {
     if (mode === 'fresh' && ((parseInt(entry.year) || 0) < currentYear - 2)) continue;
 
-    // ── IMDb як джерело рейтингу й голосів ──────────────────────
+    
     const ref = (typeof imdbRef === 'function') ? imdbRef(entry) : null;
     const refRating = ref ? ref.rating : (entry.tmdbRating || 0);
     const refVotes = ref ? ref.votes : (entry.votes || 0);
@@ -734,20 +731,20 @@ async function buildSmartRecommendations(seeds, mood, mode) {
       ? recPriorsFor(ref && ref.source, entry.type)
       : ((typeof recPriors === 'function') ? recPriors(entry.type) : { C: 0.65, m: 200 });
 
-    // Байєс: 8.8 при 200 голосах IMDb < 8.2 при 15 000 голосах.
+    
     const wr = recBayesRating(refRating, refVotes, priors.C, priors.m);
     let modeBonus = 0;
 
     if (mode === 'gems') {
       if (ref && ref.source === 'imdb') {
-        // Справжні перлини: не порожнячки з 10 голосами.
+        
         const minV = entry.type === 'tv' ? 200 : 500;
         if (refVotes < minV || wr < 0.68) continue;
         modeBonus = (typeof recGemBonus === 'function')
           ? recGemBonus(refVotes, wr, entry.type)
           : clampNum((2500 - refVotes) / 2500, 0, 0.3);
       } else {
-        // Тимчасовий TMDB-фольбек, поки IMDb даних немає.
+        
         if (entry.votes > 2500 || entry.tmdbRating < 7.0) continue;
         modeBonus = clampNum((2500 - entry.votes) / 2500, 0, 0.3);
       }
@@ -760,8 +757,8 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     }
 
     const baseRaw = wr + modeBonus;
-    // Чистий IMDb WR і режимний бонус ідуть у b окремо, щоб бонус не
-    // забивав різницю між 7.1 і 8.3 через круту сигмоїду.
+    
+    
     entry._b = (typeof recBaseScore === 'function')
       ? recBaseScore(wr, modeBonus, entry.type)
       : undefined;
@@ -786,23 +783,23 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     entry._antiGenre = Math.min(0.3, antiGenre);
     entry._bestGenreId = bestGenreId;
 
-    /* FIX-MOOD-WEIGHT-PRE — mood genre match + source bonus */
+    
     let _moodBoost = 0;
     if (moodData) {
       const _mw2 = moodData.weight || 1.0;
       const _mg = entry.type === 'tv' ? (moodData.tvGenres || moodData.genres) : moodData.genres;
       const _hits = (entry.genres || []).filter(g => _mg.includes(g)).length;
-      if (_hits > 0) _moodBoost += Math.min(0.18, _hits * 0.05) * _mw2; /* FIX-MOOD-AGGR-BOOST */
+      if (_hits > 0) _moodBoost += Math.min(0.18, _hits * 0.05) * _mw2; 
       if (entry._moodMatch) _moodBoost += 0.12 * (entry._moodMatch);
     }
     entry._moodBoost = Math.min(0.6, _moodBoost);
 
-    entry._preScore = entry._baseRaw * 0.35 + Math.min(entry._sourceRaw, 5) * 0.2 /* FIX-MOOD-AGGR-CAP */ + entry._genreMatch * 0.3 - entry._antiGenre + _moodBoost * 0.7; /* FIX-MOOD-AGGR-PRE */
+    entry._preScore = entry._baseRaw * 0.35 + Math.min(entry._sourceRaw, 5) * 0.2  + entry._genreMatch * 0.3 - entry._antiGenre + _moodBoost * 0.7; 
 
     if (byType[entry.type]) byType[entry.type].push(entry);
   }
 
-  // Топ-30 фільмів + Топ-30 серіалів (разом 60) -> дотягуємо credits + keywords з кешем
+  
   const topMoviesForMeta = [...byType.movie].sort((a, b) => b._preScore - a._preScore).slice(0, 30);
   const topTvForMeta = [...byType.tv].sort((a, b) => b._preScore - a._preScore).slice(0, 30);
   const topCandidates = [...topMoviesForMeta, ...topTvForMeta];
@@ -836,14 +833,14 @@ async function buildSmartRecommendations(seeds, mood, mode) {
   const finalizeType = (list) => {
     if (!list.length) return [];
 
-    /* FIX-RELEASE-FINALIZE — post-filter on enriched (has _meta) */
+    
     const _today = new Date().toISOString().slice(0, 10);
     const filtered = list.filter(x => {
-      if (settings.streamingOnlyUA && !x._meta) return false; // неможливо підтвердити наявність в UA
+      if (settings.streamingOnlyUA && !x._meta) return false; 
       if (!x._meta) return true;
       if (settings.digitalOnly && x.type === 'movie') {
         if (x._meta.digitalDate && x._meta.digitalDate > _today) return false;
-        /* Немає дати цифри, але реліз свіжий — скоріше за все ще в кінотеатрах */
+        
         if (!x._meta.digitalDate && x._meta.releaseDate) {
           const days = Math.round((Date.parse(_today) - Date.parse(x._meta.releaseDate.slice(0, 10))) / 86400000);
           if (days >= 0 && days < 45) return false;
@@ -856,10 +853,10 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     });
 
     const enriched = filtered.filter(x => !!x._meta);
-    const rest = filtered.filter(x => !x._meta); /* FIX-RELEASE-FINALIZE-REST */
+    const rest = filtered.filter(x => !x._meta); 
 
     if (enriched.length) {
-      /* Динамічні ваги каналів профілю згідно з ДНК смаку */
+      
       const channelW = { cast: 1, dir: 1, kw: 1 };
       if (domCrit && domCrit.key === 'cast') channelW.cast = 1.35;
       else if (domCrit && domCrit.key === 'style') { channelW.dir = 1.35; channelW.kw = 1.15; }
@@ -942,12 +939,12 @@ async function buildSmartRecommendations(seeds, mood, mode) {
         finalizeReasons(entry);
       }
 
-      // Абсолютне логістичне нормування (без min-max по поточному пулу),
-      // щоб скор не «їхав» при зміні складу кандидатів між оновленнями.
-      // Настрій входить один раз як п'ята ознака, а не додається вдруге зверху.
+      
+      
+      
       enriched.forEach((entry) => {
         entry._sortScore = recRankScore(entry, (rnd() - 0.5) * 0.08);
-        /* FIX-RELEASE-COPY-META — copy before delete for poster badges */
+        
         entry.digitalReleaseDate = (entry._meta && entry._meta.digitalDate) || null;
         entry.colId = (entry._meta && entry._meta.colId) || null;
         entry.streamingUA = (entry._meta && entry._meta.providersUA) || [];
@@ -958,7 +955,7 @@ async function buildSmartRecommendations(seeds, mood, mode) {
 
       enriched.sort((a, b) => b._sortScore - a._sortScore);
 
-      // Diversity: м'яке обмеження засилля однієї франшизи, режисера або головного актора
+      
       const colSeen = {};
       const dirSeen = {};
       const leadSeen = {};
@@ -980,18 +977,18 @@ async function buildSmartRecommendations(seeds, mood, mode) {
           leadSeen[leadId] = (leadSeen[leadId] || 0) + 1;
           if (leadSeen[leadId] > 2) leadPen = Math.min(0.15, 0.05 * (leadSeen[leadId] - 2));
         }
-        // max, а не dirPen + leadPen: інакше режисер і актор з одного фільму
-        // подвійно каралися б за той самий «заліт».
+        
+        
         const divPen = Math.min(0.28, Math.max(colPen, dirPen, leadPen));
         if (divPen > 0) entry._sortScore -= divPen;
       });
-      // Фінальне пересортування робимо після злиття з rest (див. нижче).
+      
     }
 
     for (const entry of rest) {
       finalizeReasons(entry);
-      // Ті самі ваги, що й для «збагачених»: інакше кандидат без метаданих
-      // завжди опинявся б нижче, навіть якщо він об'єктивно кращий.
+      
+      
       entry._profileRaw = entry._genreMatch || 0;
       entry._antiPenalty = entry._antiGenre || 0;
       entry._sortScore = recRankScore(entry, 0);
@@ -1003,7 +1000,7 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     const final = [...enriched, ...rest].sort((a, b) => b._sortScore - a._sortScore);
     final.sort((a, b) => b._sortScore - a._sortScore);
 
-    /* Жадібна диверсифікація перших 20 позицій */
+    
     const out = [];
     const seenCol = new Map(), seenDir = new Map(), seenLead = new Map();
     let animCount = 0;
@@ -1083,13 +1080,13 @@ function writeGeneralCache(g) {
     if (typeof mcCacheSet === 'function') mcCacheSet(GEN_CACHE, { ts: Date.now(), data: g });
   } catch {}
 }
-/* FIX-RECS-CACHE-V3 */
+
 function readRecsCache(sig, critical) {
   try {
     const c = typeof mcCacheGet === 'function' ? mcCacheGet(RECS_CACHE, null) : JSON.parse(localStorage.getItem(RECS_CACHE));
     if (!c) return null;
     const age = Date.now() - c.ts;
-    const offline = typeof navigator !== 'undefined' && navigator.onLine === false; /* offline-recs-ttl-bypass */
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false; 
     if (age >= RECS_TTL && !offline) return null;
     if (critical && c.critical !== critical) return null;
     if (c.sig === sig || offline) {
@@ -1101,9 +1098,9 @@ function readRecsCache(sig, critical) {
   } catch {}
   return null;
 }
-function writeRecsCache(sig, critical, data) { if (typeof mcCacheSet === 'function') mcCacheSet(RECS_CACHE, { sig, critical, ts: Date.now(), data }); } /* FIX-RECS-CACHE-V2 */
+function writeRecsCache(sig, critical, data) { if (typeof mcCacheSet === 'function') mcCacheSet(RECS_CACHE, { sig, critical, ts: Date.now(), data }); } 
 
-// ============ TASTE DNA (SVG & UI) ============
+
 function tasteRadarSVG(taste, size = 240) {
   const cx = size / 2, cy = size / 2, r = size / 2 - 42;
   const n = RATING_CRITERIA.length;
@@ -1179,7 +1176,7 @@ function buildTasteCard(taste) {
   return card;
 }
 
-// ============ TEMPERATURE AVATAR (Last 10 rated projects + Mood) ============
+
 const AVATAR_MOOD_RULES = {
   fun:        { label: 'Розвага', weights: { 35: 1.0, 12: 0.9, 16: 0.85, 10751: 0.9, 10762: 0.8 } },
   intense:    { label: 'Напруга', weights: { 53: 1.1, 28: 0.95, 80: 0.9, 10768: 1.0, 9648: 0.7 } },
@@ -1189,7 +1186,7 @@ const AVATAR_MOOD_RULES = {
   thoughtful: { label: 'Роздуми', weights: { 99: 1.35, 18: 0.58, 9648: 0.85 } }
 };
 
-/* AVATAR-V2-BASELINE */
+
 function getLastRatedProjects(limit) {
   const entries = [];
   Object.values(lib).forEach(item => {
@@ -1240,7 +1237,7 @@ function computeTempAvatarData() {
   const history = all.slice(10);
   const avg = projects.reduce((s, p) => s + p.avg, 0) / projects.length;
 
-  // Базове середнє = усі оцінки ДО останніх 10 проєктів (щоб останні 10 не зсували власну базу)
+  
   const fallbackBase = 7.2;
   let baseline = fallbackBase;
   const hasPureHistory = history.length >= 3;
@@ -1252,7 +1249,7 @@ function computeTempAvatarData() {
   }
 
   const delta = avg - baseline;
-  // Пороги: > +0.6 золото (hot) | ±0.6 стабільний кайф (warm) | -0.6..-1.8 прохолодно (mild) | < -1.8 розчарування (cold)
+  
   const tempLevel = delta > 0.6 ? 'hot' : (delta >= -0.6 ? 'warm' : (delta >= -1.8 ? 'mild' : 'cold'));
 
   const moodScores = {};
@@ -1422,7 +1419,7 @@ function buildTempAvatarSVG(data, size = 68) {
       extra = `<path d="M16 14 L18 19 L23 19 L19 22 L20 27 L16 24 L12 27 L13 22 L9 19 L14 19 Z" fill="#e0f2fe" opacity="0.8"/>`;
     }
   } else {
-    // epic
+    
     if (lvl === 'hot') {
       eyes = `<polygon points="26,26 28,31.5 34,31.5 29.5,35 31,40.5 26,37 21,40.5 22.5,35 18,31.5 24,31.5" fill="${ink}"/><polygon points="46,26 48,31.5 54,31.5 49.5,35 51,40.5 46,37 41,40.5 42.5,35 38,31.5 44,31.5" fill="${ink}"/>`;
       mouth = `<path d="M24 43 Q36 54 48 43" stroke="${ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
@@ -1521,8 +1518,8 @@ function updateTopTasteButton(taste) {
   }
 }
 
-// ============ LOAD & RENDER ============
-/* FIX-RECS-CACHE-V2 */
+
+
 function computeCriticalSig() {
   return `mood:${state.home.mood || 'any'}|mode:${state.home.mode || 'balance'}|dig:${settings.digitalOnly ? 1 : 0}|str:${settings.streamingOnlyUA ? 1 : 0}`;
 }
@@ -1535,42 +1532,41 @@ function computeRecsSignature(seeds) {
   const castVals = Object.values(lib).map(x => typeof getItemCastRating === 'function' ? getItemCastRating(x) : 0).filter(v => v > 0);
   const castSig = `${castVals.length}:${castVals.reduce((a, b) => a + b, 0).toFixed(1)}`;
   const day = new Date().toISOString().slice(0, 10);
-  const moodW = state.home.mood && MOODS[state.home.mood] ? (MOODS[state.home.mood].weight || 1) : 0; /* FIX-MOOD-AGGR-SIG */
+  const moodW = state.home.mood && MOODS[state.home.mood] ? (MOODS[state.home.mood].weight || 1) : 0; 
   const rwSig = Object.values(lib).map(x => `${x.key}:${x.rewatches || 0}:${(x.rewatchDates || []).length}:${Object.keys(x.epReactions || {}).length}`).join(',');
   const disSig = Object.keys(dismissedRecs || {}).length + ':' + Object.values(dismissedRecs || {}).reduce((s, d) => s + (d.reasonTags || []).join(','), '');
   const planSig = Object.values(lib).filter(x => x.status === 'planned').map(x => x.key).join(',');
-  return `v18-rails|${day}|n:${state.home.refreshNonce || 0}|rw:${rwSig}|dis:${disSig}|plan:${planSig}|${seedSig}|anti:${antiSig}|ex:${exSig}|adj:${adjSig}|cast:${castSig}|mood:${state.home.mood || 'any'}:${moodW}|mode:${state.home.mode || 'balance'}|dig:${settings.digitalOnly ? 1 : 0}|str:${settings.streamingOnlyUA ? 1 : 0}`; /* FIX-IMDB-SIG */
+  return `v18-rails|${day}|n:${state.home.refreshNonce || 0}|rw:${rwSig}|dis:${disSig}|plan:${planSig}|${seedSig}|anti:${antiSig}|ex:${exSig}|adj:${adjSig}|cast:${castSig}|mood:${state.home.mood || 'any'}:${moodW}|mode:${state.home.mode || 'balance'}|dig:${settings.digitalOnly ? 1 : 0}|str:${settings.streamingOnlyUA ? 1 : 0}`; 
 }
 
 let _homeRenderScroll = 0;
 
 async function loadHome() {
-  /* Позицію зберігаємо тільки при перемальовуванні вже відкритої головної,
-     а не при переході з іншої вкладки. */
+  
   if (state.tab === 'home' && box.querySelector('.home-wrap')) _homeRenderScroll = window.scrollY;
   else _homeRenderScroll = 0;
   if (state.tab !== 'home') return;
   if (!state.home.mode) state.home.mode = 'balance';
 
   const taste = computeTasteVector();
-  // Показуємо скелетон до мережевого backfill: інакше екран висить порожнім,
-  // навіть коли рекомендації вже лежать у кеші. Якщо стан уже свіжий — не моргаємо.
+  
+  
   const preSig = computeRecsSignature(getSeeds());
   if (!(state.home.recs && state.home.sig === preSig)) renderHomeSkeleton(taste);
 
-  // Спочатку підтягуємо IMDb для бібліотеки, бо getSeeds() і профілі акторів
-  // вже рахують residual на його основі. При помилці — тихий TMDB-фольбек.
+  
+  
   try { await ensureLibraryImdb(); } catch (e) { console.warn('[MyCinema/IMDb] library backfill fail:', e); }
 
   const seeds = getSeeds();
   const sig = computeRecsSignature(seeds);
-  const critical = computeCriticalSig(); /* FIX-RECS-CACHE-V2 */
+  const critical = computeCriticalSig(); 
 
   if (!state.home.general) { const gc = readGeneralCache(); if (gc) state.home.general = gc; }
-  /* LAZY_GENERAL_FETCH */
-  // Тренди тепер завжди показуються під блоком «Планую» у звичайному вигляді
-  // («Для мене»), тож підтягуємо їх незалежно від view. Кеш на 12 годин
-  // (GEN_TTL) захищає від повторних важких запитів.
+  
+  
+  
+  
   if (!state.home.general) {
     try {
       const todayIso = new Date().toISOString().slice(0, 10);
@@ -1592,7 +1588,7 @@ async function loadHome() {
       const cleanGen = (rawList, type, limit = 50) => {
         const seen = new Set();
         const out = [];
-        /* FIX-RELEASE-CLEANGEN — Level 1 filter for general sections */
+        
         const _todayIso = new Date().toISOString().slice(0, 10);
         for (const r of rawList) {
           if (!r || !r.poster_path || isExcludedShow(r, type)) continue;
@@ -1667,23 +1663,23 @@ async function loadHome() {
     return;
   }
   if (state.home.recs && state.home.sig === sig) { renderHomeContent(taste); return; }
-  const cached = readRecsCache(sig, critical); /* FIX-RECS-CACHE-V2 */
-  if (cached) { /* FIX-CACHE-RESET */ state.home.recs = maybeShuffleRecs(cached, state.home.refreshNonce); state.home.sig = sig; state.home.shown = { movie: 14, tv: 14 } /* FIX-SHOWN-14 */; renderHomeContent(taste); return; }
+  const cached = readRecsCache(sig, critical); 
+  if (cached) {  state.home.recs = maybeShuffleRecs(cached, state.home.refreshNonce); state.home.sig = sig; state.home.shown = { movie: 14, tv: 14 } ; renderHomeContent(taste); return; }
   if (state.home.loading === sig) return;
 
-  // Поки йшли мережеві запити, користувач міг піти на іншу вкладку.
-  // Не малюємо скелетон поверх неї.
+  
+  
   if (state.tab !== 'home') return;
 
   state.home.loading = sig;
   renderHomeSkeleton(taste);
   try {
     const data = await buildSmartRecommendations(seeds, state.home.mood, state.home.mode);
-    if (state.home.loading !== sig) return; // [LOADHOME-RACE-FIX] застарілий запит
-    writeRecsCache(sig, critical, data); /* FIX-RECS-CACHE-V2 */
+    if (state.home.loading !== sig) return; 
+    writeRecsCache(sig, critical, data); 
     state.home.recs = maybeShuffleRecs(data, state.home.refreshNonce);
     state.home.sig = sig;
-    state.home.shown = { movie: 14, tv: 14 } /* FIX-SHOWN-14 */;
+    state.home.shown = { movie: 14, tv: 14 } ;
     renderHomeContent(taste);
   } catch (e) {
     if (state.home.loading !== sig) return;
@@ -1692,7 +1688,7 @@ async function loadHome() {
       renderHomeContent(taste);
       showSyncToast('📴 Офлайн-режим');
     } else {
-      box.innerHTML = `<div style="text-align:center; padding:40px; color:var(--danger);">Помилка: ${escapeHtml(e.message)}</div>`; /* FIX-HOME-ERR-ESC */
+      box.innerHTML = `<div style="text-align:center; padding:40px; color:var(--danger);">Помилка: ${escapeHtml(e.message)}</div>`; 
     }
   }
   finally { if (state.home.loading === sig) state.home.loading = false; }
@@ -1756,15 +1752,15 @@ function recCard(item, allowDismiss, wide) {
     });
     wrap.append(disBtn);
   }
-  /* FIX-RELEASE-REC-BADGE — badge on poster */
+  
   if (settings.showStatusBadges !== false) try {
     const _today = new Date().toISOString().slice(0, 10);
     const _rel = (item.releaseDate || (item.year ? item.year + '-01-01' : '')).slice(0, 10);
-    const _libItem = (typeof lib !== 'undefined' && lib[item.key]) || {}; /* FIX-RELEASE-REC-BADGE-LIB */
+    const _libItem = (typeof lib !== 'undefined' && lib[item.key]) || {}; 
     const _dig = _libItem.digitalReleaseDate || item.digitalReleaseDate || null;
     const _str = (_libItem.streamingUA && _libItem.streamingUA.length ? _libItem.streamingUA : item.streamingUA) || [];
     let _b = null;
-    /* FIX-RELEASE-OLD-FALLBACK */
+    
     const _oldDate = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     if (_str && _str.length > 0) _b = { cls: 'stream', txt: '📺 UA' };
     else if (_dig && _dig <= _today) _b = { cls: 'ok', txt: '💾 Цифра' };
@@ -1790,7 +1786,7 @@ function recCard(item, allowDismiss, wide) {
 }
 
 
-/* ================= RAILS UI ================= */
+
 const HERO_ROTATE_MS = 18000;
 let _heroVisibilityHandler = null;
 
@@ -1941,7 +1937,7 @@ function renderHomeHero(hero) {
   arrowPrev.onclick = () => go(-1);
   arrowNext.onclick = () => go(1);
 
-  /* Touch: гортання слайдів свайпом (стрілки на мобільних сховані CSS) */
+  
   (function attachHeroSwipe() {
     let x0 = 0, y0 = 0, t0 = 0, active = false;
     sec.addEventListener('pointerdown', (e) => {
@@ -1954,7 +1950,7 @@ function renderHomeHero(hero) {
       active = false;
       const dx = e.clientX - x0, dy = e.clientY - y0;
       if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-      if (Date.now() - t0 > 900) return; /* повільне перетягування — не свайп */
+      if (Date.now() - t0 > 900) return; 
       go(dx < 0 ? 1 : -1);
       stop(); start();
     });
@@ -1993,8 +1989,7 @@ function renderRailSection(rail, immediate) {
     grid.append(frag);
   };
   if (immediate || typeof IntersectionObserver === 'undefined') {
-    /* Перші полиці заповнюємо одразу — інакше швидкий скрол пролітає
-       повз порожні 40px-заглушки й екран лишається порожнім. */
+    
     fillRail();
     sec.classList.add('revealed');
   } else {
@@ -2010,8 +2005,8 @@ function renderRailSection(rail, immediate) {
     const card = grid.querySelector('.rec-card');
     return grid.clientWidth * 0.8 || 380;
   };
-  // Колесо/тачпад над стрічкою гортає її горизонтально,
-  // а на краях знову віддає скрол сторінці.
+  
+  
   const prev = el('button', 'recs-strip-arrow recs-strip-prev');
   const next = el('button', 'recs-strip-arrow recs-strip-next');
   prev.type = 'button'; next.type = 'button';
@@ -2032,7 +2027,7 @@ function renderRailSection(rail, immediate) {
 }
 
 
-/* ================= СТРІМІНГ-ХАБИ (Серіали) ================= */
+
 const STREAM_HUBS = [
   { id: 'all', label: 'Усі' },
   { id: 'netflix', label: 'NETFLIX', network: 213, logo: '/rK1KljqmbvO9HQa1PBFLILWah72.png', color: '#e50914', tagline: 'Оригінальні хіти й свіжі прем’єри' },
@@ -2101,8 +2096,8 @@ async function fetchHubRails(hubId) {
       const seen = new Set();
       const unique = pool.filter(x => x.id && !seen.has(x.id) && seen.add(x.id));
       const source = unique.length ? unique : pool;
-      // Кожні 2 дні вікно зсувається на 15 тайтлів: 15 приходить, 15 іде.
-      // Для малого пулу зменшуємо вікно, бо інакше завжди повертався б той самий набір.
+      
+      
       if (source.length <= HUB_WINDOW) return { id: spec.id, title: spec.title, subtitle: spec.subtitle, items: source };
       const maxStart = source.length - HUB_WINDOW;
       const start = (epoch * (HUB_WINDOW / 2)) % (maxStart + 1);
@@ -2114,7 +2109,7 @@ async function fetchHubRails(hubId) {
   }));
   _hubCache.set(cacheKey, out);
   try { if (typeof mcCacheSet === 'function') mcCacheSet('mycinema.hub.' + cacheKey, { ts: Date.now(), rails: out }); } catch (e) {}
-  // тримаємо лише останні 3 доби кешу
+  
   [..._hubCache.keys()].forEach(k => {
     const e = Number(String(k).split('|')[1]);
     if (isFinite(e) && epoch - e > 3) _hubCache.delete(k);
@@ -2191,7 +2186,7 @@ function renderSettingsPage() {
     grid.append(card);
   });
 
-  // Акаунт + оновлення рекомендацій
+  
   const accCard = el('section', 'settings-page-card');
   const accIcon = el('div', 'settings-page-icon');
   accIcon.innerHTML = ico('<circle cx="12" cy="8" r="4"/><path d="M4 21v-1.5A4.5 4.5 0 0 1 8.5 15h7a4.5 4.5 0 0 1 4.5 4.5V21"/>');
@@ -2213,7 +2208,7 @@ function renderSettingsPage() {
     accCard.append(logout);
   }
 
-  // Елементи розділу «Дані» — нижче за акаунт
+  
   const dataModal = document.getElementById(groups.data);
   const dataInner = dataModal && dataModal.querySelector('.settings-box');
   if (dataInner) {
@@ -2359,9 +2354,9 @@ function renderHomeRails(recs, wrap) {
 }
 
 
-/* ================= HOVER PREVIEW (1.5s) ================= */
+
 (function initHoverPreview() {
-  // Лише справжній десктопний pointer: touch/coarse never triggers preview
+  
   if (typeof matchMedia === 'function' &&
       (!matchMedia('(hover: hover)').matches || !matchMedia('(pointer: fine)').matches)) return;
   let timer = null, hideTimer = null, activeCard = null, preview = null;
@@ -2485,7 +2480,7 @@ function renderHomeRails(recs, wrap) {
   };
 
   document.addEventListener('mouseover', (e) => {
-    // Синтетичні mouse-події після тапу на тач-пристрої не мають відкривати прев'ю
+    
     if (e.sourceCapabilities && e.sourceCapabilities.firesTouchDevices) return;
     if (e.pointerType === 'touch') return;
     const el0 = e.target instanceof Element ? e.target : null;
@@ -2628,7 +2623,7 @@ function buildContinueWatchingSection() {
           if (!episodes || !labelEl.isConnected) return;
           if (!item.seasonCounts?.[next.s] && episodes.length && lib[item.key]) {
             lib[item.key].seasonCounts = { ...(lib[item.key].seasonCounts || {}), [next.s]: episodes.length };
-            // Без цього кількість серій живе лише в пам'яті до випадкового save().
+            
             if (typeof _dirtyItems !== 'undefined') _dirtyItems.add(item.key);
             if (typeof save === 'function') save();
           }

@@ -1,14 +1,14 @@
 'use strict';
 
-// Snow layer — safe: no DOM element in wheel/touch event path.
-// Implementation: background-image on a pointer-events:none div.
+
+
 (function () {
   const KEY = 'mycinema.snowEnabled';
 
   function isEnabled() {
     const v = localStorage.getItem(KEY);
     if (v !== null) return v === 'true';
-    // WEB — десктопний клієнт: анімовані шари снігу за замовчуванням вимкнені.
+    
     return false;
   }
 

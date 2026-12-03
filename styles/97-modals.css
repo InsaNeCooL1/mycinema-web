@@ -1,4 +1,4 @@
-/* FIX-REACTIONS-MODAL */
+
 .ep-reaction-trigger {
   display: flex;
   align-items: center;
@@ -73,7 +73,7 @@
 }
 
 
-/* Історія перегляду (кнопка в контекстному меню Акаунту) */
+
 .wh-modal-overlay {
   position: fixed;
   inset: 0;
@@ -181,7 +181,7 @@
   .wh-row { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
 
-/* FIX-MISSING-UI-CSS-V1 */
+
 .label {
   font-family: var(--mono);
   font-size: 12px;

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 describe('Налаштування — меню з 4 груп', () => {
   beforeEach(() => {
     closeSettings();
-    // room.js вішає обробники онлайн-полів при старті; у jsdom викликаємо явно.
+    
     if (window.mcRoom && typeof window.mcRoom.injectSettings === 'function') window.mcRoom.injectSettings();
   });
 

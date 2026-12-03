@@ -30,19 +30,19 @@ function renderDetailsTab(ctx) {
 }
 
 function renderNotesTab(ctx) {
-  /* FIX-NOTES-LEGACY-DEL */
+  
   const r = ctx.item;
   const s = lib[r.key] || {};
   const hist = [...(s.notesHistory || [])];
   
-  /* Міграція старого тексту, якщо він є, а масиву ще нема */
+  
   if (s.notes && s.notes.trim() && !hist.some(n => n.text === s.notes)) {
     hist.unshift({ text: s.notes, ts: s.updated || Date.now() });
   }
 
   const wrap = el('div', 'notes-tab-wrap');
   
-  // Кнопка додавання нової нотатки
+  
   const addBtn = el('button', 'btn-add-note', '+ Додати нотатку');
   addBtn.onclick = () => { 
     if (typeof window.openQuickNoteModal === 'function') window.openQuickNoteModal(ctx); 
@@ -270,7 +270,7 @@ function renderSeasonsTab(ctx) {
       ctx._pinnedScrollTop = sc ? sc.scrollTop : 0;
       ctx._pendingTabMinH = (!season.episodesLoaded && curCont) ? curCont.offsetHeight : 0;
       ctx.seasonState.selectedSeason = season.season_number;
-      rerenderCardTabsInPlace(ctx, { noFade: true }); // season
+      rerenderCardTabsInPlace(ctx, { noFade: true }); 
       if (season.episodesLoaded) { delete ctx._pendingTabMinH; delete ctx._pinnedScrollTop; }
     });
     tabsBar.append(tab);
@@ -410,7 +410,7 @@ function buildCardTabs(ctx) {
     btn.addEventListener('click', () => {
       if (ctx.activeTab === t.id) return;
       ctx.activeTab = t.id;
-      rerenderCardTabsInPlace(ctx); // tab
+      rerenderCardTabsInPlace(ctx); 
     });
     tabs.append(btn);
   }

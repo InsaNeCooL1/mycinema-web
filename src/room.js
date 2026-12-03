@@ -1,4 +1,4 @@
-/* ROOM-v1 — зовнішня «кімната»: URL, оверлей, міст postMessage */
+
 (function () {
   var LS = 'mycinema.room';
   var DEFAULT_ROOM_URL = 'https://super-daifuku-28fbcd.netlify.app';
@@ -9,7 +9,7 @@
     else console.log('[room]', m);
   }
 
-  /* ---------- URL: нормалізація, сховище, перевірка ---------- */
+  
   function isPrivateHost(h) {
     return h === 'localhost' || /^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) ||
       /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h) ||
@@ -49,7 +49,7 @@
     return { parserUrl: o.parserUrl || '', parserApi: o.parserApi || '', serverUrl: o.serverUrl || '', tmdbProxy: proxy };
   }
 
-  // no-cors: читати відповідь не можна, але видно, чи хост взагалі відповів
+  
   function check(url) {
     var ctl = new AbortController();
     var tm = setTimeout(function () { ctl.abort(); }, 6000);
@@ -59,9 +59,9 @@
       .finally(function () { clearTimeout(tm); });
   }
 
-  /* ---------- Налаштування (Онлайн) ---------- */
-  // Прапорець лежить у загальному онлайн-конфігу (синхронізується з хмарою).
-  // Для старих профілів, де його немає, вважаємо мережу увімкненою, якщо є URL кімнати.
+  
+  
+  
   function isNetworkEnabled() {
     var o = getOnline();
     return o.networkEnabled !== undefined ? !!o.networkEnabled : !!o.roomUrl;
@@ -138,7 +138,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectSettings);
   else injectSettings();
 
-  /* ---------- Оверлей кімнати ---------- */
+  
   var BTN = 'background:transparent;color:inherit;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer';
 
   function open(c) {
@@ -216,14 +216,14 @@
     return false;
   }
 
-  /* ---------- Міст ---------- */
+  
   function post(type, data) {
     if (frame && frame.contentWindow && roomOrigin) {
       frame.contentWindow.postMessage(Object.assign({ mc: 'core', type: type }, data || {}), roomOrigin);
     }
   }
 
-  /* PWA-only: немає нативного мосту до зовнішніх плеєрів — повертаємо порожній список. */
+  
   function getPlayers() { return Promise.resolve([]); }
   function copyText(t) {
     try {
@@ -233,19 +233,19 @@
   }
   function playExternal(m) {
     var u = String(m.url || '');
-    if (!/^https?:\/\//i.test(u)) return; // лише http(s), нічого іншого від кімнати не приймаємо
+    if (!/^https?:\/\//i.test(u)) return; 
     var title = String(m.title || (card && card.title) || '');
     var player = String(m.player || '');
-    /* Той самий ключ позиції, що й у вбудованому плеєрі: <key>|s<S>|e<E>. */
+    
     var baseKey = String(m.key || (card && card.key) || title || 'Кімната');
     var season = parseInt(m.season, 10) || 0;
     var episode = parseInt(m.episode, 10) || 0;
     var resumeKey = baseKey + '|s' + season + '|e' + episode;
     var part = (season || episode) ? 'S' + season + 'E' + String(episode).padStart(2, '0') : '';
     var source = player || 'торрент';
-    // PWA: немає зовнішнього нативного плеєра — граємо вбудованим плеєром
-    // замість того, щоб лише копіювати URL у буфер.
-    // У браузері відкриваємо окрему вкладку з плеєром — кімната лишається видною.
+    
+    
+    
     try {
       var page = new URL('player.html?src=' + encodeURIComponent(u) +
         '&title=' + encodeURIComponent(title || 'Кімната') +
@@ -255,7 +255,7 @@
       var popup = window.open(page, '_blank');
       if (popup) return;
     } catch (e) {}
-    // Якщо браузер заблокував popup — граємо убудованим оверлеєм.
+    
     if (typeof window.mcStreamsOpen === 'function') {
       window.mcStreamsOpen(u, title || 'Кімната', {
         key: baseKey, part: part, source: source, resumeKey: resumeKey,
@@ -272,7 +272,7 @@
     try { return (typeof lib !== 'undefined' && lib) ? (lib[key] || null) : null; } catch (e) { return null; }
   }
 
-  // Позначка серії переглянутою/непереглянутою (повний список приходить з кімнати)
+  
   function setEpisodeWatched(m, watched) {
     var key = String(m.key || (card && card.key) || '');
     var season = parseInt(m.season, 10), episode = parseInt(m.episode, 10);

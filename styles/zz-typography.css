@@ -1,8 +1,8 @@
-/* ========================================================= */
-/* Типографіка: Geist скрізь, Cormorant для назв/логотипа     */
-/* ========================================================= */
 
-/* Щільні заголовки — фірмовий прийом Apple */
+
+
+
+
 h1, h2,
 .home-hero-title,
 .section-title,
@@ -14,7 +14,7 @@ h1, h2,
   line-height: 1.08;
 }
 
-/* Табличні цифри без моноширинного шрифту */
+
 .rating, .score, .meta-row, .stats-grid,
 .row-meta, .section-sub, .hp-meta, .hp-own,
 .score-val, .score-total-val, .score-total-label,
@@ -27,7 +27,7 @@ h1, h2,
   font-variant-numeric: tabular-nums;
 }
 
-/* Логотип і назви фільмів — легка театральність */
+
 .sidebar-logo { font-family: var(--serif); font-style: italic; font-weight: 700; }
 .title-main { font-family: var(--sans); font-weight: 800; }
 .home-hero-title { font-family: var(--sans); font-weight: 800; }

@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import { vi, beforeEach } from 'vitest';
 
-// ══════════════════════════════════════════════════════════
-// 1. МОКИ — до loadScript
-// ══════════════════════════════════════════════════════════
+
+
+
 window.matchMedia = function (query) {
   return {
     matches: false, media: query, onchange: null,
@@ -56,9 +56,9 @@ if (typeof window.MutationObserver === 'undefined') {
   };
 }
 
-// ══════════════════════════════════════════════════════════
-// 2. DOM
-// ══════════════════════════════════════════════════════════
+
+
+
 document.body.innerHTML = `
   <input id="q" type="search" placeholder="" />
   <div id="results"></div>
@@ -93,9 +93,9 @@ document.body.innerHTML = `
   </div>
 `;
 
-// ══════════════════════════════════════════════════════════
-// 3. LOAD SRC AS CLASSIC SCRIPTS
-// ══════════════════════════════════════════════════════════
+
+
+
 function loadScript(rel) {
   let code = fs.readFileSync(rel, 'utf-8');
   code = code.replace(/^['"]use strict['"];?\s*/, '');
@@ -117,9 +117,9 @@ loadScript('src/room.js');
 loadScript('src/settings.js');
 loadScript('src/home.js');
 
-// ══════════════════════════════════════════════════════════
-// 4. CLEANUP
-// ══════════════════════════════════════════════════════════
+
+
+
 beforeEach(() => {
   localStorage.clear();
   window.lib = {};

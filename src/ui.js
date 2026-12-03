@@ -40,8 +40,8 @@ document.getElementById('poster-zoom').addEventListener('click', (e) => {
   if (e.target.id === 'poster-zoom' || e.target.classList.contains('zoom-close')) closeImageZoom();
 });
 
-// ========== NAV DROPDOWNS & PRIORITY+ ==========
-/* [LAYOUT][DESKTOP] Іконка на верхній панелі відкриває/закриває рядок пошуку. */
+
+
 function toggleDesktopSearch() {
   const open = document.body.classList.toggle('mc-search-open');
   if (open) {
@@ -57,7 +57,7 @@ function closeDesktopSearch() {
   if (typeof hideFilterDropdown === 'function') hideFilterDropdown();
 }
 
-/* Рядок пошуку закривається кліком будь-куди, окрім самого рядка й лупи. */
+
 document.addEventListener('click', (e) => {
   if (!document.body.classList.contains('mc-search-open')) return;
   if (!e.target || !e.target.closest) return;
@@ -81,7 +81,7 @@ function toggleNavGroup(groupName, e) {
   group.classList.add('open');
 }
 
-/* [LAYOUT] Десктоп: підменю «Списки», «Огляд» тощо розкриваються по наведенню. */
+
 (function initNavHover() {
   document.querySelectorAll('#sidebar .nav-group').forEach(group => {
     let closeTimer = null;
@@ -91,7 +91,7 @@ function toggleNavGroup(groupName, e) {
       group.classList.add('open');
     });
     group.addEventListener('mouseleave', () => {
-      /* Невелика затримка: місток між кнопкою й меню + повернення курсору не закривають список. */
+      
       closeTimer = setTimeout(() => group.classList.remove('open'), 180);
     });
   });
@@ -131,7 +131,7 @@ function toggleNavGroup(groupName, e) {
 
     if (total <= avail - 2) return;
 
-    // Показуємо кнопку "Ще ▾" і ховаємо все, що не влазить
+    
     moreGroup.style.display = 'flex';
     const moreW = moreGroup.getBoundingClientRect().width + gap + 4;
     const budget = Math.max(0, avail - moreW);

@@ -1,6 +1,6 @@
 'use strict';
 
-// ========== SETTINGS ==========
+
 var SETTINGS_GROUPS = {
   view: 'settings-view-modal',
   online: 'settings-online-modal',
@@ -33,8 +33,8 @@ function closeAllSettingsModals() {
   for (var i = 0; i < modals.length; i++) modals[i].classList.remove('open');
 }
 
-// Повернення назад: з групи → в меню, з меню → закриття. Використовуємо
-// і для кнопки «←», і для системної кнопки Back / Escape.
+
+
 function handleSettingsBack() {
   if (document.querySelector('.settings-group-modal.open')) {
     openSettingsMenu();
@@ -62,7 +62,7 @@ function refreshSettingsControls() {
   set('streams-enable-toggle', settings.enableStreams !== false);
   set('title-logo-toggle', settings.titleLogos);
 
-  // «Дивитись по мережі»: за замовчуванням увімкнено, якщо вже є URL кімнати.
+  
   var online = typeof getOnlineConfig === 'function' ? getOnlineConfig() : {};
   var networkOn = online.networkEnabled !== undefined ? !!online.networkEnabled : !!online.roomUrl;
   set('network-enable-toggle', networkOn);
@@ -73,7 +73,7 @@ function refreshSettingsControls() {
   }
 }
 
-/* FIX-RELEASE-HANDLERS-2 */
+
 function _clearReleaseCaches() {
   if (typeof mcCacheDel === 'function') { mcCacheDel(RECS_CACHE); mcCacheDel(GEN_CACHE); }
   state.home.sig = null;
@@ -95,7 +95,7 @@ function onStreamingUAToggle(on) {
   if (state.tab === 'home') refresh();
 }
 
-/* FIX-STATUS-TOGGLE */
+
 function onStatusBadgeToggle(on) {
   settings.showStatusBadges = !!on;
   localStorage.setItem('mycinema.showStatusBadges', on ? 'true' : 'false');
@@ -124,7 +124,7 @@ function renderSettingsSwatches() {
     const s = el('div', 'theme-swatch' + (settings.themeBg === key ? ' active' : ''));
     s.style.background = `linear-gradient(135deg,${t.bg1} 0%,${t.bg3} 100%)`;
     s.innerHTML = `<span>${t.name}</span>`;
-    /* NO-THEME-TOUCH */
+    
     s.addEventListener('click', () => { applyTheme(key, settings.themeAccent); renderSettingsSwatches(); if (cardStack.length) renderCard(); });
     bgWrap.append(s);
   });
@@ -164,7 +164,7 @@ function importLibrary() {
       const text = await file.text();
       let data = JSON.parse(text);
       if (typeof data !== 'object' || Array.isArray(data)) throw new Error('Невірний формат');
-      /* FIX-IMPORT-VALIDATE */
+      
       const cleanData = {};
       let skippedN = 0;
       for (const k of Object.keys(data)) {
@@ -180,13 +180,12 @@ function importLibrary() {
       const count = Object.keys(data).length;
       if (!confirm('Імпортувати ' + count + ' тайтлів? Дані з файлу буде об\'єднано з поточними (нічого не видаляємо).')) return;
       const nowTs = Date.now();
-      for (const k of Object.keys(data)) if (!data[k].updated) data[k].updated = nowTs; /* FIX-IMPORT-UPDATED */
-      /* [SYNC-IMPORT-MERGE] Раніше імпорт tombstone'ив усе, чого немає у файлі —
-         це видаляло з хмари правки з інших пристроїв. Тепер тільки об'єднуємо. */
+      for (const k of Object.keys(data)) if (!data[k].updated) data[k].updated = nowTs; 
+      
       const mergedImport = mergeLibraries(lib, {}, data, {});
       lib = mergedImport.items;
       libTombstones = mergedImport.deleted;
-      for (const k of Object.keys(lib)) _dirtyItems.add(k); /* SYNC-FIX-IMPORT */
+      for (const k of Object.keys(lib)) _dirtyItems.add(k); 
       if (typeof logActivity === 'function') logActivity({ cat: 'import', sub: 'import', icon: '📥', text: `Імпортовано тайтлів: ${count}`, title: 'Бібліотека' });
       await saveNow();
       refresh();
@@ -196,7 +195,7 @@ function importLibrary() {
   fileInput.click();
 }
 
-// ========== ONBOARDING ==========
+
 let onbSelected = new Set();
 let onbCategories = [];
 
@@ -230,13 +229,13 @@ async function startOnboarding() {
     ].filter(c => c.items.length > 0);
     
     renderOnbGrids();
-  } catch (e) { sc.innerHTML = `<div style="text-align:center; padding:40px; color:var(--danger);">Помилка: ${escapeHtml(e.message)}</div>`; } /* FIX-ONB-ERR-ESC */
+  } catch (e) { sc.innerHTML = `<div style="text-align:center; padding:40px; color:var(--danger);">Помилка: ${escapeHtml(e.message)}</div>`; } 
 }
 
 function renderOnbGrids() {
   const sc = document.getElementById('onb-scroll');
   sc.innerHTML = '';
-  sc.scrollTop = 0; /* FIX-ONB-SCROLL */
+  sc.scrollTop = 0; 
   onbCategories.forEach(cat => {
     const catEl = el('div', 'onb-category');
     catEl.append(el('div', 'onb-category-title', cat.title));
@@ -267,7 +266,7 @@ async function submitOnboarding() {
   btn.textContent = 'Збереження...'; btn.disabled = true;
   const items = [];
   onbCategories.forEach(cat => cat.items.forEach(it => { if (onbSelected.has(it.key)) items.push(it); }));
-  // [ONB-TV-FIX] Для TV — сезонні оцінки, інакше computeItemRating().avg = 0
+  
   items.forEach(it => {
     const isTv = it.type === 'tv';
     const prev = lib[it.key] || {};
@@ -281,12 +280,11 @@ async function submitOnboarding() {
       ...(isTv
         ? { seasonRatings: prev.seasonRatings || { 1: { overall: 8 } }, totalSeasons: prev.totalSeasons || 1 }
         : { ratings: prev.ratings || { overall: 8 } }),
-      /* Не піднімаємо `updated` для вже наявних тайтлів — інакше онбординг
-         перезаписує оцінки/нотатки, зроблені на іншому пристрої. */
+      
       updated: prev.updated || Date.now(),
       createdAt: prev.createdAt || Date.now()
     };
-    _dirtyItems.add(it.key); /* SYNC-FIX-ONB */
+    _dirtyItems.add(it.key); 
   });
   localStorage.setItem('onboardingDone', 'true');
   document.getElementById('onboarding-modal').style.display = 'none';
@@ -302,7 +300,7 @@ function skipOnboarding() {
 }
 
 
-// ========== SNOW TOGGLE (injected dynamically, no HTML in index.html) ==========
+
 function injectSnowToggle() {
   const modal = document.getElementById('settings-view-modal');
   if (!modal) return;
@@ -330,7 +328,7 @@ function injectSnowToggle() {
   target.appendChild(label);
 }
 
-// ========== RESET DISMISSED ==========
+
 function injectDismissedReset() {
   const modal = document.getElementById('settings-data-modal');
   if (!modal) return;
@@ -349,7 +347,7 @@ function injectDismissedReset() {
       if (!confirm(`Повернути всі сховані рекомендації (${cnt})?`)) return;
       if (typeof clearDismissed === 'function') clearDismissed();
       state.home.sig = null;
-      /* RECS_CACHE живе в IndexedDB через mcCacheSet — чистимо звідти */
+      
       if (typeof mcCacheDel === 'function') mcCacheDel(RECS_CACHE);
       try { localStorage.removeItem(RECS_CACHE); } catch {}
       btn.textContent = 'Повернути сховані рекомендації (0)';
@@ -362,14 +360,14 @@ function injectDismissedReset() {
 }
 
 
-// ========== ДОДАТКОВІ ФУНКЦІЇ (local-only, без хмарної синхронізації) ==========
+
 function injectExtraSettings() {
   const modal = document.getElementById('settings-extra-modal');
   if (!modal) return;
   const box = modal.querySelector('.settings-box');
   if (!box || box.querySelector('#kbd-nav-toggle')) return;
 
-  // Керування клавіатурою
+  
   const sec = document.createElement('div');
   sec.className = 'settings-section';
   sec.appendChild(el('div', 'settings-section-title', 'Керування'));

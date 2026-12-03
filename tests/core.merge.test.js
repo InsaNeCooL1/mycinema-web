@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 
 describe('mergeLibraries', () => {
-  // ВАЖЛИВО: усі timestamp-и мають бути реалістичними (Date.now()-based).
-  // Інакше tombstones із "старими" значеннями (наприклад, 100 = 1970 рік)
-  // видаляються TTL-очищенням (> 90 днів) ДО того, як вони встигають
-  // вплинути на фільтрацію. Це не баг коду — це контракт: tombstones
-  // старші за TOMBSTONE_TTL (90 днів) вважаються "протухлими" і ігноруються.
+  
+  
+  
+  
+  
 
   it('бере новішу версію (за updated) — cloud wins', () => {
     const now = Date.now();
@@ -58,11 +58,11 @@ describe('mergeLibraries', () => {
 
   it('протухлий tombstone не видаляє старий item (TTL) — задокументована поведінка', () => {
     const now = Date.now();
-    const ancient = now - 100 * 24 * 60 * 60 * 1000; // 100 днів тому
+    const ancient = now - 100 * 24 * 60 * 60 * 1000; 
     const local = { 'movie-1': { key: 'movie-1', title: 'A', updated: ancient + 1000 } };
-    const del = { 'movie-1': ancient + 2000 }; // теж стародавній tombstone
+    const del = { 'movie-1': ancient + 2000 }; 
     const res = window.mergeLibraries(local, del, {}, {});
-    // Обидва протухли; tombstone очищується, item виживає.
+    
     expect(res.items['movie-1']).toBeDefined();
     expect(res.deleted['movie-1']).toBeUndefined();
   });

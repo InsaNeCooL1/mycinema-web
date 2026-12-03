@@ -26,7 +26,7 @@ describe('Ukrainian title logos', () => {
     const item = { type: 'movie', id: 999001, title: 'Тест' };
     expect(await window._titleLogos.fetchTitleLogo(item)).toBe('/uk.png');
     expect(mock).toHaveBeenCalledTimes(1);
-    // друге звернення має йти з кешу
+    
     expect(await window._titleLogos.fetchTitleLogo(item)).toBe('/uk.png');
     expect(mock).toHaveBeenCalledTimes(1);
   });

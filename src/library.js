@@ -1,6 +1,6 @@
 'use strict';
 
-// ========== MY TOP ==========
+
 function renderMyTop() {
   box.replaceChildren();
 
@@ -46,7 +46,7 @@ function renderMyTop() {
   rated.forEach(({ item }, idx) => box.append(createListItem(item, true, idx + 1)));
 }
 
-// ========== LIBRARY LIST ==========
+
 function sortLibraryItems(items) {
   const s = state.librarySort;
   return items.slice().sort((a, b) => {
@@ -151,20 +151,20 @@ function renderNotesList() {
 
   const allNotes = [];
   
-  // Збираємо всі нотатки з усіх тайтлів
+  
   Object.values(lib).forEach(item => {
     if (item.notesHistory && Array.isArray(item.notesHistory) && item.notesHistory.length > 0) {
       item.notesHistory.forEach(n => {
         allNotes.push({ item, text: n.text, ts: n.ts });
       });
     }
-    // Підтримка старого формату (якщо є просто текст)
+    
     if (item.notes && item.notes.trim() && !item.notesHistory) {
       allNotes.push({ item, text: item.notes, ts: item.updated || Date.now() });
     }
   });
 
-  // Сортуємо від найновіших до найстаріших
+  
   allNotes.sort((a, b) => b.ts - a.ts);
 
   if (!allNotes.length) {
@@ -193,7 +193,7 @@ function renderNotesList() {
     filtered.forEach(n => {
     const c = el('div', 'note-feed-card');
     
-    // Ліва частина
+    
     const content = el('div', 'note-feed-content');
     const header = el('div', 'note-feed-header');
     
@@ -207,7 +207,7 @@ function renderNotesList() {
     content.append(el('div', 'note-feed-text', n.text));
     c.append(content);
     
-    // Права частина - Постер
+    
     const p = el('img', 'note-feed-poster');
     if (n.item.poster) {
       p.src = TMDB_IMG + 'w185' + n.item.poster;
@@ -231,7 +231,7 @@ function renderNotesList() {
   drawNotes();
 }
 
-// ========== LIST ITEMS HELPERS ==========
+
 function createListItem(r, showNumber, number) {
   const item = el("div", "item" + (showNumber ? " has-number" : ""));
   if (showNumber) item.append(el("div", "top-number", String(number)));
@@ -340,7 +340,7 @@ function removeFromLibrary(key) {
   if (hasR || hasSR || hasNotes || hasFav || hasEps || hasTasteFlags) {
     lib[key].status = null;
     lib[key].updated = Date.now();
-    _dirtyItems.add(key); /* SYNC-FIX-REMOVE-LIB */
+    _dirtyItems.add(key); 
     saveNow();
   } else {
     removeLibItem(key);
@@ -353,7 +353,7 @@ function removeFromLibrary(key) {
   showSyncToast('🗑️ Прибрано');
 }
 
-// ========== FILTER ==========
+
 function syncFilterSelects() {
   const f = state.filter;
   const map = {

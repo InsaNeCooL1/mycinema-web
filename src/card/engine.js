@@ -1,4 +1,4 @@
-/* FIX-CARD-ENGINE — двигун картки: навігація, дані, оновлення, оркестратор renderCard */
+
 
 'use strict';
 
@@ -15,7 +15,7 @@ function pushCardState() {
   else if (ctx.type === 'company') st.ctx = { type: 'company', id: ctx.id };
   else if (ctx.type === 'streaming') st.ctx = { type: 'streaming', id: ctx.id };
   else st.ctx = { type: 'media', id: ctx.item.id, media_type: ctx.item.type, key: ctx.item.key };
-  /* У пісочниці/file:// pushState може кинути — картка має відкритись усе одно */
+  
   try { history.pushState(st, '', hashFor(ctx)); } catch (e) {}
 }
 function saveCardScroll() {
@@ -57,7 +57,7 @@ function refreshCardControlsInPlace(ctx) {
   const r = ctx.item;
   const s = lib[r.key] || {};
 
-  // 1. Hero fav + score badge без перемальовки hero-img або iframe трейлера
+  
   const hero = card.querySelector('.mobile-hero');
   if (hero && !ctx.playingTrailer) {
     const favBtn = hero.querySelector('.hero-fav-btn');
@@ -84,11 +84,11 @@ function refreshCardControlsInPlace(ctx) {
     }
   }
 
-  // 2. Кнопка «Дивлюсь» у заголовку серіалу
+  
   const watchBtn = card.querySelector('.title-watch-btn');
   if (watchBtn) watchBtn.classList.toggle('active', s.status === 'watching');
 
-  // 3. Панель дій, статусів та оцінок (без картинок)
+  
   if (window.MC) {
     const curAct = card.querySelector('.mobile-actions');
     if (curAct) curAct.replaceWith(MC.createActions(ctx));
@@ -104,12 +104,12 @@ function refreshCardControlsInPlace(ctx) {
         : MC.createScoreBlock(ctx);
       if (wasCollapsed && !newScore.classList.contains('collapsed')) newScore.classList.add('collapsed');
       curScore.replaceWith(newScore);
-      /* повторно навішуємо мобільні флоати та клік по згорнуту оцінку */
+      
       if (typeof window.attachMobHeroFloats === 'function') window.attachMobHeroFloats();
     }
   }
 
-  // 4. Таби оновлюємо лише якщо активна вкладка залежить від стану (сезони або нотатки)
+  
   if ((ctx.activeTab === 'seasons' || ctx.activeTab === 'notes') && typeof rerenderCardTabsInPlace === 'function') {
     rerenderCardTabsInPlace(ctx);
   }
@@ -118,7 +118,7 @@ function refreshCardControlsInPlace(ctx) {
 let _mcPageScrollBeforeCard = null;
 function _mcSavePageScroll() {
   if (_mcPageScrollBeforeCard === null) _mcPageScrollBeforeCard = window.scrollY || 0;
-  window.scrollTo(0, 0); /* нова картка завжди з початку */
+  window.scrollTo(0, 0); 
 }
 function _mcRestorePageScroll() {
   if (_mcPageScrollBeforeCard === null) return;
@@ -135,7 +135,7 @@ async function openCard(r) {
   overlay.classList.add("open");
   const ctx = makeMediaCtx(r);
   cardStack = [ctx];
-  /* Спочатку малюємо каркас — інакше збій history залишає порожній оверлей */
+  
   renderLoading();
   pushCardState();
   await loadMediaCardData(ctx);
@@ -144,7 +144,7 @@ async function openCard(r) {
 }
 
 async function openMediaFromStack(item) {
-  /* FIX-OMFS */
+  
   overlay.classList.add("open");
   saveCardScroll();
   const ctx = makeMediaCtx(item);
@@ -156,7 +156,7 @@ async function openMediaFromStack(item) {
   renderCard();
 }
 
-// ---- Lampa ----
+
 
 
 function cardBar() {
@@ -180,7 +180,7 @@ function renderLoading() {
 async function loadMediaCardData(ctx) {
   const r = ctx.item;
   try {
-    /* FIX-RELEASE-CARD-FETCH */
+    
     const _extraParts = r.type === 'movie' ? ',release_dates' : '';
     const d = await tmdbFetch(`/${r.type}/${r.id}?language=uk-UA&include_video_language=uk,en,null&append_to_response=credits,videos,external_ids,watch/providers,recommendations,similar,content_ratings,keywords${_extraParts}`);
     ctx.details = d;
@@ -207,7 +207,7 @@ async function loadMediaCardData(ctx) {
     if (meta.cast) ctx.cast = meta.cast;
     if (meta.directors) { ctx.directors = meta.directors; r.directors = meta.directors; }
     if (meta.countries !== undefined) { ctx.countries = meta.countries; r.countries = meta.countries; }
-    /* FIX-RELEASE-CARD-SAVE */
+    
     let releaseDirty = false;
     if (r.type === 'movie') {
       const _dd = extractDigitalDate(d);
@@ -239,10 +239,10 @@ async function loadMediaCardData(ctx) {
       if (meta.platforms && (!lib[r.key].platforms || !lib[r.key].platforms.length)) { lib[r.key].platforms = meta.platforms; dirty = true; }
       if (r.type === 'movie' && 'collection' in meta && lib[r.key].collection === undefined) { lib[r.key].collection = meta.collection; dirty = true; }
       if ('franchiseKey' in meta && lib[r.key].franchiseKey === undefined) { lib[r.key].franchiseKey = meta.franchiseKey; dirty = true; }
-      if (dirty) { _dirtyItems.add(r.key); save(); } /* SYNC-FIX-META-MOVIE */
+      if (dirty) { _dirtyItems.add(r.key); save(); } 
     }
         if (r.type === 'tv' && d.seasons) {
-      // [LAZY-SEASONS] Не вантажимо всі серії одразу
+      
       ctx.details.seasons = d.seasons.map(s => ({ ...s, episodes: [], episodesLoaded: false }));
       const totalSeasons = d.seasons.filter(s => s.season_number !== 0).length;
       const seasonCounts = {};
@@ -254,21 +254,21 @@ async function loadMediaCardData(ctx) {
         if (lib[r.key].totalSeasons !== totalSeasons) { lib[r.key].totalSeasons = totalSeasons; tvDirty = true; }
         if (JSON.stringify(lib[r.key].seasonCounts || {}) !== JSON.stringify(seasonCounts)) { lib[r.key].seasonCounts = seasonCounts; tvDirty = true; }
         if (r.runtime && !lib[r.key].runtime) { lib[r.key].runtime = r.runtime; tvDirty = true; }
-        if (tvDirty) { _dirtyItems.add(r.key); save(); } /* SYNC-FIX-META-TV */
+        if (tvDirty) { _dirtyItems.add(r.key); save(); } 
       }
     }
     ctx.watchProviders = d['watch/providers']?.results?.UA || null;
-    /* [PROVIDER-PICK-v2] кружечок = мережа/студія (хто зняв), не стрімінг */
+    
     {
       const preferredBrands = ['MGM+', 'Paramount+', 'HBO', 'HBO Max', 'Netflix', 'Disney+', 'Apple TV+', 'Showtime', 'AMC'];
       let pick = null;
-      // 1. TV: пріоритетні бренди в networks
+      
       if (r.type === 'tv' && Array.isArray(d.networks) && d.networks.length) {
         const net = d.networks.find(n => preferredBrands.includes(n.name) && n.logo_path)
                  || d.networks.filter(n => n.logo_path).pop();
         if (net) pick = { name: net.name, logo: net.logo_path, source: 'network', id: net.id };
       }
-      // 2. Fallback: перша production_company з логотипом (для фільмів і якщо немає networks)
+      
       if (!pick && Array.isArray(d.production_companies)) {
         const studio = d.production_companies.find(c => c.logo_path);
         if (studio) pick = { name: studio.name, logo: studio.logo_path, source: 'studio', id: studio.id };
@@ -281,8 +281,8 @@ async function loadMediaCardData(ctx) {
     const pool = recs.length > 0 ? recs : sims;
     ctx.similar = pool.map(item => normalizeItem({ ...item, media_type: r.type })).filter(item => item.poster && item.id !== r.id);
 
-    // [ASYNC-OMDB] Завантажуємо у фоні, оновлюємо картку коли прийде
-    /* FIX-CONTENT-RATINGS */
+    
+    
     if (d.external_ids?.imdb_id) {
       fetch(`${PROXY_URL}/omdb?i=${d.external_ids.imdb_id}`)
         .then(res => res.json())
@@ -295,7 +295,7 @@ async function loadMediaCardData(ctx) {
         .catch(e => console.warn('[MyCinema/OMDb] fetch fail:', e));
     }
 
-    // [ASYNC-WIKI] Завантажуємо у фоні, оновлюємо картку коли прийде
+    
     if (d.external_ids?.wikidata_id && typeof fetchWikiMediaDescription === 'function') {
       wikiPromise.then(wiki => {
         if (wiki?.text) {
@@ -317,7 +317,7 @@ function closeCard() {
   if (typeof syncMobTop === 'function') syncMobTop();
 }
 
-/* [LAYOUT] Клік по затемненню поза карткою закриває її. */
+
 overlay.addEventListener('click', (e) => {
   if (e.target !== overlay) return;
   if (!overlay.classList.contains('open') || !cardStack.length) return;
@@ -336,7 +336,7 @@ async function loadMediaForForward(s) {
 }
 
 window.addEventListener('popstate', async (e) => {
-  /* Мобільні шити/пошук пушать записи без mc — вони не є картками */
+  
   if (e.state && (e.state.mcSheet || e.state.mcSearch)) return;
   const depth = (e.state && e.state.mc) || 0;
   if (depth === cardStack.length) return;
@@ -364,7 +364,7 @@ window.addEventListener('popstate', async (e) => {
   while (cardStack.length > depth) cardStack.pop();
   if (depth === 0) {
       overlay.classList.remove('open');
-    /* FIX-POPSTATE-FLUSH */
+    
     var _didFlush = (typeof _flushPendingSetTab === 'function') ? _flushPendingSetTab() : false;
     if (!_didFlush) refresh();
     _mcRestorePageScroll();
@@ -409,14 +409,14 @@ function renderCard(restore) {
   card.append(scroll);
   try {
     if (ctx.type === 'media' && !ctx.details && !ctx.error) scroll.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-muted);">Завантаження...</div>';
-    else if (ctx.error) scroll.innerHTML = `<div style="text-align:center; padding:40px; color:var(--danger);">Помилка: ${escapeHtml(ctx.error)}</div>`; /* FIX-CARD-ERR-ESC */
+    else if (ctx.error) scroll.innerHTML = `<div style="text-align:center; padding:40px; color:var(--danger);">Помилка: ${escapeHtml(ctx.error)}</div>`; 
     else if (ctx.type === 'person') renderPersonCard(ctx, scroll);
     else if (ctx.type === 'company') renderCompanyCard(ctx, scroll);
     else if (ctx.type === 'streaming' && typeof renderStreamingCard === 'function') renderStreamingCard(ctx, scroll);
     else if (typeof renderDesktopCard === 'function') renderDesktopCard(ctx, scroll);
     else scroll.innerHTML = '<div style="text-align:center; padding:40px; color:var(--danger);">UI картки не завантажено</div>';
   } catch (e) {
-    /* Будь-який збій конструкторів не лишає порожнього екрана */
+    
     scroll.innerHTML = '<div style="text-align:center; padding:40px; color:var(--danger);">Помилка рендеру картки: ' + escapeHtml(String((e && e.message) || e)) + '</div>';
   }
   if (savedScroll > 0) {
@@ -425,13 +425,7 @@ function renderCard(restore) {
   }
 }
 
-/* FIX-CARD-EMPTY-BASE
-   ─────────────────────────────────────────────────────────────
-   ЧИСТИЙ АРКУШ.
-   Тут буде новий UI картки.
-   Поки що — порожня заглушка, щоб перевірити, що навігація та
-   завантаження даних працюють.
-   ───────────────────────────────────────────────────────────── */
+
 
 function attachCtxMeta(entry, ctx) {
   if (!entry || !ctx || ctx.type !== 'media' || ctx.item?.key !== entry.key) return;
@@ -442,7 +436,7 @@ function attachCtxMeta(entry, ctx) {
   if (entry.type === 'tv' && !entry.totalSeasons && ctx.details?.seasons) {
     entry.totalSeasons = ctx.details.seasons.filter(x => x.season_number !== 0).length;
   }
-  // [FIX-BUG-6] Переносимо episode_count одразу, щоб прогрес-бар не був без знаменника
+  
   if (entry.type === 'tv' && !entry.episode_count && ctx.details?.number_of_episodes) {
     entry.episode_count = ctx.details.number_of_episodes;
   }
@@ -464,8 +458,7 @@ function updateCore(r, patch) {
   const merged = { ...cur, ...patch, updated: nowTs };
   if (patch.status !== undefined && patch.status !== cur.status) merged.statusDate = nowTs;
 
-  /* [SYNC-FIELD-MERGE] Помічаємо час кожної зміненої кнопкою/корточкою поля.
-     Це дає змогу зливати паралельні правки різних полів без втрат. */
+  
   const fts = { ...(cur._fieldTs || {}) };
   for (const f of Object.keys(patch)) {
     if (f === 'updated' || f === 'statusDate' || f === 'ratingUpdated' || f === 'seasonRatingTs' || f === '_fieldTs') continue;
@@ -492,8 +485,8 @@ function updateCore(r, patch) {
   const ctx = cardStack[cardStack.length - 1];
   attachCtxMeta(merged, ctx);
   lib[r.key] = merged;
-  _dirtyItems.add(r.key); // Позначаємо для синхронізації
-  markCardLibDirty(); // updateCore
+  _dirtyItems.add(r.key); 
+  markCardLibDirty(); 
 
   if (typeof logActivity === 'function') {
     if (patch.status !== undefined && patch.status !== cur.status) {

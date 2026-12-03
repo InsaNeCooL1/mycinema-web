@@ -1,7 +1,4 @@
-/* =====================================================================
-   MCPlayerControls — сучасні контроли поверх відео (стиль YouTube).
-   Використовується в player.html і у вбудованому плеєрі streams.js.
-   ===================================================================== */
+
 (function (global) {
   'use strict';
 
@@ -101,11 +98,9 @@
     var titleEl = root.querySelector('.mc-pc-title');
     var idleTimer = null;
     var destroyed = false;
-    /* HLS з проксі росте разом із сегментами: video.duration спочатку показує
-       лише перші ~30 с. Якщо відома повна тривалість — малюємо її одразу. */
+    
     var fixedDuration = Number(opts.totalDuration) || 0;
-    /* Фрагментований MP4 з pipe не дає video.currentTime у повній шкалі часу
-       (після ?start= він знову починається з 0), тому тримаємо зсув окремо. */
+    
     var timeOffset = Number(opts.timeOffset) || 0;
     var absoluteTime = false;
     var onSeek = typeof opts.onSeek === 'function' ? opts.onSeek : null;
@@ -113,7 +108,7 @@
     function duration() { return fixedDuration > 0 ? fixedDuration : (video.duration || 0); }
     function setTotalDuration(sec) {
       sec = Number(sec) || 0;
-      // 0 (наприклад, під час тимчасової зміни src) не скидає відому повну тривалість
+      
       if (sec > 0) fixedDuration = sec;
       if (typeof syncTime === 'function') syncTime();
     }
@@ -123,10 +118,7 @@
       seekPreview = null;
       if (typeof syncTime === 'function') syncTime();
     }
-    /* fMP4 з pipe зазвичай рахує currentTime від 0 після ?start=, але деякі
-       збірки ffmpeg віддають вже абсолютні timestamps. Визначаємо це один раз
-       на loadedmetadata і не перемикаємо на кожному timeupdate: інакше після
-       streamStart секунд відтворення час і ціль seek стрибають назад. */
+    
     function absOffset() { return absoluteTime ? 0 : timeOffset; }
 
     function setTitle(t) { titleEl.textContent = t || ''; }
@@ -177,8 +169,7 @@
       if (d <= 0) return;
       var target = Number(seek.value) / 1000 * d;
       if (onSeek) {
-        /* Несекбаємий потік: показуємо прев'ю, а новий src ставимо тільки
-           після того, як користувач відпустив повзунок. */
+        
         seekPreview = target;
         syncTime();
       } else {

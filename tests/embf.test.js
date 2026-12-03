@@ -16,7 +16,7 @@ function mockFetch(html) {
     const url = String(u);
     calls.push({ url, init });
     let body = '';
-    // URL у проксі закодований: controller.php%3Fmod%3Dsearch
+    
     if (url.includes('controller.php')) body = html;
     else if (url.includes('workers.dev') && url.includes('uakinogo.is%2F')) body = HOME_HTML;
     else if (/r\.jina\.ai\/https:\/\/uakinogo\.is\/\d+-/.test(url)) body = PAGE_HTML;
@@ -37,7 +37,7 @@ describe('EmbF provider', () => {
     expect(res).toHaveLength(2);
     expect(res[0].href).toContain('4850-chelovek-pauk-novyj-den.html');
     expect(res[0].year).toBe('2026');
-    expect(res[1].href).toContain('uakinogo.is'); // kinogo.is нормалізовано
+    expect(res[1].href).toContain('uakinogo.is'); 
     const post = calls.find((c) => c.url.includes('controller.php'));
     expect(post.init.method).toBe('POST');
     expect(post.init.body).toContain('query=');

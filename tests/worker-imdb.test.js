@@ -84,7 +84,7 @@ describe('worker /imdb/batch — D1 + KV-шарди + негативний ке�
 
     const callsBefore = global.fetch.mock.calls.length;
     const second = await post(env, { movies: [278, 999], tv: [] });
-    expect(global.fetch.mock.calls.length).toBe(callsBefore); // MDBList не дергаємо
+    expect(global.fetch.mock.calls.length).toBe(callsBefore); 
     expect(second.json.meta.cached.movie).toBe(1);
     expect(second.json.meta.negative.movie).toBe(1);
     expect(second.json.missing.movie).toEqual([999]);
@@ -113,7 +113,7 @@ describe('worker /imdb/batch — D1 + KV-шарди + негативний ке�
     expect(db.calls.selects[0].sql).toMatch(/SELECT tmdb_id, miss, payload, ts FROM imdb_cache WHERE type = \?/);
     expect(db.calls.batches).toHaveLength(1);
     const rows = db.calls.batches[0];
-    expect(rows).toHaveLength(2); // 278 + 999
+    expect(rows).toHaveLength(2); 
     expect(rows.some(r => r.params[1] === 278 && r.params[2] === 0)).toBe(true);
     expect(rows.some(r => r.params[1] === 999 && r.params[2] === 1)).toBe(true);
 
@@ -157,7 +157,7 @@ describe('worker /imdb/batch — D1 + KV-шарди + негативний ке�
 
     const shardKey = env.IMDB_CACHE.put.mock.calls[0][0];
     const shard = JSON.parse(env.IMDB_CACHE.store.get(shardKey));
-    shard.entries['999'].ts -= (7 * 24 * 60 * 60) + 1; // старше за miss TTL
+    shard.entries['999'].ts -= (7 * 24 * 60 * 60) + 1; 
     env.IMDB_CACHE.store.set(shardKey, JSON.stringify(shard));
 
     const callsBefore = global.fetch.mock.calls.length;

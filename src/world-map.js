@@ -1,8 +1,8 @@
 'use strict';
 
-// Карта будується з даних window.MC_WORLD_PATHS (tools/gen-world-map.js).
-// Кожен шлях = реальний контур країни з Natural Earth 110m + ISO alpha-2 код.
-// src/world-map-data.js (118 КБ) вантажиться ліниво, лише для цієї карти.
+
+
+
 let _worldMapDataPromise = null;
 function loadWorldMapData() {
   if (window.MC_WORLD_PATHS) return Promise.resolve();
@@ -34,7 +34,7 @@ function buildWorldMapWidget(countryStatsMap, onSelectCountry) {
 
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('viewBox', '0 40 1000 382'); // без Антарктиди (y ≥ 425.8)
+  svg.setAttribute('viewBox', '0 40 1000 382'); 
   svg.setAttribute('class', 'world-map-svg');
 
   const renderPaths = () => {

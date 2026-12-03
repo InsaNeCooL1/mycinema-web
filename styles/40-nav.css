@@ -1,6 +1,6 @@
-/* ========================================================= */
-/* TOP MENU GROUPS + PRIORITY+ + SEARCH FILTER V3            */
-/* ========================================================= */
+
+
+
 
 .search-filter-btn {
   position: absolute;
@@ -39,7 +39,7 @@
 }
 .search-filter-btn.has-filters .filter-dot { display: block; }
 
-/* Випадаючий список фільтрів під пошуком */
+
 .filter-dropdown {
   position: absolute;
   top: calc(100% + 8px);
@@ -97,7 +97,7 @@
   background: var(--accent-hover);
 }
 
-/* Компактна панель активних фільтрів у #results */
+
 .filter-summary-bar {
   display: flex;
   align-items: center;
@@ -130,7 +130,7 @@
 .filter-summary-btn:hover { background: var(--bg-4); color: var(--accent); }
 .filter-summary-btn.reset { color: var(--danger); }
 
-/* Групи меню в мобільній шторці (акордеон) */
+
 .nav-group { display: flex; flex-direction: column; }
 .nav-group-btn {
   display: flex;
@@ -186,7 +186,7 @@
 }
 .logout-btn-side.logged-in .account-dot { display: block; }
 
-/* ДЕКСТОПНІ ПЕРЕВИЗНАЧЕННЯ ДЛЯ МЕНЮ, ДРОПДАУНІВ І ЗНАЧКІВ */
+
 
   #sidebar {
     width: 100%;
@@ -227,7 +227,7 @@
   }
   .nav-caret { margin-left: 2px; }
 
-  /* [LAYOUT] Невидимий місток між кнопкою та меню — курсор не «випадає» у проміжку. */
+  
   .nav-dropdown::before {
     content: '';
     position: absolute;
@@ -262,7 +262,7 @@
     padding: 0 12px;
   }
 
-  /* Вкладені групи всередині "Ще ▾" показуємо охайними секціями */
+  
   .nav-more-menu .nav-group {
     flex-direction: column;
     width: 100%;
@@ -290,7 +290,7 @@
     min-width: 0;
   }
 
-  /* Компактні значки Акаунт та Налаштування */
+  
   .sidebar-footer { gap: 8px; }
   .sidebar-footer .icon-compact-btn {
     width: 38px;
@@ -330,7 +330,7 @@
     background: rgba(var(--accent-rgb), .12);
   }
 
-  /* Дропдаун фільтра справа під пошуком */
+  
   .filter-dropdown {
     left: auto;
     right: 0;

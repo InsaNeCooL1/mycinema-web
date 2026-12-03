@@ -1,15 +1,4 @@
-/* =====================================================================
-   MCPlayerOverlay — спільний оверлей керування відтворенням.
-   Використовується і в player.html, і у вбудованому плеєрі streams.js.
 
-   Контракт варіанта (будь-який майбутній джерело просто додає варіанти):
-     {
-       season: 'Сезон 1', episode: 'Серія 2',
-       translation: 'Українська', quality: '1080p',
-       url: 'https://…/video.m3u8', subtitle: '…' (опційно),
-       audioLang: 'uk' (опційно)
-     }
-   ===================================================================== */
 (function (global) {
   'use strict';
 
@@ -91,8 +80,7 @@
       });
     }
 
-    /* Для кожного рівня фільтруємо за вже вибраними «вищими» рівнями,
-       щоб у списку не з'являлись опції, яких немає при поточному виборі. */
+    
     function optionsFor(key) {
       var order = ['season', 'episode', 'translation', 'quality'];
       var idx = order.indexOf(key);
@@ -134,7 +122,7 @@
           btn.textContent = val || 'За замовчуванням';
           btn.addEventListener('click', function () {
             state[key] = String(val);
-            /* Скидаємо нижчі рівні, якщо вибір більше не існує. */
+            
             var order = ['season', 'episode', 'translation', 'quality'];
             order.slice(order.indexOf(key) + 1).forEach(function (lower) {
               var ok = optionsFor(lower).some(function (x) { return String(x) === String(state[lower]); });
@@ -168,7 +156,7 @@
     function close() { root.hidden = true; }
     function toggle() { root.hidden ? open() : close(); }
     function destroy() {
-      root.hidden = true; /* інакше зомбі-Escape блокує закривання карток/модалок */
+      root.hidden = true; 
       if (doc && onKeydown) doc.removeEventListener('keydown', onKeydown, true);
       if (root.parentNode) root.parentNode.removeChild(root);
     }

@@ -34,7 +34,7 @@ describe('MCPlayerOverlay', () => {
       .toEqual(['Сезон', 'Серія', 'Озвучка', 'Якість']);
     expect(overlay.current().url).toBe('u1-1080');
 
-    /* вибираємо другий сезон */
+    
     const seasonBtns = groups[0].querySelectorAll('.mc-po-chip');
     [...seasonBtns].find(b => b.textContent === 'Сезон 2').click();
     expect(switched.length).toBe(1);

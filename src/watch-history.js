@@ -1,7 +1,4 @@
-/* Історія реального перегляду: balancer/embedded player + torrent player.
-   Спільний модуль для index.html (bundle.js) і окремого player.html.
-   Даних хмари не стосується напряму — main-сторінка додає getCloud()/mergeCloud()
-   у profiles.settings, тому історія синхронізується разом з іншими даними акаунту. */
+
 (function () {
   'use strict';
 
@@ -29,7 +26,7 @@
     return d;
   }
 
-  /* Старі позиції з mycinema.streamResume.v1 лишаються чинними. */
+  
   function migrateLegacy(d) {
     try {
       var old = JSON.parse(localStorage.getItem(LEGACY_RESUME) || 'null');
@@ -49,9 +46,7 @@
   var initial = read();
   if (migrateLegacy(initial)) write(initial);
 
-  /* Головна сторінка має saveNow(); окремий плеєр — ні, там достатньо
-     localStorage + storage-події, яку ловить головна сторінка.
-     Позиція пишеться часто — її синк затримуємо, факт перегляду — одразу. */
+  
   var _flushTimer = null;
   function flushNow() {
     try {
@@ -129,7 +124,7 @@
     flushNow();
   }
 
-  /* Хмара — лише джерело даних для злиття, без виклику saveToCloud (інакше цикл). */
+  
   function mergeCloud(c) {
     if (!c || typeof c !== 'object' || Array.isArray(c)) return false;
     var d = read();
@@ -231,8 +226,7 @@
         cont.addEventListener('click', function () {
           var item = (typeof window.lib !== 'undefined' && window.lib) ? window.lib[g.key] : null;
           closeModal();
-          /* Не відкриваємо пошук балансерів напряму: з відкритої картки/пошуку
-             це ламає history-стек. Спершу картка тайтлу, там уже «Дивитись». */
+          
           var id = (item && item.id) || '';
           var type = (item && item.type) || g.type || '';
           var m = /^(movie|tv)-(.+)$/.exec(g.key || '');
@@ -240,8 +234,7 @@
           if (!type) type = 'movie';
           if (typeof window.openCard !== 'function') return;
           if (!id) {
-            /* Для записів без TMDB-id шукаємо картку за назвою — лише TMDB,
-               без пошуку по балансерам. */
+            
             if (typeof window.tmdbFetch === 'function' && g.title) {
               window.tmdbFetch('/search/multi?language=uk-UA&query=' +
                 encodeURIComponent(g.title) + '&include_adult=false').then(function (data) {
@@ -303,7 +296,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && document.querySelector('.wh-modal-overlay')) {
       closeModal();
-      e.stopImmediatePropagation(); // не закриваємо водночас картку/меню під модальним вікном
+      e.stopImmediatePropagation(); 
     }
   });
 

@@ -1,6 +1,6 @@
 'use strict';
 
-// ============ OBSERVATORY SHARE CARD GENERATOR (PURE CANVAS 2D) ============
+
 function shareRoundRect(ctx, x, y, w, h, r) {
   const rad = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
@@ -187,13 +187,13 @@ function drawShareRankRows(ctx, rows, x, startY, w, rowH, gap, theme, accent, rg
     ctx.strokeStyle = 'rgba(255,255,255,0.06)';
     ctx.stroke();
 
-    // Rank / Icon
+    
     ctx.fillStyle = idx < 3 ? accent : theme.textMuted;
     ctx.font = `800 ${rankPx}px ui-monospace, "SF Mono", monospace`;
     ctx.textAlign = 'center';
     ctx.fillText(r.left || String(idx + 1), x + 44, ry + rowH * 0.60);
 
-    // Title
+    
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.text;
     ctx.font = `700 ${titlePx}px system-ui, -apple-system, sans-serif`;
@@ -207,7 +207,7 @@ function drawShareRankRows(ctx, rows, x, startY, w, rowH, gap, theme, accent, rg
       ctx.fillText(shareFitText(ctx, r.sub, w - 84 - rightSpace), titleX, ry + rowH * 0.76);
     }
 
-    // Progress bar (optional)
+    
     if (typeof r.pct === 'number') {
       const bw = w - 84 - rightSpace;
       const by = ry + rowH - 16;
@@ -224,7 +224,7 @@ function drawShareRankRows(ctx, rows, x, startY, w, rowH, gap, theme, accent, rg
       }
     }
 
-    // Right value
+    
     ctx.textAlign = 'right';
     ctx.fillStyle = r.rightColor || accent;
     ctx.font = `800 ${rightPx}px ui-monospace, "SF Mono", monospace`;
@@ -247,7 +247,7 @@ function renderObservatoryShareCanvas(tabId, format) {
   const accent = ac.accent;
   const rgb = typeof hexToRgb === 'function' ? hexToRgb(accent) : '255,184,108';
 
-  // Background
+  
   ctx.fillStyle = theme.bg0;
   ctx.fillRect(0, 0, W, H);
 
@@ -263,7 +263,7 @@ function renderObservatoryShareCanvas(tabId, format) {
   ctx.fillStyle = g2;
   ctx.fillRect(0, 0, W, H);
 
-  // Outer card frame
+  
   const pad = 64;
   shareRoundRect(ctx, 28, 28, W - 56, H - 56, 36);
   ctx.lineWidth = 2;
@@ -293,7 +293,7 @@ function renderObservatoryShareCanvas(tabId, format) {
   };
   const [heading, subLabel] = TAB_TITLES[tabId] || ['Обсерваторія', 'OBSERVATORY'];
 
-  // Header
+  
   ctx.fillStyle = accent;
   ctx.font = 'italic 800 44px Georgia, serif';
   ctx.fillText('MyCinema', pad, isStory ? 128 : 110);
@@ -316,7 +316,7 @@ function renderObservatoryShareCanvas(tabId, format) {
   const bodyW = W - pad * 2;
   const footerY = H - 84;
 
-  // Content per tab
+  
   if (tabId === 'mytop') {
     let rated = Object.values(lib).map(x => ({ item: x, r: computeItemRating(x) })).filter(x => x.r.avg > 0);
     if (topFilter !== 'all') rated = rated.filter(x => x.item.type === topFilter);
@@ -338,12 +338,12 @@ function renderObservatoryShareCanvas(tabId, format) {
       };
     });
     if (isStory) {
-      // 10 рядків у 9:16: 10*124 + 9*16 = 1384px (влазить із запасом у 1444px)
+      
       drawShareRankRows(ctx, rows, pad, bodyTop, bodyW, 124, 16, theme, accent, rgb, {
         titlePx: 28, subPx: 20, rankPx: 28, rightPx: 30, radius: 20
       });
     } else {
-      // 10 рядків у 4:5: 10*80 + 9*10 = 890px (влазить із запасом у 922px)
+      
       drawShareRankRows(ctx, rows, pad, bodyTop, bodyW, 80, 10, theme, accent, rgb, {
         titlePx: 25, subPx: 18, rankPx: 24, rightPx: 27, radius: 16
       });
@@ -427,7 +427,7 @@ function renderObservatoryShareCanvas(tabId, format) {
       const rMax = radSize * 0.34;
       const n = RATING_CRITERIA.length;
 
-      // Grid rings
+      
       for (let lv = 1; lv <= 4; lv++) {
         const lr = (rMax * lv) / 4;
         ctx.beginPath();
@@ -441,7 +441,7 @@ function renderObservatoryShareCanvas(tabId, format) {
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-      // Axes + labels
+      
       RATING_CRITERIA.forEach((c, i) => {
         const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
         ctx.beginPath();
@@ -459,7 +459,7 @@ function renderObservatoryShareCanvas(tabId, format) {
       });
       ctx.textAlign = 'left';
 
-      // Polygon
+      
       ctx.beginPath();
       RATING_CRITERIA.forEach((c, i) => {
         const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
@@ -653,7 +653,7 @@ function renderObservatoryShareCanvas(tabId, format) {
     }));
     drawShareRankRows(ctx, rows, pad, bodyTop, bodyW, isStory ? 110 : 94, 16, theme, accent, rgb);
   } else {
-    // detail
+    
     const all = Object.values(lib);
     const wt = computeWatchTimeStats();
     const rated = all.map(x => computeItemRating(x).avg).filter(v => v > 0);
@@ -668,7 +668,7 @@ function renderObservatoryShareCanvas(tabId, format) {
     drawShareStatBox(ctx, pad, bodyTop + cardH + 22, cardW, cardH, `${movies} / ${tvs}`, 'Фільми / Серіали', theme, accent, rgb);
     drawShareStatBox(ctx, pad + cardW + 24, bodyTop + cardH + 22, cardW, cardH, avgAll > 0 ? fmtNum(avgAll) : '—', 'Середня оцінка', theme, accent, rgb);
 
-    // Mini rating histogram
+    
     const dist = {};
     for (let i = 1; i <= 10; i++) dist[i] = 0;
     rated.forEach(v => { const r = Math.round(v); if (r >= 1 && r <= 10) dist[r]++; });
@@ -706,7 +706,7 @@ function renderObservatoryShareCanvas(tabId, format) {
     }
   }
 
-  // Footer
+  
   ctx.strokeStyle = 'rgba(255,255,255,0.08)';
   ctx.lineWidth = 2;
   ctx.beginPath();

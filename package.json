@@ -2,24 +2,23 @@
   "name": "mycinema-web",
   "version": "1.0.0",
   "description": "MyCinema WEB — PWA client",
-  "main": "index.js",
   "scripts": {
-    "build": "node build.js",
+    "build": "node build.cjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/InsaNeCool1/MyCinema.git"
+    "url": "git+https://github.com/InsaNeCooL1/mycinema-web.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/InsaNeCool1/MyCinema/issues"
+    "url": "https://github.com/InsaNeCooL1/mycinema-web/issues"
   },
-  "homepage": "https://github.com/InsaNeCool1/MyCinema#readme",
+  "homepage": "https://github.com/InsaNeCooL1/mycinema-web#readme",
   "devDependencies": {
     "esbuild": "^0.28.2",
     "jsdom": "^31.0.1",

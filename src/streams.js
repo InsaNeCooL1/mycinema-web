@@ -1,4 +1,4 @@
-/* Ashdi + EmbF providers — Integrated Diary Player */
+
 (function () {
   'use strict';
 
@@ -26,8 +26,7 @@
     }).finally(function () { if (tmr) clearTimeout(tmr); });
   }
 
-  /* Лише для пошуку на сайті-джерелі: Jina віддає HTML ізReflection CORS.
-     Sam embed і медіа тягнуться напряму з браузера — без проксі. */
+  
   function jinaPx(url) {
     return fetch('https://r.jina.ai/' + url, { headers: { 'X-Return-Format': 'html' } })
       .then(function (r) { if (!r.ok) throw new Error('Jina HTTP ' + r.status); return r.text(); });
@@ -63,7 +62,7 @@
 
   function getResumePos(resumeKey) {
     if (!resumeKey) return 0;
-    /* Позиції тепер живуть в історії перегляду й синхронізуються з акаунтом. */
+    
     if (window.MCWH) return window.MCWH.getResume(resumeKey);
     var r = readJsonStore(RESUME_KEY)[resumeKey];
     return r && r.t > 15 ? r.t : 0;
@@ -163,7 +162,7 @@
     return score;
   }
 
-  // ─── Quality cache & detail cache ───
+  
   var qualCache = {};
   var detailCache = {};
 
@@ -186,12 +185,11 @@
   }
 
   function fetchQualities(m3u8Url) {
-    // iframe-плеєри (наприклад EmbF) не мають прямого url — просто немає що парсити
+    
     if (!m3u8Url || typeof m3u8Url !== 'string') return Promise.resolve([]);
     if (qualCache[m3u8Url]) return Promise.resolve(qualCache[m3u8Url]);
     var base = m3u8Url.substring(0, m3u8Url.lastIndexOf('/') + 1);
-    /* calypso.tortuga.tw віддає ACAO:* — воркер його не бере (403), тому
-       одразу йдемо напряму, без зайвої помилки в консолі. */
+    
     var directFetch = fetch(m3u8Url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
     var loadPlaylist = /^https?:\/\/(?:[^/?#]*\.)?tortuga\.tw\//i.test(m3u8Url)
       ? directFetch
@@ -206,8 +204,7 @@
     });
   }
 
-  /* Універсальний контракт для плеєра: будь-яке джерело (Ashdi, EmbF,
-     нове — потім) просто віддає flat-список, а оверлей сам будує селектори. */
+  
   function buildVariants(rawItems) {
     return Promise.all((rawItems || []).map(function (x) {
       if (x.mcSkipQuality) return Promise.resolve([]);
@@ -234,11 +231,7 @@
     });
   }
 
-  /* ─── Ashdi ──────────────────────────────────────────────────────────────
-     Адаптовано з модуля makhno_snack: тайтл шукається за IMDb/TMDB id на
-     WH-сервісі, потім парситься сторінка плеєра ashdi (file:'[...]').
-     Запити йдуть через Jina (WH) і проксі сайту (плеєр) — без CORS у браузері.
-     ─────────────────────────────────────────────────────────────────────── */
+  
   var WH_HOST = 'https://wh.lme.isroot.in/';
   var ASHDI_RE = /^https:\/\/(?:ashdi\.vip|sniplyo\.online|creavio\.online)\/(vod|serial)\/\d+(?:[?#]|$)/i;
   var Q4K_RE = /(^|[^0-9])2160p?([^0-9]|$)|(^|[^a-z0-9])(4k|uhd)([^a-z0-9]|$)/i;
@@ -259,7 +252,7 @@
     t = String(t || '').trim();
     return /^(не\s*визначено|невідомо|unknown)$/i.test(t) ? '' : t;
   }
-  // ashdi пише субтитри як "[Українські]https://...vtt" — плеєру потрібен чистий URL
+  
   function ashdiSub(s) {
     var text = decodeEntities(String(s || ''));
     var m = /\[[^\]]*\]\s*(https?:\/\/[^\s,]+|\/[^\s,]+)/.exec(text)
@@ -326,8 +319,8 @@
     if (tmdb) p.push('tmdb_id=' + encodeURIComponent(tmdb));
     if (serial) p.push('serial=' + serial);
     p.push('silent=true');
-    // WH-сервіс не віддає CORS і не в списку дозволених хостів нашого проксі,
-    // тому йдемо через Jina (як EmbF) і дістаємо JSON з <pre>.
+    
+    
     return jinaPx(WH_HOST + '?' + p.join('&')).then(function (text) {
       var raw = String(text || '').trim();
       var pre = /<pre[^>]*>([\s\S]*?)<\/pre>/i.exec(raw);
@@ -338,7 +331,7 @@
       var play = j && typeof j.play === 'string' ? j.play.trim() : '';
       if (!isAshdiPlayer(play)) play = '';
       if (play) return play;
-      /* WH не знає цей ID — шукаємо за назвою на сайті Ashdi через Jina. */
+      
       var q = String(title || '').trim();
       if (!q) return '';
       var searchUrl = 'https://ashdi.vip/?do=search&subaction=search&story=' + encodeURIComponent(q);
@@ -358,9 +351,7 @@
     var href = cand.href;
     var ask = (/\/vod\//i.test(href) && !/multivoice/i.test(href))
       ? href + (href.indexOf('?') >= 0 ? '&' : '?') + 'multivoice' : href;
-    /* Ashdi геоблокує IP воркера й віддає «Змініть країну перегляду» замість
-       плеєра. Jina читає ту саму сторінку зі свого діапазону — конфіг лишається
-       повний, а медіа нижче йдуть через воркер (там геоблоку немає). */
+    
     return jinaPx(ask).then(function (html) {
       var tree = parseAshdiHtml(html);
       if (!tree) throw new Error('Ashdi: плеєр не віддав джерела');
@@ -370,8 +361,8 @@
       var origin = ashdiOrigin(href);
       flat.forEach(function (x) {
         if (x.subtitle && /^\//.test(x.subtitle)) x.subtitle = origin + x.subtitle;
-        // сегменти лежать на jk*ocmjeoyql3tj.ashdi.vip з ACAO: https://ashdi.vip —
-        // їх треба тягнути через наш CF-прокси, інакше браузер блокує CORS
+        
+        
         x.mcProxy = true;
       });
       detailCache[href] = flat;
@@ -379,15 +370,13 @@
     });
   }
 
-  // ─── Search providers ───
+  
 
-  /* EmbF — GET-пошук (?story=) НЕ фільтрує каталог і завжди віддає останні
-     10 релізів. Реальний пошук — AJAX POST з query + user_hash. */
+  
   var embfHash = { value: '', ts: 0 };
   function embfUserHash() {
     if (embfHash.value && Date.now() - embfHash.ts < 600000) return Promise.resolve(embfHash.value);
-    /* Важливо: hash треба брати тим самим проксі, що й AJAX-запит.
-       Jina віддає hash від іншої сесії → DLE каже «сессия истекла». */
+    
     return px(EMBF_SITE + '/').then(function (html) {
       var m = /dle_login_hash\s*=\s*['"]([a-f0-9]+)['"]/i.exec(html);
       embfHash.value = m ? m[1] : '';
@@ -402,7 +391,7 @@
     while ((m = re.exec(html)) !== null) {
       var href = m[1].replace(/^https?:\/\/kinogo\.is/i, EMBF_SITE);
       var title = decodeEntities(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-      var ym = /\((\d{4})\)/.exec(title); /* рік — з назви, не з дати оновлення */
+      var ym = /\((\d{4})\)/.exec(title); 
       var clean = title.replace(/\s*\(\d{4}\)\s*$/, '').trim();
       if (!clean || seen[href]) continue;
       seen[href] = 1;
@@ -426,7 +415,7 @@
       if (!hash) return [];
       return post(hash).then(function (html) {
         if (/сессия истекла|перезагрузите страницу/i.test(html)) {
-          /* Сесія на сайті оновилась — беремо свіжий hash і повторюємо запит */
+          
           embfHash.value = '';
           return embfUserHash().then(function (h2) {
             return h2 ? post(h2).then(parseEmbfAjax) : [];
@@ -438,8 +427,7 @@
   }
   function searchEmbf(query) { return embfAjaxSearch(query); }
 
-  /* Жорсткий фільтр: кандидат має збігатися з однією з відомих назв.
-     Інакше повертаємо 0, а не випадковий топ-10 каталогу. */
+  
   function embfMatchScore(cand, names, year) {
     var c = normStr(String(cand.title || '').replace(/\s*\(\d{4}\)\s*$/, ''));
     if (!c) return 0;
@@ -456,8 +444,7 @@
         var tw = t.split(' ').filter(function (w) { return w.length > 2; });
         if (!cw.length || !tw.length) return;
         var hits = cw.filter(function (w) { return tw.indexOf(w) >= 0; }).length;
-        /* Повний збіг слів (напр. "Аватар 3: Вогонь і попіл" проти
-           "Аватар: Вогонь і Попіл") має проходити поріг 60. */
+        
         v = Math.round((hits / Math.max(cw.length, tw.length)) * 80);
       }
       if (v > best) best = v;
@@ -482,7 +469,7 @@
         g.forEach(function (c) {
           if (seen[c.href]) return;
           var score = embfMatchScore(c, names, year);
-          if (score < 60) return; /* відсікаємо чужий топ-10 */
+          if (score < 60) return; 
           seen[c.href] = 1;
           c.score = score;
           out.push(c);
@@ -498,11 +485,7 @@
       .catch(function () { return ''; });
   }
 
-  /* ─── Tortuga через KinoUKR ───────────────────────────────────────────────
-     Адаптовано з kinoukr_snack: картки шукаються на kinoukr.tv/xfsearch,
-     сторінка тайтла дає iframe Tortuga, а конфіг плеєра лежить у TortugaCore:
-     base64, перший байт — seed, далі b[i] ^ ((seed + 7*(i-1) + 13) & 255).
-     ─────────────────────────────────────────────────────────────────────── */
+  
   var KINOUKR_SITE = 'https://kinoukr.tv';
   var TORTUGA_RE = /^https:\/\/(?:tortuga\.tw|tortuga\.wtf)\/(?:vod|embed)\/\d+(?:[?#]|$)/i;
   var B64_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -659,8 +642,7 @@
       if (s && !seenName[normStr(s)]) { seenName[normStr(s)] = 1; names.push(s); }
     });
     if (!names.length) return Promise.resolve([]);
-    /* XFsearch працює за тегами: «Avatar: Fire and Ash» треба шукати ще й
-       як «Avatar», інакше DLE віддає порожній 404. Для збігу лишаємо повну назву. */
+    
     var queries = [], seenQuery = {};
     names.forEach(function (n) {
       var k = normStr(n);
@@ -736,16 +718,14 @@
             return x.url && !/\/hls\/trailers\//i.test(x.url);
           }).map(function (x) {
             if (!x.translation) x.translation = 'Tortuga';
-            /* Підписаний HLS може протермінуватись — тримаємо iframe того ж
-               Tortuga як запасний шлях (без переходу на іншого провайдера). */
+            
             if (!x.fallbackIframeUrl) x.fallbackIframeUrl = players[0];
             return x;
           });
         }).catch(function () { return []; });
       });
     }, Promise.resolve([])).then(function (flat) {
-      /* Плеєр Tortuga блокує серверні запити з CF-IP — лишаємо його власний
-         iframe як робочий шлях, без переходу на іншого провайдера. */
+      
       if (!flat.length) {
         flat = [{ title: 'Tortuga', translation: 'Tortuga', iframeUrl: players[0], season: '', episode: '' }];
       }
@@ -755,10 +735,10 @@
   }
 
   function resolveEmbf(cand) {
-    // Відкриваємо рідний плеєр EmbF у iframe — там його власні селектори
-    // якості й озвучки виглядають саме так, як на сайті-джерелі.
+    
+    
     return jinaPx(cand.href).then(function (html) {
-      /* Сайт переїхав з api.embf.net на api.datavex.ws — приймаємо обидва. */
+      
       var m = html.match(/(?:https?:)?\/\/(?:api\.)?(?:embf\.net|datavex\.ws)\/embed\/(?:movie|serial)\/\d+/i);
       if (!m) throw new Error('EmbF: embed не знайдено');
       var embedUrl = m[0].replace(/^\/\//, 'https://');
@@ -770,7 +750,7 @@
       }];
     });
   }
-  // ─── Resolvers ───
+  
   function flatten(tree, path) {
     path = path || {};
     var out = [];
@@ -804,7 +784,7 @@
     return Promise.reject(new Error('Невідомий провайдер джерел'));
   }
 
-  // ─── Fullscreen & Back helpers ───
+  
   function setNativeFullscreen(enabled) {
     document.body.classList.toggle('mc-fs', !!enabled);
   }
@@ -931,7 +911,7 @@
     closeModal(true);
   });
 
-  // ─── hls.js loader ───
+  
   var hlsLoading = null;
   function ensureHls() {
     if (window.Hls) return Promise.resolve(window.Hls);
@@ -950,12 +930,7 @@
     return getProxy() + '?url=' + encodeURIComponent(String(u || ''));
   }
 
-  /* hls.js: плейлисти ashdi.vip мають ACAO:*, а сегменти лежать на
-     jk*ocmjeoyql3tj.ashdi.vip з ACAO: https://ashdi.vip. Переписуємо URL
-     фрагментів/ключів на CF-прокси.
-     Важливо: hls.js створює лоадер як new Loader(config), а фрагменти завантажує
-     окремим config.fLoader — тому обгортка має коректний сигнітур і ставитись
-     і в loader, і в fLoader. */
+  
   function createProxyLoader(Base) {
     function ProxyLoader(config) {
       this._base = new Base(config);
@@ -964,8 +939,7 @@
     ProxyLoader.prototype.load = function (context, loaderConfig, callbacks) {
       if (context && (context.frag || context.keyInfo)) {
         var u = String(context.url || '');
-        /* Фрагменти Ashdi без ACAO йдуть через той самий CF-проксі, що й mp4.
-           Якорі кінця не дають подвійно проксувати вже проксований URL воркера. */
+        
         if (/^https?:\/\/(?:[^/?#]*\.)?(?:ashdi\.vip|sniplyo\.online|creavio\.online)(?:\/|[?#]|$)/i.test(u)) context.url = proxyMediaUrl(u);
       }
       return this._base.load(context, loaderConfig, callbacks);
@@ -991,7 +965,7 @@
     ov.id = 'streams-video';
     ov._resumeKey = meta.resumeKey || '';
     ov._onClosed = meta.onClosed || null;
-    ov._whMeta = meta.history || null; // ключ тайтлу, серія, джерело — для історії перегляду
+    ov._whMeta = meta.history || null; 
     ov._whWatchedMs = 0;
     ov._whPlayAt = 0;
     ov.style.cssText = 'position:fixed;inset:0;height:100dvh;width:100vw;background:#000;z-index:10000;display:flex;flex-direction:column;overflow:hidden;';
@@ -1039,8 +1013,7 @@
         saveResumePos(activeResumeKey, video.currentTime || 0, video.duration || 0);
       }
     });
-    /* Лічимо реально відтворені секунди, а не позицію в таймлайні:
-       відновлення з 30-ї хвилини не має додавати 30 хвилин перегляду. */
+    
     video.addEventListener('play', function () {
       if (!ov._whPlayAt) ov._whPlayAt = Date.now();
     });
@@ -1062,7 +1035,7 @@
     var desiredAudioLang = meta.audioLang || '';
     var overlay = null;
     var currentVariant = meta.initial || (meta.variants && meta.variants[0]) || null;
-    /* Збережена озвучка має перемагати варіант за замовчуванням */
+    
     if (meta.initialTranslation && meta.variants && meta.variants.length) {
       var tr = String(meta.initialTranslation).toLowerCase();
       var savedVariant = meta.variants.find(function (v) {
@@ -1121,16 +1094,15 @@
       });
     }
 
-    /* Вибір джерела — для старту й для оверлею один і той самий шлях. */
+    
     function loadSource(nextUrl, audioLang, keepTime, resumeAt) {
       desiredAudioLang = audioLang || '';
       var pos = 0;
-      /* Нова серія починається з її власної позиції (або з 0), а не з поточного часу. */
+      
       if (resumeAt && resumeAt > 0) pos = resumeAt;
       else if (keepTime) { try { pos = video.currentTime || 0; } catch (e) {} }
       var isHls = /\.m3u8(\?|$)/i.test(nextUrl);
-      /* CDN Ashdi без ACAO — гонимо через воркер, він пробрасує Range
-         і ставить Access-Control-Allow-Origin. */
+      
       var mediaSrc = nextUrl;
       if (/^https?:\/\//i.test(mediaSrc) && /ashdi\.vip|sniplyo\.online|creavio\.online/i.test(mediaSrc)) {
         mediaSrc = proxyMediaUrl(mediaSrc);
@@ -1151,7 +1123,7 @@
         ensureHls().then(function (Hls) {
           if (Hls && Hls.isSupported()) {
             var hlsOpts = { enableWorker: true, lowLatencyMode: false };
-            /* mcProxy:true або вже проксований HLS — ставимо свій лоадер. */
+            
             if (meta.forceHls || mediaSrc !== nextUrl) {
               hlsOpts.loader = createProxyLoader(Hls.DefaultConfig.loader);
               hlsOpts.fLoader = createProxyLoader(Hls.DefaultConfig.fLoader || Hls.DefaultConfig.loader);
@@ -1189,7 +1161,7 @@
           var sameEpisode = currentVariant &&
             String(currentVariant.season || '') === String(v.season || '') &&
             String(currentVariant.episode || '') === String(v.episode || '');
-          /* Зберігаємо позицію поточної серії, перш ніж перемкнутись. */
+          
           switchingSource = true;
           if (activeResumeKey) saveResumePos(activeResumeKey, video.currentTime || 0, video.duration || 0);
           currentVariant = v;
@@ -1228,8 +1200,7 @@
   function openIframeOverlay(url, title, hist) {
     closeVideoOverlay();
     ensureStreamsHistoryGuard();
-    /* У iframe ми не бачимо <video>, тому фіксуємо факт відкриття плеєра —
-       це єдиний надійний сигнал реального перегляду на балансері. */
+    
     if (window.MCWH && hist) {
       window.MCWH.record({
         key: hist.key || '', title: hist.title || title || '', type: hist.type || '',
@@ -1286,7 +1257,7 @@
     document.body.appendChild(ov);
   }
 
-  // ─── Unified Themed Modal ───
+  
   function createShell(headerText) {
     closeModal(false);
     ensureStreamsHistoryGuard();
@@ -1339,7 +1310,7 @@
       provBar.style.display = 'flex';
       provBar.innerHTML = '';
 
-      /* «Кімната» — перша вкладка, поруч із балансерами. */
+      
       if (window.mcRoom && window.mcRoom.enabled()) {
         var roomBtn = document.createElement('button');
         roomBtn.type = 'button';
@@ -1370,7 +1341,7 @@
       });
     }
 
-    /* Усі перемикання (сезон/серія/якість/озвучка) тепер у плеєрі. */
+    
     function playVariants(rawItems, epMeta) {
       buildVariants(rawItems).then(function (variants) {
         if (!variants.length) return;
@@ -1388,10 +1359,9 @@
           initial: variants[0],
           audioLang: variants[0].audioLang,
           forceHls: variants.some(function (v) { return v.proxy; }),
-          /* Якщо прямий HLS протермінувався (403) — лишаємо iframe того самого
-             провайдера, без автоматичного переходу на іншого. */
+          
           iframeFallback: variants[0].iframeFallback || '',
-          /* Озвучка, вибрана раніше, має застосовуватись і в оверлеї */
+          
           initialTranslation: ui.translation,
           history: {
             key: mediaKey || '', title: mediaTitle || '',
@@ -1589,7 +1559,7 @@
       });
     }
 
-    /* Дозволяємо додавати провайдерів у міру надходження, не чекаючи решти. */
+    
     ov._mcRefreshProviders = function (forceLoad) {
       renderProvidersBar();
       if (forceLoad) loadCurrentProvider();
@@ -1606,8 +1576,8 @@
     var headerTitle = q + (year ? ' (' + year + ')' : '');
     var ov = createShell(headerTitle || 'Джерело UA');
 
-    // Тримаємо body саме цього оверлею: якщо користувач закриє його й
-    // відкриє інший тайтл, пізня відповідь не має малюватися в новому.
+    
+    
     var body = ov.querySelector('#streams-body');
     if (!q && !origTitle) {
       body.innerHTML = '<div class="streams-error">Порожня назва</div>';
@@ -1616,8 +1586,7 @@
     var searchText = '<div class="streams-status">Пошук «' + esc(q || origTitle) + '»…</div>';
     body.innerHTML = searchText;
 
-    /* Показуємо кімнату й порожній рядок джерел одразу. Кожен провайдер
-       додається окремо, коли знайшовся, — не чекаємо на всі три пошуки. */
+    
     var providers = [];
     var roomCardObj = {
       key: mediaKey, tmdbId: tmdbId, type: type, title: q || origTitle,
@@ -1670,11 +1639,11 @@
 
   window.openStreamPicker = openStreamPicker;
   window.closeStreamPicker = function () { closeModal(false); };
-  // Використовується кімнатою у браузері: відкрити
-  // потік убудованим плеєром замість спроби запустити VLC.
+  
+  
   window.mcStreamsOpen = function (url, title, opts) {
     if (!url) return;
-    ensureStreamsHistoryGuard(); /* Back закриває плеєр, а не картку під ним */
+    ensureStreamsHistoryGuard(); 
     opts = opts || {};
     openVideo(url, '', {
       resumeKey: opts.resumeKey || '',

@@ -1,6 +1,6 @@
-/* ========================================================= */
-/* NETFLIX-STYLE RAILS + HERO                                 */
-/* ========================================================= */
+
+
+
 
 .home-hero {
   position: relative;
@@ -109,7 +109,7 @@
 }
 .hero-dot.active { background: var(--accent, #ffb86c); width: 20px; border-radius: 6px; }
 
-/* ---- Полиці ---- */
+
 .rail-section { margin-bottom: 30px; }
 .rail-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
 .rail-head .section-title { margin: 0; }
@@ -134,7 +134,7 @@
   display: flex;
   flex-wrap: nowrap;
   gap: 14px;
-  /* чітко одноосний скрол — інакше overflow-y стає auto і краде вертикаль */
+  
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -142,7 +142,7 @@
   -ms-overflow-style: none;
   scroll-snap-type: x proximity;
   scroll-padding-inline: 24px;
-  /* місце під hover-scale + компенсація відступів */
+  
   padding: 26px 24px;
   margin-block: -14px;
 }
@@ -195,11 +195,11 @@
   letter-spacing: .02em;
 }
 
-/* ========================================================= */
-/* HOVER / TRANSITIONS / CROSSFADE                            */
-/* ========================================================= */
 
-/* Hero: плавна зміна фону й тексту між слайдами */
+
+
+
+
 .home-hero-bg { opacity: 0; transition: opacity .8s ease; }
 .home-hero-bg.active { opacity: 1; }
 @keyframes heroTextIn {
@@ -214,18 +214,17 @@
 .home-hero-inner.swap .home-hero-why { animation-delay: .1s; }
 .home-hero-inner.swap .home-hero-actions { animation-delay: .15s; }
 
-/* Полиці завжди видимі: анімація появи ламала швидкий скрол
-   (секції висіли opacity:0 і стрибкоподібно міняли висоту документа). */
+
 .rail-section.revealed { opacity: 1; transform: none; }
 
-/* Тримаємо реальну висоту полиці до заповнення, щоб скрол не «провалювався» */
+
 .rail-strip { min-height: 230px; padding: 24px 2px 14px; margin-top: -12px; }
 .rail-strip .rec-card {
   transform-origin: 50% 88%;
   transition: transform .32s cubic-bezier(.2,.8,.2,1), filter .32s ease;
 }
 
-/* Градієнт і кнопка відтворення всередині постера */
+
 .rec-poster-wrap::after {
   content: '';
   position: absolute;
@@ -289,7 +288,7 @@
   .rec-poster-wrap::after { display: none; }
 }
 
-/* ---- Широкі постери в гілках ---- */
+
 .rail-strip .rec-card-wide { flex-basis: clamp(230px, 19vw, 320px); width: clamp(230px, 19vw, 320px); }
 .rec-card-wide .rec-poster-wrap { aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-md, 12px); }
 .rec-card-wide .rec-poster-wrap::after {
@@ -298,7 +297,7 @@
 }
 .rec-card-wide .rec-poster { aspect-ratio: 16 / 9; height: 100%; object-fit: cover; }
 
-/* ---- Hero: великі стрілки замість маленьких кружечків ---- */
+
 .home-hero-dots { pointer-events: none; }
 .hero-dot { display: block; }
 .hero-arrow {
@@ -322,7 +321,7 @@
 .hero-arrow-next { right: 14px; left: auto; }
 .home-hero:hover .hero-arrow { opacity: 1; }
 
-/* ---- Hover: картка завжди над текстом ---- */
+
 .rail-strip .rec-card { isolation: isolate; }
 .rail-strip .rec-card:hover { z-index: 20; }
 .rail-strip .rec-card { transform-origin: 50% 60%; }
@@ -331,7 +330,7 @@
 }
 .rec-card .row-title, .rec-card .row-meta, .rec-card .rec-why { position: relative; z-index: 2; }
 
-/* Назва поверх горизонтального постера (або український логотип) */
+
 .wide-poster-title {
   position: absolute;
   left: 14px;
@@ -367,12 +366,12 @@
 .rec-title-logo.logo-is-dark { filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0,0,0,.8)); opacity: .92; }
 .rail-strip .rec-card:hover .wide-poster-title { transform: translateY(-3px); }
 
-/* Бейдж збігу не перекриває назву на широких постерах */
+
 .rec-card-wide .rec-match { top: 8px; left: 8px; bottom: auto; right: auto; }
 .rec-card-wide .rec-badge { top: auto; bottom: 8px; right: 8px; left: auto; }
 
 
-/* ---- Hover preview (появляється після 1.5с) ---- */
+
 .hover-preview {
   position: fixed;
   z-index: 900;
@@ -433,7 +432,7 @@
 }
 .hp-stop:hover { background: var(--accent); color: #14121a; }
 
-/* Streaming hubs */
+
 .hub-pills {
   display: flex;
   gap: 8px;
@@ -458,7 +457,7 @@
 .hub-pill:hover { background: rgba(255,255,255,.12); transform: translateY(-1px); }
 .hub-pill.active { background: var(--accent, #ffb86c); color: #14121a; border-color: transparent; }
 
-/* ================= Профілі стрімінгів ================= */
+
 .streamings-lead {
   font-size: 13.2px;
   color: rgba(255,255,255,.55);
@@ -515,7 +514,7 @@
 .streaming-profile-open { position: relative; margin-top: auto; font-size: 12.1px; font-weight: 700; color: rgba(255,255,255,.75); }
 .streaming-profile:hover .streaming-profile-open { color: var(--hub-accent, #ffb86c); }
 
-/* Налаштування як окрема сторінка */
+
 .settings-page-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));

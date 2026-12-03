@@ -1,6 +1,4 @@
-/* =========================================
-   CARD: MOBILE UI (CLEAN)
-   ========================================= */
+
 #overlay { position: fixed; inset: 0; background: var(--bg-0); display: flex; align-items: stretch; justify-content: center; z-index: 200; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(14px); transition: opacity .18s ease, transform .2s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .2s; }
 #overlay.open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity .18s ease, transform .2s cubic-bezier(.22, 1, .36, 1), visibility 0s; }
 #card { background: var(--bg-0); width: 100%; max-width: 720px; height: 100%; position: relative; display: flex; flex-direction: column; overflow: hidden; }
@@ -9,7 +7,7 @@
 
 .card-x:hover { background: rgba(var(--accent-rgb), 0.25); }
 
-/* --- Hero --- */
+
 .mobile-hero { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: var(--r-lg); overflow: hidden; background: #000; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
 .mobile-hero iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .mobile-hero .hero-img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -24,15 +22,14 @@
 .hero-badge.temp-orange { border-color: #ff8800; color: #ff8800; box-shadow: 0 0 12px rgba(255,136,0,0.6); }
 .hero-badge.temp-red { border-color: #ff2255; color: #ff2255; box-shadow: 0 0 12px rgba(255,34,85,0.6); }
 
-/* --- Title --- */
+
 .mobile-title { display: flex; flex-direction: column; gap: 8px; }
 .title-header-row { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
 .tv-icon-badge { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: var(--r-sm); background: var(--bg-2); border: 1px solid rgba(var(--white-rgb), .1); font-family: var(--mono); font-weight: 800; font-size: 18px; color: var(--text-muted); flex-shrink: 0; }
 .tv-icon-badge-logo { padding: 5px; }
 .tv-icon-badge-clickable { cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s; }
 .tv-icon-badge-clickable:hover { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .2); transform: translateY(-1px); }
-/* Логотип стрімінгу на білій плашці: темні логотипи з TMDB інакше
-   зливаються з карткою. Літерний фолбек лишаємо акцентним. */
+
 .tv-icon-badge.tv-icon-badge-logo:not(.tv-icon-badge-letter) {
   background: #fff;
   border-color: rgba(255, 255, 255, .75);
@@ -41,7 +38,7 @@
 .tv-icon-badge-logo .tv-icon-img { width: 100%; height: 100%; object-fit: contain; display: block; filter: brightness(0) saturate(100%); }
 .tv-icon-badge.tv-icon-badge-letter { color: var(--accent); background: rgba(var(--accent-rgb), .12); border-color: rgba(var(--accent-rgb), .4); font-size: 16px; }
 .title-main { font-family: var(--serif); font-size: 32px; font-weight: 800; line-height: 1.15; margin: 0; background: linear-gradient(135deg, var(--text) 20%, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; word-break: break-word; }
-/* FIX-TITLE-LOGOS — український логотип замість назви тільки в картці. */
+
 .title-main .title-logo {
   display: inline-block;
   max-width: min(100%, 420px);
@@ -89,7 +86,7 @@
 .title-watch-btn { margin-left: auto; padding: 6px 8px; border-radius: var(--r-sm); background: var(--bg-2); border: 1px solid rgba(var(--white-rgb), .1); color: var(--text-muted); font-family: var(--mono); font-size: 13px; font-weight: 800; line-height: 1; cursor: pointer; transition: .2s; }
 .title-watch-btn.active { background: rgba(var(--accent-rgb),0.15); border-color: var(--accent); color: var(--accent); box-shadow: 0 0 8px rgba(var(--accent-rgb),0.4); }
 
-/* --- Actions --- */
+
 .mobile-actions { display: flex; gap: 8px; align-items: stretch; }
 .btn-uakino { flex: 1; background: linear-gradient(135deg, rgba(var(--accent-rgb), .16), rgba(var(--accent-rgb), .06)); color: var(--text); border: 1px solid rgba(var(--accent-rgb), .38); border-radius: var(--r-sm); height: 44px; cursor: pointer; transition: .2s; display: flex; align-items: center; justify-content: center; }
 .btn-uakino:hover { background: rgba(var(--accent-rgb), .24); border-color: var(--accent); }
@@ -100,7 +97,7 @@
 .btn-watched.active { background: rgba(0,255,136,0.15); border-color: #00ff88; color: #00ff88; box-shadow: 0 0 12px rgba(0,255,136,0.6); }
 .btn-watched.dropped { background: rgba(255,92,92,0.15); border-color: var(--danger); color: var(--danger); box-shadow: 0 0 12px rgba(255,92,92,0.6); }
 
-/* --- Statuses --- */
+
 .mobile-statuses { display: flex; gap: 6px; width: 100%; }
 .status-btn { flex: 1 1 0; min-width: 0; height: 38px; padding: 0 4px; border-radius: var(--r-sm); background: transparent; border: 1px solid var(--bg-3); color: var(--text-muted); font-size: 14px; font-weight: 600; cursor: pointer; transition: .2s; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
 .status-btn:hover { background: var(--bg-2); color: var(--text); }
@@ -109,14 +106,14 @@
 .status-btn.btn-del { flex: 0 0 38px; width: 38px; height: 38px; padding: 0; color: var(--danger); border-color: rgba(255,92,92,0.3); }
 .status-btn.btn-del:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
 
-/* --- Overview --- */
+
 .mobile-overview { display: flex; flex-direction: column; gap: 12px; }
 .mobile-overview.empty { display: none; }
 .overview-text { font-size: 14.5px; line-height: 1.6; color: var(--text-secondary); white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .overview-text.expanded { display: block; -webkit-line-clamp: unset; overflow: visible; }
 .btn-read { align-self: flex-start; background: none; border: none; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; padding: 0; }
 
-/* --- Score --- */
+
 .score-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .score-title { font-family: var(--mono); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin: 0; }
 .btn-clear-ratings { background: none; border: none; color: var(--danger); font-size: 12px; cursor: pointer; padding: 0; opacity: 0.7; transition: .2s; }
@@ -139,7 +136,7 @@
 .tv-score-val { font-size: 22px; }
 .score-empty-text { font-size: 14px; color: var(--text-muted); font-weight: 500; }
 
-/* --- Tabs --- */
+
 .mobile-tabs-wrap { margin-top: 8px; width: 100%; overflow: hidden; }
 .card-tabs { display: flex; align-items: stretch; gap: 2px; margin: 0 0 16px 0; border-bottom: 1px solid rgba(var(--white-rgb), .05); overflow-x: auto; scrollbar-width: none; }
 .card-tabs::-webkit-scrollbar { display: none; }
@@ -149,7 +146,7 @@
 .card-tab-content { padding-bottom: 20px; animation: mcTabFade .14s ease-out; }
 .card-tab-content.no-fade { animation: none; }
 
-/* FIX-EXIT-AND-FS-CSS */
+
 html.streams-lock, body.streams-lock {
   overflow: hidden;
 }
@@ -158,7 +155,7 @@ body.mc-fs {
   padding-bottom: 0;
 }
 
-/* STREAMS-THEMED-UI */
+
 #streams-overlay {
   position: fixed; inset: 0; background: rgba(0, 0, 0, .82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 14px 14px 14px; overscroll-behavior: contain;
@@ -237,10 +234,10 @@ body.mc-fs {
 .streams-status { text-align: center; color: var(--text-muted); padding: 26px 12px; font-size: 14px; }
 .streams-error { text-align: center; color: var(--danger); padding: 20px 12px; font-size: 13.5px; line-height: 1.5; }
 
-/* FIX-SIDEBAR-MOBILE-EVEN */
 
 
-/* RELEASE SCHEDULE */
+
+
 .release-tag {
   display: inline-block; padding: 2px 7px; border-radius: var(--r-xs); font-size: 11px; font-weight: 700;
   font-family: var(--mono); margin-bottom: 2px;
@@ -249,7 +246,7 @@ body.mc-fs {
 .release-tag.premiere { background: rgba(197, 163, 255, .16); color: var(--violet); }
 .release-tag.digital { background: rgba(157, 229, 195, .16); color: var(--mint); }
 
-/* STAGE1-UX-UPGRADES */
+
 .cw-next-btn {
   position: absolute; bottom: 6px; right: 6px; z-index: 3;
   padding: 4px 8px; border-radius: var(--r-xs);
@@ -277,7 +274,7 @@ body.mc-fs {
 .streams-mark-yes { padding: 6px 12px; border-radius: var(--r-xs); background: var(--mint); color: #08140d; font-size: 12px; font-weight: 800; }
 .streams-mark-no { padding: 6px 8px; border-radius: var(--r-xs); background: var(--bg-3); color: var(--text-muted); font-size: 12px; }
 
-/* STAGE23-HOME-MAP-WRAPPED-TV */
+
 .home-inline-type-switch { display: inline-flex; gap: 4px; padding: 3px; border-radius: var(--r-sm); background: var(--bg-1); border: 1px solid rgba(var(--white-rgb), .06); }
 .home-inline-pill { padding: 6px 12px; border-radius: var(--r-xs); font-size: 12.5px; font-weight: 700; color: var(--text-muted); transition: .15s; }
 .home-inline-pill.active { background: var(--accent); color: var(--accent-fg); }
@@ -305,7 +302,7 @@ html.mc-kbd .home-inline-pill:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
 
-/* --- Tab Contents (збережені зі старого коду) --- */
+
 .details-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
 .detail-item { background: var(--bg-1); padding: 12px 16px; border-radius: var(--r-md); border: 1px solid rgba(var(--white-rgb), .03); }
 .detail-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
@@ -347,7 +344,7 @@ html.mc-kbd .home-inline-pill:focus-visible {
 .episode-desc.expanded { display: block; overflow: visible; -webkit-line-clamp: unset; -webkit-box-orient: initial; }
 .notes-hint { font-size: 12px; color: var(--text-muted); margin-top: 8px; font-family: var(--mono); }
 
-/* --- Modals & Reactions --- */
+
 .tags-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(4px); z-index: 9999; display: flex; align-items: flex-end; justify-content: center; }
 .tags-modal-content { background: var(--bg-1); width: 100%; max-width: 600px; max-height: 80vh; border-radius: var(--r-lg) var(--r-lg) 0 0; display: flex; flex-direction: column; animation: slideUp 0.25s cubic-bezier(0.175, 0.885, 0.32, 1); }
 .tags-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid rgba(var(--white-rgb), .05); }

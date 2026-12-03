@@ -1,10 +1,10 @@
 'use strict';
 
-/* ========================================================= */
-/* MOBILE SHELL (<768px): топ-бар, нижній Tab Bar,          */
-/* складні Bottom Sheet (Списки, Статуси, Меню/Ще,         */
-/* Фільтри, UA KINO), мобільний пошук, карт-флоти.         */
-/* ========================================================= */
+
+
+
+
+
 
 (function () {
   'use strict';
@@ -23,7 +23,7 @@
   const SHEET_PANEL = $('mob-sheet-panel');
   const SEARCH_PAGE = $('mob-search-page');
 
-  // ---- Мобільні SVG-іконки (без емодзі — фарбовані, як більшість іконок додатку) ----
+  
   const MV = {
     search: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>',
     play: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg>',
@@ -41,11 +41,11 @@
     trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>'
   };
 
-  /* ---------- Top bar ---------- */
+  
   function openMobSearch() {
     if (!SEARCH_PAGE) return;
     SEARCH_PAGE.classList.add('open');
-    // Синхронізація: системний «Назад» має закрити пошук
+    
     try { history.pushState({ mcSearch: 1 }, '', location.href); } catch (e) {}
   }
   function closeMobSearch() {
@@ -67,7 +67,7 @@
   if (TOP_LOGO) {
     TOP_LOGO.addEventListener('click', () => {
       if (cardStack.length) {
-        // Fallback для прямого посилання / порожньої історії → головна
+        
         const canGoBack = window.history.length > 1 && !window._mcDirectEntry;
         if (!canGoBack) {
           window._mcDirectEntry = false;
@@ -80,7 +80,7 @@
     });
   }
 
-  /* ---------- Bottom nav ---------- */
+  
   const NAV_SPECS = [
     { id: 'mob-nav-movies', fn: () => { setTab('home'); setHomeType('movie'); } },
     { id: 'mob-nav-tv', fn: () => setHomeType('tv') },
@@ -104,9 +104,9 @@
     });
     syncMobTop();
   }
-  // (Кліки на кнопки налаштовуються в секції Init — window. NAV_SPECS.)
+  
 
-  /* ---------- Sheet engine ---------- */
+  
   function lockPageScroll(on) {
     document.body.classList.toggle('mc-sheet-locked', !!on);
     document.documentElement.classList.toggle('mc-sheet-locked', !!on);
@@ -130,11 +130,11 @@
     if (typeof bodyBuilder === 'function') bodyBuilder(body);
     SHEET_BD.classList.add('open');
     lockPageScroll(true);
-    // Історія: системний «Назад» закриває шит
+    
     try { history.pushState({ mcSheet: 1 }, '', location.href); } catch (e) {}
 
-    // Клік по бекдропу обробляється одним постійним слухачем (див. init),
-    // тут лише скид стану свайпу
+    
+    
 
     SHEET_PANEL._y0 = 0;
     SHEET_PANEL._dy = 0;
@@ -148,14 +148,14 @@
     if (SHEET_PANEL) { SHEET_PANEL.style.transform = ''; SHEET_PANEL._swiping = false; SHEET_PANEL.replaceChildren(); }
     lockPageScroll(false);
     if (wasOpen && history.state && history.state.mcSheet) {
-      // Знімаємо прапорець шита з поточного запису, щоб системний «Назад» не «зависав»
+      
       try { history.replaceState({ mc: cardStack.length }, '', location.href); } catch (e) {}
     }
   }
   function initSheetSwipe() {
     if (!SHEET_PANEL || SHEET_PANEL._swipeInit) return;
     SHEET_PANEL._swipeInit = true;
-    /* Один постійний слухач бекдропу: закриває лише клік саме по фону */
+    
     if (SHEET_BD) {
       SHEET_BD.addEventListener('click', (e) => {
         if (e.target !== SHEET_BD) return;
@@ -167,7 +167,7 @@
       if (!SHEET_BD.classList.contains('open')) return;
       if (e.target.closest('button, a, input, select, textarea')) return;
       SHEET_PANEL._y0 = e.clientY;
-      // Якщо контент ще не доскролено догори — жестом скролимо контент, не закриваємо
+      
       SHEET_PANEL._swiping = SHEET_PANEL.scrollTop <= 0;
     });
     SHEET_PANEL.addEventListener('pointermove', (e) => {
@@ -328,7 +328,7 @@
             b.append(poster, el('div', 'mob-search-card-info', `${row.label}\n${row.meta}`));
             b.onclick = () => {
               if (typeof addToHistory === 'function') addToHistory(input.value);
-              closeMobSearch(); /* інакше картка відкриється під пошуком (z-index 1101 > 1100) */
+              closeMobSearch(); 
               row.onClick();
             };
             results.append(b);
@@ -343,7 +343,7 @@
     $('mob-search-close').addEventListener('click', closeMobSearch);
   }
 
-  /* ---------- Card floats (<768) ---------- */
+  
   function initMobCardFloats() {
     const card = document.getElementById('card');
     if (!card) return;
@@ -352,24 +352,23 @@
       if (!hero) return;
       hero.querySelectorAll('.mob-hero-floats').forEach(n => n.remove());
       const floats = el('div', 'mob-hero-floats');
-      /* Трейлер — внизу зліва поверх градієнта */
+      
       const tbtn = hero.querySelector('.btn-play, .btn-stop');
       if (tbtn) {
         const t = el('button', 'mob-glass-btn mob-trailer'); t.innerHTML = MV.play + ' Трейлер';
         t.type = 'button';
         t.onclick = tbtn.onClick || tbtn.onclick;
         floats.append(t);
-        /* Оригінальну кнопку ховаємо — інакше на постері два трейлери */
+        
         tbtn.classList.add('mob-trailer-hidden');
       }
-      /* Сердечко — вгорі праворуч, нижче топ-бару */
+      
       const fav = card.querySelector('.hero-fav-btn');
       if (fav) floats.append(fav);
       hero.append(floats);
 
-      /* Статус-шит відкривається через делегований обробник (див. нижче).
-         Тут нічого не додаємо — зайвий рядок кнопок не потрібен. */
-      /* Згорнута «Моя оцінка» — клікабельна вся панель */
+      
+      
       const score = card.querySelector('.mobile-score');
       if (score && !score.dataset.mobToggle) {
         score.dataset.mobToggle = '1';
@@ -385,12 +384,11 @@
         score.querySelector('.score-total')?.addEventListener('click', hit);
         score.querySelector('.score-header')?.addEventListener('click', hit);
       }
-      /* Статуси тепер відкриваються через селектор статусу (Bottom Sheet).
-         Інлайн-рядок статусів на мобільному ховаємо, щоб не дублювати. */
+      
       const st = card.querySelector('.mobile-statuses');
       if (st) st.remove();
     };
-    /* Використовується карткою після in-place оновлень (hero / score) */
+    
     window.attachMobHeroFloats = attach;
     const after = (r) => { attach(); syncMobTop(); return r; };
     const _rc = window.renderCard;
@@ -407,14 +405,14 @@
     window.closeCard = function () {
       const r = _cc();
       syncMobTop();
-      setTimeout(syncMobTop, 0); /* history.go асинхронний */
+      setTimeout(syncMobTop, 0); 
       return r;
     };
     attach();
     syncMobTop();
   }
 
-  /* ---------- Статус-селектор картки → Bottom Sheet (делегований) ---------- */
+  
   document.addEventListener('click', (e) => {
     if (!isMobShell()) return;
     const btn = e.target instanceof Element ? e.target.closest('.status-select-btn') : null;
@@ -425,11 +423,11 @@
     if (ctx) openMobStatusSheet(ctx);
   }, true);
 
-  /* ---------- Library filters → filters sheet (mobile) ---------- */
+  
   document.addEventListener('click', (e) => {
     if (!isMobShell()) return;
     const btn = e.target.closest('.filter-btn');
-    /* Власні фільтри сторінок (Мій топ тощо) мають працювати без мобільного шита */
+    
     if (btn && btn.closest('#type-filter')) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -437,12 +435,12 @@
     }
   }, true);
 
-  /* ---------- UA KINO streams picker → sheet on mobile ---------- */
+  
   if (typeof window.openStreamPicker === 'function') {
     const _osp = window.openStreamPicker;
     window.openStreamPicker = function () {
       const r = _osp.apply(this, arguments);
-      /* openStreamPicker нічого не повертає — беремо реальний оверлей з DOM */
+      
       if (isMobShell()) {
         const ov = document.getElementById('streams-overlay');
         if (ov) ov.classList.add('mob-streams-sheet');
@@ -451,17 +449,17 @@
     };
   }
 
-  /* ---------- Escape closes sheets/search ---------- */
+  
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (SEARCH_PAGE && SEARCH_PAGE.classList.contains('open')) { closeMobSearch(); return; }
     if (SHEET_BD && SHEET_BD.classList.contains('open')) mobSheetClose();
   });
 
-  /* ---------- Системний «Назад»: завжди знімаємо оверлеї/скрол-лок ---------- */
+  
   function closeAllOverlays() {
-    // НЕ закриваємо картку — вона є частиною роутингу через hash,
-    // інакше deep-link/переходи закривають щойно відкритий тайтл
+    
+    
     if (SEARCH_PAGE && SEARCH_PAGE.classList.contains('open')) closeMobSearch();
     if (SHEET_BD && SHEET_BD.classList.contains('open')) mobSheetClose();
     lockPageScroll(false);
@@ -469,9 +467,9 @@
   window.addEventListener('popstate', () => { closeAllOverlays(); setTimeout(() => { syncMobTop(); lockPageScroll(false); }, 0); });
   window.addEventListener('hashchange', () => { closeAllOverlays(); setTimeout(() => { syncMobTop(); lockPageScroll(false); }, 0); });
 
-  /* ---------- Init ---------- */
+  
   if (isMobShell()) {
-    // Пряме посилання на картку: «Назад» має вести на головну, а не в нікуди
+    
     if (/^#\/(movie|tv|person|company|streaming)\//.test(location.hash) &&
         history.state && history.state.mc === 0) {
       window._mcDirectEntry = true;

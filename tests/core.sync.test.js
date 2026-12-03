@@ -2,8 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 
 window.loadScript('src/watch-history.js');
 
-/* Тести повного циклу reconcileWithCloud без реального Supabase.
-   Мок імітуєuser_library + profiles і записує відправлені рядки. */
+
 
 function makeQuery(result) {
   const q = {};
@@ -105,7 +104,7 @@ describe('reconcileWithCloud — втрати даних бути не пови�
       if (table === 'user_library' && q.upsert) {
         const upsert = q.upsert;
         q.upsert = (data) => {
-          /* імітуємо правку картки, поки запит у польоті */
+          
           window.lib['movie-d'] = { key: 'movie-d', updated: now + 1, notes: 'версія 2' };
           return upsert(data);
         };

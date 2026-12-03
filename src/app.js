@@ -18,7 +18,7 @@ function syncNavActive() {
   if (typeof syncMobNavActive === 'function') syncMobNavActive();
 }
 
-/* FIX-SETTAB-CLOSE-CARD */
+
 let _pendingSetTab = null;
 let _cardClosingForNav = false;
 
@@ -31,17 +31,16 @@ function _flushPendingSetTab() {
   return true;
 }
 
-/* [FIX-TOPMENU-CLOSE-CARD] Будь-яка кнопка верхнього меню закриває відкриту картку. */
+
 function closeCardForTopMenu() {
   if (!cardStack.length) return;
-  /* setTab уже ініціював закриття через history.go — не подвоюємо його. */
+  
   if (_pendingSetTab || _cardClosingForNav) return;
-  _cardClosingForNav = true; /* скинеться в _flushPendingSetTab() на popstate */
+  _cardClosingForNav = true; 
   closeCard();
 }
 
-/* capture + мікрозадача: кнопки груп і пошуку викликають stopPropagation(),
-   а inline-обробники setTab мають виконатись першими. */
+
 document.addEventListener('click', (e) => {
   const target = e.target instanceof Element ? e.target : null;
   if (!target || !target.closest('#sidebar button, #sidebar .sidebar-logo, #sidebar .nav-item, header button')) return;
@@ -60,13 +59,13 @@ function setTab(t, opts) {
   _cardClosingForNav = false;
   if (t !== 'settings' && typeof restoreSettingsPageBoxes === 'function') restoreSettingsPageBoxes();
   state.tab = t;
-  /* Слайдер головної не має крутитись, коли ми вже на іншій вкладці. */
+  
   if (t !== 'home' && typeof _clearHeroTimer === 'function') _clearHeroTimer();
   if (typeof VALID_TABS !== 'undefined' && VALID_TABS.has(t)) {
     try { localStorage.setItem('mycinema.activeTab', t); } catch {}
   }
   closeSidebar();
-  /* FIX-SETTAB-NAV */ if (typeof closeNavDropdowns === 'function') closeNavDropdowns();
+   if (typeof closeNavDropdowns === 'function') closeNavDropdowns();
   if (!(opts && opts.keepFilter) && typeof hideFilterDropdown === 'function') hideFilterDropdown();
   if (typeof hideAutocomplete === 'function') hideAutocomplete();
   document.body.classList.toggle('no-search', !(t === 'home' || t === 'filter'));
@@ -79,8 +78,7 @@ function setTab(t, opts) {
   refresh();
 }
 
-/* [LAYOUT] Кнопка «Твій смак»: відкриває Обсерваторію з будь-якого меню,
-   повторний клік повертає на попередню сторінку. */
+
 function toggleObservatory() {
   if (state.tab === 'statistics') {
     const back = window._mcObsPrevTab || 'home';
@@ -127,7 +125,7 @@ function refresh() {
 
 window.addEventListener('firebase-ready', syncFromCloud);
 
-/* FIX-DEEPLINK */
+
 var _isReload = false;
 try {
   var _navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
@@ -140,23 +138,23 @@ history.replaceState({ mc: 0 }, '', location.pathname + location.search + _initi
   function boot() {
     if (booted) return;
     booted = true;
-    /* [LAYOUT] Верхній блок «Твій смак» має дані й на інших стартових вкладках. */
+    
     if (typeof updateTopTasteButton === 'function') updateTopTasteButton();
     if (typeof migrateLegacyElo === 'function') migrateLegacyElo();
     refresh();
     if (_initialHash) routeFromHash();
   }
   if (window.mcCacheReady && typeof window.mcCacheReady.then === 'function') {
-    // FIX-IMDB-IDB: чекаємо повного завантаження IndexedDB, інакше перший
-    // loadHome() бачить порожній mcCacheGet і йде в мережу навіть при теплому кеші.
-    // mcCacheReady завжди резолвиться (див. onblocked/onerror в core.js).
+    
+    
+    
     window.mcCacheReady.then(boot, boot);
   } else {
     boot();
   }
 })();
 
-// [GUEST-ONB-FIX] Гість-онбординг при першому запуску
+
 if (!window.currentUser && Object.keys(lib).length === 0 && !localStorage.getItem('onboardingDone')) {
   setTimeout(() => {
     if (typeof startOnboarding === 'function' && !window.currentUser && Object.keys(lib).length === 0 && !localStorage.getItem('onboardingDone')) {
@@ -165,7 +163,7 @@ if (!window.currentUser && Object.keys(lib).length === 0 && !localStorage.getIte
   }, 800);
 }
 
-// Ініціалізація видимості пошуку
+
 document.body.classList.toggle('no-search', !(state.tab === 'home' || state.tab === 'filter'));
 
 function onFirebaseReadyUI() {
@@ -181,7 +179,7 @@ if (window.firebaseReady) {
 }
 syncNavActive();
 
-/* FIX-ESC-OVERLAY */
+
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   const tag = document.activeElement && document.activeElement.tagName;
@@ -192,37 +190,34 @@ document.addEventListener('keydown', (e) => {
   if (overlay.classList.contains('open') && cardStack.length) { history.back(); return; }
 });
 
-/* [SYNC-FLUSH] Не чекаємо 800мс debounce, якщо користувач згортає додаток
-   одразу після зміни — інакше правка не встигає потрапити у хмару. */
+
 function _flushSyncBeforeHide() {
   if (!window.currentUser) return;
   try { saveNow().catch(() => {}); } catch (e) {}
 }
 window.addEventListener('pagehide', _flushSyncBeforeHide);
 
-// Auto-sync when app comes to foreground
+
 let _lastAutoSync = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { _flushSyncBeforeHide(); return; }
   if (document.visibilityState === 'visible' && window.currentUser && window.firebaseReady) {
     const now = Date.now();
-    if (now - _lastAutoSync > 30000) { // не частіше ніж раз на 30 секунд
+    if (now - _lastAutoSync > 30000) { 
       _lastAutoSync = now;
       pullFromCloud();
     }
   }
 });
 
-/* Після повернення мережі вивантажуємо накопичені офлайн-правки. */
+
 window.addEventListener('online', () => {
   if (!window.currentUser) return;
   window.firebaseReady = true;
   syncFromCloud();
 });
 
-/* Realtime-підписки немає — раз на хвилину перевіряємо, чи треба підтягнути
-   зміни з хмари. Повний reconcile дорогий, тому якщо локально нічого не
-   змінено й останній успішний синк був нещодавно — пропускаємо. */
+
 setInterval(() => {
   if (document.visibilityState !== 'visible' || !window.currentUser || !window.firebaseReady) return;
   const dirty = (typeof _dirtyItems !== 'undefined' && _dirtyItems && _dirtyItems.size) || 0;
@@ -231,7 +226,7 @@ setInterval(() => {
   syncFromCloud();
 }, 60000);
 
-// Закриття модалок по кліку на темний фон
+
 document.querySelectorAll('.settings-modal').forEach((m) => {
   m.addEventListener('click', (e) => {
     if (e.target === m) closeSettings();
@@ -242,7 +237,7 @@ document.getElementById('auth-modal')?.addEventListener('click', (e) => {
 });
 
 
-/* FIX-FOCUS-TRAP — Tab wrap inside open modals */
+
 (function initFocusTrap() {
   function openModals() {
     var ids = ['settings-modal', 'settings-view-modal', 'settings-online-modal',
@@ -275,7 +270,7 @@ document.getElementById('auth-modal')?.addEventListener('click', (e) => {
 })();
 
 
-/* FIX-RADIO-ROLE — a11y for rating lights */
+
 (function initRadioRoles() {
   function apply() {
     var groups = document.querySelectorAll('.score-lights');
@@ -318,12 +313,10 @@ document.getElementById('auth-modal')?.addEventListener('click', (e) => {
 })();
 
 
-/* ═══════════════════════════════════════════════════════════
-   FIX-ACCOUNT-MENU: Account context menu + Lang toggle + Sync
-   ═══════════════════════════════════════════════════════════ */
+
 
 function openAccountMenu(evt) {
-  /* FIX-ACCOUNT-MENU-V2 */
+  
   if (evt && evt.stopPropagation) evt.stopPropagation();
   document.querySelectorAll('.account-menu').forEach(function(m) { m.remove(); });
   var btn = document.getElementById('sidebar-logout-btn');
@@ -397,7 +390,7 @@ async function deleteAccount() {
     if (typeof evictHeavyCaches === 'function') evictHeavyCaches();
   } catch (e) {}
 
-  /* Інакше onAuthStateChange відновить currentUser із кешу після перезавантаження. */
+  
   window._isExplicitLogout = true;
   window.currentUser = null;
   window.firebaseReady = false;
@@ -406,7 +399,7 @@ async function deleteAccount() {
   location.reload();
 }
 
-/* FIX-LANG-REMOVED — lang toggle прибрано */
+
 
 function syncFromSettings() {
   if (!window.currentUser) {
@@ -416,4 +409,4 @@ function syncFromSettings() {
   if (typeof pullFromCloud === 'function') pullFromCloud();
 }
 
-/* FIX-LANG-REMOVED — init онулено (мова завжди UA) */
+

@@ -14,7 +14,7 @@ describe('computeAverage', () => {
   });
 
   it('часткові оцінки → середнє лише заповнених', () => {
-    // (8 + 6) / 2 = 7; style = 0 ігнорується
+    
     expect(window.computeAverage({ plot: 8, cast: 6, style: 0 })).toBeCloseTo(7, 5);
   });
 

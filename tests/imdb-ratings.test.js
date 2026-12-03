@@ -55,7 +55,7 @@ describe('IMDb ratings client (imdb-ratings)', () => {
     expect(f).toHaveBeenCalledTimes(1);
 
     const second = await window.imdbLoadFor([278, 550], [1396]);
-    expect(f).toHaveBeenCalledTimes(1); // жодного нового запиту
+    expect(f).toHaveBeenCalledTimes(1); 
     expect(second.fetched).toBe(0);
     expect(second.missing).toEqual({ movie: [], tv: [] });
     expect(second.data[window.imdbKey('movie', 278)].imdbRating).toBe(9.3);
@@ -64,7 +64,7 @@ describe('IMDb ratings client (imdb-ratings)', () => {
 
   it('imdbLoadFor: ok:false → fallback:true, кешоване не втрачається', async () => {
     global.fetch = vi.fn().mockResolvedValue(okResponse(IMDbData));
-    await window.imdbLoadFor([278], [1396]); // прогріли кеш
+    await window.imdbLoadFor([278], [1396]); 
 
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
@@ -73,8 +73,8 @@ describe('IMDb ratings client (imdb-ratings)', () => {
     const res = await window.imdbLoadFor([278, 550], [1396]);
     expect(res.ok).toBe(false);
     expect(res.fallback).toBe(true);
-    expect(res.data[window.imdbKey('movie', 278)].imdbRating).toBe(9.3); // з кешу
-    expect(res.data[window.imdbKey('movie', 550)]).toBeUndefined();        // немає → TMDB fallback
+    expect(res.data[window.imdbKey('movie', 278)].imdbRating).toBe(9.3); 
+    expect(res.data[window.imdbKey('movie', 550)]).toBeUndefined();        
   });
 
   it('imdbLookup: прострочений запис не повертається', async () => {
@@ -147,12 +147,12 @@ describe('IMDb ratings client (imdb-ratings)', () => {
     expect(f).toHaveBeenCalledTimes(1);
 
     const second = await window.imdbLoadFor([999], []);
-    expect(f).toHaveBeenCalledTimes(1); // промах більше не йде в мережу
+    expect(f).toHaveBeenCalledTimes(1); 
     expect(second.fetched).toBe(0);
     expect(second.missing.movie).toContain(999);
     expect(second.data[window.imdbKey('movie', 999)]).toBeUndefined();
 
-    // Після спливу 24 год знову пробуємо MDBList.
+    
     const key = window.IMDB_CACHE_KEY;
     const cache = JSON.parse(localStorage.getItem(key) || '{}');
     cache[window.imdbKey('movie', 999)].ts = Date.now() - window.IMDB_MISS_TTL - 1000;

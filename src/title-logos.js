@@ -1,4 +1,4 @@
-/* FIX-TITLE-LOGOS — українські логотипи назв замість тексту (опційно). */
+
 'use strict';
 
 const TITLE_LOGO_CACHE = 'mycinema.titleLogos.v2';
@@ -7,7 +7,7 @@ const TITLE_LOGO_MAX = 800;
 const _titleLogoMem = new Map();
 const _titleLogoPending = new Map();
 
-/* Обмежуємо одночасні запити, щоб стрічки не влаштовували burst із десятків fetch. */
+
 const LOGO_CONCURRENCY = 4;
 const _logoQueue = [];
 let _logoActive = 0;
@@ -41,8 +41,7 @@ function writeTitleLogoCache(cache) {
   } catch (e) {}
 }
 
-/* Спочатку uk, потім en. Відсіюємо криві співвідношення, бо вони
-   роблять логотипи «різної висоти» на одній лінійці. */
+
 function pickUkrainianLogo(logos) {
   if (!Array.isArray(logos)) return null;
   const good = l => l && l.file_path && (!l.aspect_ratio || (l.aspect_ratio >= 1.3 && l.aspect_ratio <= 4.5));

@@ -192,7 +192,7 @@ async function loadCompanyCardData(ctx) {
     ctx.pages.tv = { page: 1, sort: ctx.companySort, ...tvPage, items: [...tvPage.items] };
     ctx.companyTab = (moviePage.totalResults > 0 || !tvPage.totalResults) ? 'movie' : 'tv';
   } catch (e) {
-    // Екранування робить renderCard — інакше повідомлення видно з &amp;/&lt;.
+    
     ctx.error = e.message;
   }
 }
@@ -335,7 +335,7 @@ function renderCompanyCard(ctx, scroll) {
   tabs.append(mTab, tTab);
   scroll.append(tabs);
 
-  // Сортування
+  
   const sortBar = el('div', 'company-sort-bar');
   const sortDefs = [
     { id: 'popularity.desc', label: '🔥 Популярні' },

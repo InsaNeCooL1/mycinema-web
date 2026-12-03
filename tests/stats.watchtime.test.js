@@ -39,7 +39,7 @@ describe('computeWatchTimeStats', () => {
       'movie-1': {
         key: 'movie-1', type: 'movie', status: 'watched',
         ratings: { overall: 8 }, updated: Date.now(),
-        // runtime відсутній
+        
       },
     };
     const w = window.computeWatchTimeStats();
@@ -60,7 +60,7 @@ describe('computeWatchTimeStats', () => {
     };
     const w = window.computeWatchTimeStats();
     expect(w.tvEpsWatched).toBe(3);
-    expect(w.tvMin).toBe(3 * 45); // 135
+    expect(w.tvMin).toBe(3 * 45); 
     expect(w.tvTotal).toBe(1);
   });
 
@@ -68,8 +68,8 @@ describe('computeWatchTimeStats', () => {
     window.lib = {
       'tv-1': {
         key: 'tv-1', type: 'tv', status: 'watched',
-        watchedEpisodes: ['1-1'], // користувач відмітив лише одну
-        episode_count: 10,        // але статус = watched → вважаємо всі 10
+        watchedEpisodes: ['1-1'], 
+        episode_count: 10,        
         runtime: 30,
         seasonRatings: { 1: { overall: 8 } },
         totalSeasons: 1,
@@ -78,6 +78,6 @@ describe('computeWatchTimeStats', () => {
     };
     const w = window.computeWatchTimeStats();
     expect(w.tvEpsWatched).toBe(10);
-    expect(w.tvMin).toBe(10 * 30); // 300
+    expect(w.tvMin).toBe(10 * 30); 
   });
 });

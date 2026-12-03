@@ -1,6 +1,6 @@
-/* ========================================================= */
-/* НОВИЙ ХЕДЕР: бренд · капсула меню · утиліти · mood-чіп      */
-/* ========================================================= */
+
+
+
 
 #sidebar {
   height: 68px;
@@ -16,7 +16,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 .sidebar-header { margin-right: 0; }
 .sidebar-logo { font-size: 24px; }
 
-/* Центральна скляна капсула навігації */
+
 #sidebar .sidebar-nav {
   position: absolute;
   left: 50%;
@@ -58,7 +58,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 #sidebar .sidebar-nav .nav-icon { margin-right: 5px; }
 #sidebar .sidebar-nav .nav-caret { margin-left: 4px; opacity: .6; }
 
-/* Спокійна панель утиліт без «світлофора» */
+
 .sidebar-footer { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .utility-dock {
   display: flex;
@@ -84,7 +84,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 .utility-dock .btn-label { display: none; }
 .utility-dock .account-dot { right: 6px; top: 6px; background: var(--accent); box-shadow: none; }
 
-/* Динамічний Mood-чіп */
+
 .taste-top-btn.mood-chip {
   --mood-rgb: 163,230,179;
   display: flex;
@@ -127,10 +127,9 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 
 #sidebar .sidebar-nav .nav-item[data-tab="home"],
 #sidebar .sidebar-nav .nav-item[data-tab="statistics"] { display: none !important; }
-/* .nav-more-group керується інлайн у initPriorityNav(): прибраний !important
-   повертає пункти, перенесені в «Ще» на ширинах 768–1099px. */
 
-/* Пошук — окремий острівець перед навігацією */
+
+
 .search-island {
   display: flex;
   align-items: center;
@@ -148,7 +147,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 }
 .search-island .desktop-search-toggle:hover { background: rgba(255,255,255,.09); color: #fff; }
 
-/* Історія — поруч із лупою у верхньому меню */
+
 .history-island {
   display: flex;
   align-items: center;
@@ -181,7 +180,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
   .history-island .history-top-btn { padding: 0 8px; }
 }
 
-/* Мій топ — окремий острівець після mood-чіпа */
+
 .top-island {
   display: flex;
   align-items: center;
@@ -201,7 +200,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 .top-island .icon-compact-btn:hover { background: rgba(255,255,255,.09); color: #fff; }
 .top-island .btn-label { display: none; }
 
-/* Mood-чіп +30% */
+
 .taste-top-btn.mood-chip { gap: 13px; padding: 6px 18px 6px 7px; }
 .taste-top-avatar.mood-chip-avatar { width: 39px; height: 39px; }
 .taste-top-avatar.mood-chip-avatar svg { width: 39px; height: 39px; }
@@ -209,7 +208,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 .taste-top-value.mood-chip-value { font-size: 17.6px; }
 .mood-chip-delta { font-size: 13.7px; }
 
-/* Однакова висота всіх острівців і чіпа */
+
 .sidebar-footer { gap: 10px; }
 .search-island, .utility-dock, .top-island, .taste-top-btn.mood-chip {
   height: 40px;
@@ -218,7 +217,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 .search-island, .utility-dock, .top-island { padding: 3px; }
 .search-island button, .utility-dock button, .top-island button { width: 32px; height: 32px; }
 
-/* Чіп: лише більша ширина, вертикальні розміри як були */
+
 .taste-top-btn.mood-chip {
   gap: 12px;
   padding: 4px 34px 4px 6px;
@@ -230,14 +229,14 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 .taste-top-value.mood-chip-value { font-size: 13.5px; }
 .mood-chip-delta { font-size: 10.5px; }
 
-/* Повертаємо компактний mood-чіп (-30% ширини) */
+
 .taste-top-btn.mood-chip {
   min-width: 140px;
   gap: 8px;
   padding: 4px 12px 4px 6px;
 }
 
-/* Рівні 12px відступи по всьому сайту */
+
 :root { --mc-home-pad: 0 12px; }
 #sidebar { padding: 0 12px; }
 .sidebar-logo { font-size: 28px; margin-left: 0; }
@@ -245,7 +244,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 .card-scroll { padding-left: 12px; padding-right: 12px; }
 #results { padding-left: 12px; padding-right: 12px; }
 
-/* Єдиний розмір заголовків у налаштуваннях */
+
 #results .settings-page-inner .settings-section-title,
 #results .settings-page-inner .settings-subsection-label {
   font-family: var(--sans);
@@ -256,7 +255,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
   color: rgba(255,255,255,.55);
 }
 
-/* Пошук безпосередньо перед капсулою меню */
+
 .nav-center {
   position: absolute;
   left: 50%;
@@ -269,7 +268,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 #sidebar .sidebar-nav { position: static; transform: none; left: auto; top: auto; }
 .search-island { margin-left: 0; }
 
-/* Уніфікація всіх елементів налаштувань */
+
 #results .settings-page-inner,
 #results .settings-page-inner * { font-family: var(--sans); }
 #results .settings-page-inner .settings-section-title,
@@ -311,7 +310,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
   text-shadow: 0 1px 4px rgba(0,0,0,.95);
 }
 
-/* Адаптивність хедера: меню не має наїжджати на інші зони */
+
 @media (max-width: 1280px) {
   #sidebar .sidebar-nav .nav-item,
   #sidebar .sidebar-nav .nav-group-btn { padding: 7px 10px; font-size: 12px; }
@@ -334,7 +333,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
   .search-island { padding: 2px; }
 }
 
-/* Hero від краю до краю, хедер плаває поверх */
+
 #sidebar {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -371,7 +370,7 @@ body:has(.home-hero) { padding-top: 0 !important; }
   background: linear-gradient(to bottom, rgba(11,11,14,.85) 0%, rgba(11,11,14,.4) 55%, transparent 100%);
 }
 
-/* Скляні пігульки хедера поверх кінокадру */
+
 .sidebar-nav, .search-island, .history-island, .utility-dock, .top-island, .taste-top-btn.mood-chip {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);

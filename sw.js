@@ -1,4 +1,4 @@
-/* MyCinema WEB — Service Worker (PWA app shell) */
+
 'use strict';
 
 const CACHE = 'mycinema-web-v4';
@@ -36,10 +36,10 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Не кешуємо зовнішні API/медіа
+  
   if (url.origin !== self.location.origin) return;
 
-  // Навігація: спершу мережа, інакше кешований app shell
+  
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then((res) => {
@@ -53,7 +53,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Код/стилі: network-first (свіжі фікси), офлайн — з кешу
+  
   const isCode = /\/bundle\.js|\/styles\.css|\/sw\.js/.test(url.pathname);
   if (isCode) {
     e.respondWith(
@@ -68,7 +68,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Решта статика: cache-first + фонове оновлення
+  
   e.respondWith(
     caches.match(req).then((cached) => {
       const network = fetch(req).then((res) => {

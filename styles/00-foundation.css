@@ -1,24 +1,22 @@
-/* =========================================
-   BASE & VARIABLES
-   ========================================= */
+
 :root {
   --bg-0: #08070a; --bg-1: #0f0e13; --bg-2: #16141b; --bg-3: #201d28; --bg-4: #2a2635;
   --bg-sidebar: #06050a; --bg-query: #040308;
   --accent: #ffb86c; --accent-hover: #ffc98a; --accent-fg: #1a1207;
   --accent-rgb: 255, 184, 108;
-  --white-rgb: 255, 255, 255; /* база для білих overlay-кольорів */
+  --white-rgb: 255, 255, 255; 
   --mint: #9de5c3; --coral: #ff7b5c; --violet: #c5a3ff;
   --text: #f2eee9; --text-secondary: #cfc8c0; --text-muted: #8d877f; --text-dim: #575349;
   --danger: #ff5c5c; --success: #9de5c3; --warning: #ffb86c;
   --serif: 'Cormorant Garamond', Georgia, serif;
   --sans: 'Geist', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: 'Geist', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  /* FIX-RADIUS-TOKENS */
-  --r-xs: 6px;    /* chips, badges, tiny close */
-  --r-sm: 8px;    /* buttons, pills, tabs, inputs */
-  --r-md: 12px;   /* medium containers, cards */
-  --r-lg: 16px;   /* large cards, modals */
-  /* [LAYOUT] Бічні відступи контенту головної (десктоп перевизначає). */
+  
+  --r-xs: 6px;    
+  --r-sm: 8px;    
+  --r-md: 12px;   
+  --r-lg: 16px;   
+  
   --mc-home-pad: 0;
 }
 
@@ -46,9 +44,7 @@ button { font-family: inherit; cursor: pointer; border: 0; background: none; col
 input, select, textarea { font-family: inherit; color: inherit; }
 img { display: block; max-width: 100%; }
 
-/* =========================================
-   HEADER & SEARCH
-   ========================================= */
+
 header {
   padding: 14px 16px; position: sticky; top: 0; z-index: 50;
   display: flex; align-items: center; gap: 10px;
@@ -59,7 +55,7 @@ header {
 .hamburger { background: none; border: 0; color: var(--text); font-size: 22px; cursor: pointer; padding: 6px 8px; line-height: 1; border-radius: 8px; transition: .2s; }
 .hamburger:hover { color: var(--accent); background: var(--bg-2); }
 
-/* РОЗШИРЕНИЙ ПОШУК */
+
 .search-container { position: relative; flex: 1; max-width: 100%; }
 input#q { width: 100%; padding: 11px 44px 11px 16px; font-size: 15px; border: 0; border-radius: var(--r-sm); background: var(--bg-1); color: var(--text); box-shadow: inset 0 0 0 1px rgba(var(--white-rgb), .03); transition: .2s; }
 input#q:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px rgba(var(--accent-rgb), .08); }
@@ -78,9 +74,7 @@ input#q::placeholder { color: var(--text-dim); }
 .ac-footer:hover { background: var(--bg-1); }
 .ac-empty { padding: 16px; text-align: center; color: var(--text-muted); font-size: 14px; }
 
-/* =========================================
-   SIDEBAR (FIXED MOBILE SCROLL BUG)
-   ========================================= */
+
 #sidebar-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .65); backdrop-filter: blur(4px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .3s; }
 #sidebar-backdrop.open { opacity: 1; pointer-events: auto; }
 
@@ -99,11 +93,11 @@ input#q::placeholder { color: var(--text-dim); }
 .sidebar-header { padding: 26px 22px 22px; border-bottom: 1px solid rgba(var(--white-rgb), .05); flex-shrink: 0; }
 .sidebar-logo { font-family: var(--serif); font-size: 26px; font-weight: 800; font-style: italic; color: var(--accent); margin-bottom: 4px; letter-spacing: -.5px; }
 .sidebar-email { font-size: 11px; color: var(--text-muted); word-break: break-all; font-family: var(--mono); letter-spacing: .3px; }
-/* [LAYOUT] Іконка пошуку існує лише у десктопній верхній панелі. */
+
 .desktop-search-toggle { display: none; }
-/* [LAYOUT] Підказка над рядком — десктоп показує її окремим рядком. */
+
 .search-hint { display: none; }
-/* [LAYOUT] Блок «Твій смак» на верхній панелі — лише десктоп. */
+
 .taste-top-btn { display: none; }
 
 .sidebar-nav {
@@ -126,9 +120,7 @@ input#q::placeholder { color: var(--text-dim); }
 .login-btn-side { background: var(--accent); border: 0; color: var(--accent-fg); }
 .login-btn-side:hover { background: var(--accent-hover); }
 
-/* =========================================
-   AUTH BANNER & FILTERS
-   ========================================= */
+
 #auth-banner { display: none; background: linear-gradient(90deg, rgba(var(--accent-rgb), .08), rgba(197, 163, 255, .06)); border-bottom: 1px solid rgba(var(--accent-rgb), .15); padding: 10px 16px; text-align: center; font-size: 13px; color: var(--text-secondary); }
 #auth-banner.visible { display: block; }
 #auth-banner button { background: var(--accent); color: var(--accent-fg); border: 0; padding: 6px 14px; border-radius: 12px; font-weight: 800; cursor: pointer; margin-left: 10px; font-size: 12px; }

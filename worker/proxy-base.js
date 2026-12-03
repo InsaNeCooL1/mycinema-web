@@ -1,15 +1,7 @@
-/* Cloudflare Worker — MyCinema Proxy
- *
- * Покращення:
- *   1. Стрімінг res.body замість arrayBuffer() — 0 навантаження на RAM і миттєвий старт відео.
- *   2. Проброс X-Requested-With та Origin для AJAX-запитів.
- *   3. Універсальний wildcard *.ashdi.vip, а також uafilm.me / embf.net / uacdn.online.
- *   4. Детект Cloudflare Challenge на 403/503 тільки для текстових/HTML відповідей.
- *   5. EmbF: AJAX-пошук іде POST-ом на uakinogo.is → додані uakinogo.is / kinogo.is.
- */
+
 
 const ALLOWED_DOMAIN_SUFFIXES = [
-  // Українські балансери та сайти
+  
   'ashdi.vip',
   'tortuga.wtf',
   'tortuga.tw',
@@ -28,7 +20,7 @@ const ALLOWED_DOMAIN_SUFFIXES = [
   'monstro.site',
   'qeruya.cyou',
 
-  // EmbF — AJAX-пошук (POST /engine/ajax/controller.php?mod=search)
+  
   'uakinogo.is',
   'kinogo.is',
 
@@ -125,9 +117,7 @@ export default {
 
     try {
       const res = await fetch(t.toString(), init);
-      /* DLE-каталог KinoUKR відповідає 404 з повноцінною HTML-сторінкою,
-         коли тег xfsearch не знайдено. Для клієнта це порожній результат,
-         а не помилка проксі — повертаємо тіло зі статусом 200. */
+      
       if (res.status === 404 && t.hostname.endsWith('kinoukr.tv') && /\/xfsearch\//.test(t.pathname)) {
         return new Response(await res.text(), {
           status: 200,

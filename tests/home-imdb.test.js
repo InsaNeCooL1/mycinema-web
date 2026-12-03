@@ -38,7 +38,7 @@ describe('Home recommendations на IMDb (big bang)', () => {
     window.lib = { 'movie-278': makeItem() };
     const seeds = window.getSeeds();
     expect(seeds.length).toBe(1);
-    // avg 9.0 - IMDb 9.3 = -0.3 (було б 9.0 - 7.0 = +2.0)
+    
     expect(seeds[0].residual).toBeCloseTo(-0.3, 6);
     expect(seeds[0].resFactor).toBeCloseTo(Math.max(0.3, 1 + (-0.3) / 2), 6);
   });
@@ -94,8 +94,8 @@ describe('Home recommendations на IMDb (big bang)', () => {
 
     const bayesCall = bayesSpy.mock.calls.find(c => c[1] === 30);
     expect(bayesCall).toBeTruthy();
-    expect(bayesCall[2]).toBe(0.63); // C movie
-    expect(bayesCall[3]).toBe(200);  // m TMDB-фольбеку
+    expect(bayesCall[2]).toBe(0.63); 
+    expect(bayesCall[3]).toBe(200);  
     expect(balSpy).toHaveBeenCalled();
     expect(res.items.length).toBeGreaterThan(0);
   });
@@ -107,7 +107,7 @@ describe('Home recommendations на IMDb (big bang)', () => {
     }));
     global.fetch = f;
     window.lib = {
-      'movie-278': makeItem(), // оцінений
+      'movie-278': makeItem(), 
       'movie-999': makeItem({ key: 'movie-999', id: 999, status: 'planned', ratings: null, tmdbRating: 0 }),
       'movie-888': makeItem({ key: 'movie-888', id: 888, status: 'watching', ratings: null }),
     };
@@ -157,8 +157,8 @@ describe('Home recommendations на IMDb (big bang)', () => {
       }),
     };
     const prof = window.computeActorProfiles();
-    // (9.3 + 8.5) / 2 = 8.9, а не (7.0 + 7.0) / 2 = 7.0
+    
     expect(prof.globalRefAvg).toBeCloseTo(8.9, 6);
-    expect(prof.globalTmdbAvg).toBeCloseTo(8.9, 6); // alias для сумісності
+    expect(prof.globalTmdbAvg).toBeCloseTo(8.9, 6); 
   });
 });

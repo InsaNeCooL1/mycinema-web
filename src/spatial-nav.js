@@ -1,4 +1,4 @@
-/* Spatial Navigation for Desktop & Android TV Remote (v6) */
+
 (function () {
   'use strict';
 

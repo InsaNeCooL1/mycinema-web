@@ -53,9 +53,9 @@ function renderStatistics() {
 }
 
 function getMissingMetaItems() {
-  /* FIX-MISSING-META */
+  
   return Object.values(lib).filter(x => {
-    const isActive = hasWatched(x) || x.status === 'planned' || x.favorite === true; /* FIX-MISSING-META-FAV */
+    const isActive = hasWatched(x) || x.status === 'planned' || x.favorite === true; 
     if (!isActive) return false;
     if (!x.cast?.length) return true;
     if (x.directors === undefined) return true;
@@ -102,7 +102,7 @@ async function fetchAllMissingMeta() {
         const d = await tmdbFetch(`/${item.type}/${item.id}?language=uk-UA&append_to_response=credits,watch/providers`);
         if (!lib[item.key]) return;
         const meta = typeof extractItemMeta === 'function' ? extractItemMeta(d, item.type) : {};
-        /* FIX-META-SAVE */
+        
         let changed = false;
         if (meta.cast && !lib[item.key].cast?.length) { lib[item.key].cast = meta.cast; changed = true; }
         if (lib[item.key].directors === undefined) { lib[item.key].directors = meta.directors || []; changed = true; }
@@ -121,7 +121,7 @@ async function fetchAllMissingMeta() {
     const lt = document.getElementById('meta-loader-progress-text');
     if (lt) lt.textContent = `Оновлюю метадані (актори, час, стрімінги): ${state.stats.castProgress.done}/${state.stats.castProgress.total}...`;
   }
-  /* Одне збереження наприкінці, а не сотні повних переписувань бібліотеки. */
+  
   save();
 }
 
@@ -211,7 +211,7 @@ function renderTasteTab() {
   wrap.append(el('h3', 'label', '💡 Інсайти'));
   const insights = [];
 
-  // Беремо УСІ оцінені тайтли: і фільми (ratings), і серіали (seasonRatings)
+  
   const rated = Object.values(lib)
     .map(x => ({ item: x, r: computeItemRating(x) }))
     .filter(x => x.r.avg > 0);
@@ -222,7 +222,7 @@ function renderTasteTab() {
     return c && Object.values(c).some(v => v > 0);
   });
 
-  // 1. Кореляція сюжету та касту (тепер і для серіалів!)
+  
   if (withCrits.length >= 5) {
     const plotHigh = withCrits.filter(x => (critsOf(x.item).plot || 0) >= 8);
     const castHigh = withCrits.filter(x => (critsOf(x.item).cast || 0) >= 8);
@@ -234,7 +234,7 @@ function renderTasteTab() {
     }
   }
 
-  // 2. Середня власна оцінка (без дивного "ніж інші")
+  
   if (rated.length >= 5) {
     const avg = rated.reduce((s, x) => s + x.r.avg, 0) / rated.length;
     const strict = avg < 6.5, generous = avg > 7.5;
@@ -244,7 +244,7 @@ function renderTasteTab() {
     });
   }
 
-  // 3. Найвищий бал (усі типи)
+  
   if (rated.length > 0) {
     const sortedTop = [...rated].sort((a, b) =>
       (b.r.avg - a.r.avg) || ((b.item.updated || 0) - (a.item.updated || 0))
@@ -255,7 +255,7 @@ function renderTasteTab() {
     insights.push({ icon: '👑', text: `Твій найвищий бал — <strong>${fmtNum(bestScore)}/10</strong> — у «${escapeHtml(sortedTop[0].item.title)}»${tieNote}.` });
   }
 
-  // 4. Фільми vs Серіали (тепер реально працює!)
+  
   const movieRated = rated.filter(x => x.item.type === 'movie');
   const tvRated = rated.filter(x => x.item.type === 'tv');
   if (movieRated.length >= 3 && tvRated.length >= 3) {
@@ -267,7 +267,7 @@ function renderTasteTab() {
     }
   }
 
-  // 5. Ти vs TMDB (суворість і найбільший контраст)
+  
   const withTmdb = rated.filter(x => x.item.tmdbRating > 0);
   if (withTmdb.length >= 5) {
     const diffs = withTmdb.map(x => ({ ...x, delta: x.r.avg - x.item.tmdbRating }));
@@ -293,7 +293,7 @@ function renderTasteTab() {
     }
   }
 
-  // 6. Золота епоха (десятиліття з найвищою оцінкою)
+  
   const decMap = {};
   rated.forEach(x => {
     const y = parseInt(x.item.year);
@@ -315,7 +315,7 @@ function renderTasteTab() {
     });
   }
 
-  // 7. Дивишся найчастіше vs Цінуєш найбільше (жанри)
+  
   const gCount = {};
   const gRating = {};
   Object.values(lib).filter(hasWatched).forEach(x => {
@@ -351,7 +351,7 @@ function renderTasteTab() {
     }
   }
 
-  // 8. Кіно-ритм (день тижня + додивлюваність)
+  
   const finished = Object.values(lib).filter(x => x.status === 'watched' && (x.statusDate || x.updated));
   const droppedCnt = Object.values(lib).filter(x => x.status === 'dropped').length;
   if (finished.length >= 8) {
@@ -423,7 +423,7 @@ function renderSeriesTab() {
     wrap.append(note);
   }
 
-  // Прогрес поточних серіалів ("Дивлюсь")
+  
   if (watching.length) {
     wrap.append(el('h3', 'label', `▶️ Прогрес по серіалах у процесі (${watching.length})`));
     const list = el('div', 'series-progress-list');
@@ -463,7 +463,7 @@ function renderSeriesTab() {
     wrap.append(list);
   }
 
-  // Топ за часом / кількістю переглянутих серій
+  
   const byTime = allTv
     .map(x => {
       let eps = (x.watchedEpisodes && x.watchedEpisodes.length) || 0;
@@ -501,7 +501,7 @@ function renderSeriesTab() {
 
 
 const COL_CACHE_KEY = 'mycinema.colCache.v1';
-const COL_CACHE_TTL = 24 * 60 * 60 * 1000; /* FIX-COL-TTL */
+const COL_CACHE_TTL = 24 * 60 * 60 * 1000; 
 
 function readColCache() {
   const raw = typeof mcCacheGet === 'function' ? mcCacheGet(COL_CACHE_KEY, {}) : {};
@@ -633,7 +633,7 @@ function renderFranchisesTab() {
     const ins = el('div', 'insight-card');
     ins.append(el('div', 'insight-label', '🏆 Улюблена франшиза'));
     const txt = el('div', 'insight-text');
-    // [XSS-FRANCHISE-FIX]
+    
     txt.append(document.createTextNode('Найвище ти оцінив серію «'));
     const b1 = el('strong'); b1.textContent = favFr.name; txt.append(b1);
     txt.append(document.createTextNode('» — середня оцінка '));
@@ -898,7 +898,7 @@ function renderCountriesTab() {
   addS('Найвища оцінка', bestByAvg ? `${bestByAvg.flag} ${fmtNum(bestByAvg.avg)}` : '—');
   wrap.append(sg);
 
-  // Інсайти (останній тренд + улюблена країна)
+  
   const recentItems = [...items]
     .sort((a, b) => (b.statusDate || b.updated || b.createdAt || 0) - (a.statusDate || a.updated || a.createdAt || 0))
     .slice(0, 12);
@@ -1095,7 +1095,7 @@ function renderStreamingTab() {
   if (topByCount) {
     const ins = el('div', 'insight-card');
     ins.append(el('div', 'insight-label', '📡 Стрімінг-профіль'));
-    // [XSS-STREAMING-FIX] Безпечна побудова без innerHTML
+    
     const t = el('div', 'insight-text');
     t.append(document.createTextNode('Найчастіше ти дивишся проєкти з '));
     const sb1 = el('strong'); sb1.textContent = topByCount.name; t.append(sb1);
@@ -1181,7 +1181,7 @@ function renderActorsTab() {
   if (state.stats.actorTab === 'rating' && display.length > 0) {
     const hint = el('div');
     hint.style.cssText = 'padding:10px 14px;background:rgba(var(--accent-rgb),.06);border-left:3px solid var(--accent);border-radius:8px;font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:12px';
-    // [FIX-P2-3] Безпечна побудова без innerHTML
+    
     hint.replaceChildren();
     var _hb1 = document.createElement('strong');
     _hb1.style.color = 'var(--accent)';
@@ -1564,7 +1564,7 @@ function buildActivityHeatmap() {
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const dayOfWeek = (today.getDay() + 6) % 7; // 0=Пн .. 6=Нд
+  const dayOfWeek = (today.getDay() + 6) % 7; 
   const start = new Date(today);
   start.setDate(today.getDate() - (25 * 7 + dayOfWeek));
 
@@ -1598,7 +1598,7 @@ function buildActivityHeatmap() {
 }
 
 function renderDetailTab() {
-  /* STATS_TRACKED_ONLY */
+  
   const all = Object.values(lib).filter(x => typeof isTrackedInLib === 'function' ? isTrackedInLib(x) : (x.status || x.favorite || hasWatched(x)));
   if (!all.length) return [el('div', 'avail-empty', 'Бібліотека порожня')];
   const wrap = el('div');
@@ -1606,7 +1606,7 @@ function renderDetailTab() {
   const loader = buildMetaLoaderBanner();
   if (loader) wrap.append(loader);
 
-  // Час у кіно
+  
   const wt = computeWatchTimeStats();
   const timeGrid = el('div', 'stats-grid');
   const addT = (l, v) => { const s = el('div', 'stat-card'); s.append(el('div', 'stat-value', v), el('div', 'stat-label', l)); timeGrid.append(s); };

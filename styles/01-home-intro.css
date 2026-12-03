@@ -1,7 +1,5 @@
-/* =========================================
-   HOME PAGE & TASTE SUMMARY
-   ========================================= */
-/* ВИПРАВЛЕНО ВІДСТУПИ ТА ШИРИНУ */
+
+
 .taste-summary-container { max-width: 720px; margin: 0 auto; padding: 16px 16px 12px; }
 .taste-summary { width: 100%; padding: 14px 18px; background: linear-gradient(135deg, rgba(var(--accent-rgb), .10), rgba(197, 163, 255, .06)); border: 1px solid rgba(var(--accent-rgb), .20); border-radius: var(--r-sm); display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all .25s; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); position: relative; overflow: hidden; }
 .taste-summary:hover { background: linear-gradient(135deg, rgba(var(--accent-rgb), .16), rgba(197, 163, 255, .10)); border-color: rgba(var(--accent-rgb), .35); transform: translateY(-1px); }
@@ -29,7 +27,7 @@
 .taste-insight em { color: var(--accent); font-style: italic; font-weight: 600; }
 .taste-empty { text-align: center; padding: 24px 16px; color: var(--text-muted); font-size: 14px; }
 
-/* ВИПРАВЛЕНО ВІДСТУП ЗВЕРХУ ТА РОЗТЯГУВАННЯ ПЛИТОК */
+
 .mood-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; align-items: flex-start; }
 .mood-pills::-webkit-scrollbar { display: none; }
 .mood-pill { flex: 0 0 auto; height: 38px; display: flex; align-items: center; gap: 6px; padding: 0 16px; border-radius: var(--r-sm); background: var(--bg-1); color: var(--text-secondary); font-size: 13px; font-weight: 500; border: 1px solid rgba(var(--white-rgb), .04); transition: .25s; }
@@ -37,7 +35,7 @@
 .mood-pill.active { background: linear-gradient(135deg, var(--accent), var(--accent-hover)); color: var(--accent-fg); font-weight: 800; border-color: transparent; box-shadow: 0 4px 16px rgba(var(--accent-rgb), .3); }
 
 .home-wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 100px; }
-/* NO-HOME-SECTION-FADE */
+
 .home-section { margin-bottom: 26px; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
 .section-title { font-family: var(--serif); font-size: 20px; font-weight: 600; letter-spacing: -.3px; display: flex; align-items: center; gap: 8px; }
@@ -57,9 +55,7 @@
 .home-more:hover { background: var(--bg-4); color: var(--accent); }
 
 
-/* =========================================
-   LIBRARY & FILTERS
-   ========================================= */
+
 .item { display: flex; gap: 12px; background: var(--bg-1); border-radius: var(--r-md); overflow: hidden; cursor: pointer; margin-bottom: 10px; transition: .2s; position: relative; border: 1px solid rgba(var(--white-rgb), .03); }
 .item:hover { background: var(--bg-2); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
 .item.has-number { position: relative; }

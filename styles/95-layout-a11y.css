@@ -1,8 +1,8 @@
-/* ========================================================= */
-/* FIX-DESKTOP-LAYOUT-RESTORE — Повернення верхнього меню ПК */
-/* ========================================================= */
 
-  /* 1. Sidebar -> Top Bar */
+
+
+
+  
   #sidebar {
     width: 100vw;
     max-width: 100vw;
@@ -21,20 +21,20 @@
   
   .sidebar-header { margin-right: 20px; padding: 0; border: none; height: 100%; display: flex; align-items: center; }
   .sidebar-logo { margin: 0; font-size: 24px; cursor: pointer; }
-  /* [LAYOUT] Головна тепер відкривається кліком по логотипу — пункт меню ховаємо лише на десктопі. */
+  
   #sidebar .nav-item[data-tab="home"] { display: none; }
-  /* [LAYOUT] Обсерваторію заміняє блок «Твій смак» на верхній панелі. */
+  
   #sidebar .nav-item[data-tab="statistics"] { display: none; }
   .sidebar-email { display: none; }
 
-  /* [LAYOUT] «Твій смак» на верхній панелі: розмір як у функціональних кнопок. */
+  
   .taste-top-btn {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
     height: 38px;
-    /* [LAYOUT] Аватар біля лівого краю, оцінка — біля правого. */
+    
     padding: 0 10px 0 6px;
     min-width: 130px;
     border-radius: 19px;
@@ -62,7 +62,7 @@
     white-space: nowrap;
   }
 
-  /* [LAYOUT] Рядок пошуку ховається; іконка на верхній панелі його відкриває. */
+  
   .desktop-search-toggle {
     display: flex; align-items: center; justify-content: center;
     width: 38px; height: 38px; padding: 0;
@@ -80,7 +80,7 @@
   body:not(.mc-search-open) > header { display: none; }
   body:not(.mc-search-open):not(.no-search) { padding-top: 64px; }
   
-  /* [LAYOUT] Центруємо меню відносно екрану, а не проміжку логотип→кнопки. */
+  
   .sidebar-nav {
     position: absolute;
     left: 50%;
@@ -113,7 +113,7 @@
     padding: 0;
     gap: 8px;
     align-items: center;
-    /* [LAYOUT] Меню відцентроване абсолютно — футер притискаємо до правого краю. */
+    
     margin-left: auto;
   }
   .sidebar-footer .icon-compact-btn {
@@ -123,7 +123,7 @@
     border-radius: 50%;
   }
 
-  /* 2. Body and Header */
+  
   body { padding-left: 0; padding-top: 160px; }
   body.no-search { padding-top: 64px; }
   body.no-search #type-filter { margin-top: 24px; margin-bottom: 10px; }
@@ -149,7 +149,7 @@
   body.no-search > header { display: none; }
   body:has(#overlay.open) > header { display: none; }
   
-  /* [LAYOUT] Підказка над рядком: шрифт як у плейсхолдера, градієнт як у назви фільму. */
+  
   .search-hint {
     display: block;
     margin-left: 10px;
@@ -167,8 +167,7 @@
     width: 100%;
     max-width: 100%;
     height: 48px;
-    /* Фон і бордюр задає 70-fixes-settings.css через color-mix(var(--bg-1)/var(--text)),
-       щоб скло реагувало на тему. Тут їх не дублюємо. */
+    
     backdrop-filter: blur(16px);
     border-radius: var(--r-sm);
     display: flex;
@@ -177,7 +176,7 @@
     margin: 0;
   }
   input#q { background: transparent; border: none; box-shadow: none; height: 100%; width: 100%; font-size: 15px; padding: 0; }
-  /* [LAYOUT] Ободок належить підкладці, а не інпуту — межі збігаються з рядком 22px. */
+  
   input#q:focus { box-shadow: none; }
   input#q:focus-visible { outline: none; }
   .search-container:focus-within {
@@ -186,7 +185,7 @@
     box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .18);
   }
 
-  /* 3. Content and Grid */
+  
   #results {
     max-width: 100vw;
     width: 100vw;
@@ -205,7 +204,7 @@
     margin-right: 0;
   }
 
-  /* [LAYOUT] Блок «Для тебе» — окрема виділена панель із горизонтальною стрічкою. */
+  
   .home-recs-panel {
     background: linear-gradient(135deg, rgba(var(--accent-rgb), .05), rgba(22, 20, 27, .55));
     border: 1px solid rgba(var(--white-rgb), .07);
@@ -230,7 +229,7 @@
     width: clamp(100px, 8.5vw, 180px);
   }
 
-  /* [LAYOUT] Стрілки прокрутки стрічки — крок 3 картки, великий хіт-бокс. */
+  
   .home-recs-panel .recs-strip-wrap { position: relative; }
   .home-recs-panel .recs-strip-arrow {
     position: absolute;
@@ -258,7 +257,7 @@
   .home-recs-panel .recs-strip-prev { left: -16px; }
   .home-recs-panel .recs-strip-next { right: -16px; }
 
-  /* [LAYOUT] Шапка панелі: перемикач одразу біля заголовка, оновлення — праворуч. */
+  
   .home-recs-panel .section-head {
     justify-content: flex-start;
     align-items: center;
@@ -272,7 +271,7 @@
     padding: 7px 14px;
     font-size: 14.4px;
   }
-  /* 4. Overlay */
+  
   #overlay {
     top: 64px;
     height: calc(100vh - 64px);
@@ -280,7 +279,7 @@
   }
 
 
-/* FIX-FOCUS-RING & NO-TOUCH-HIGHLIGHT */
+
 *, *::before, *::after {
   -webkit-tap-highlight-color: transparent;
 }

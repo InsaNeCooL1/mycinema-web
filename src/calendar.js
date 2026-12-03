@@ -4,10 +4,7 @@ const RELEASE_CACHE_KEY = 'mycinema.releaseCache.v1';
 const RELEASE_CACHE_TTL = 6 * 60 * 60 * 1000;
 let _releaseFetchRunning = false;
 
-/* [CAL-STATUS-TS] Дата, за якою тайтл потрапляє в календар.
-   Пріоритет: зафіксована дата статусу → createdAt → updated (лише якщо
-   інших дат немає). `updated` змінюється при будь-якій правці/підвантаженні
-   метаданих, тому не може слугувати датою статусу. */
+
 function calendarStatusTs(item) {
   if (!item) return 0;
   return Number(item.statusDate)
@@ -38,7 +35,7 @@ function collectCachedReleaseEvents(cache) {
       });
       return;
     }
-    // Фолбек з уже відомих полів бібліотеки до довантаження
+    
     if (item.releaseDate) {
       events.push({ date: item.releaseDate.slice(0, 10), kind: 'premiere', label: '🎬 Премʼєра', item });
     }
@@ -139,7 +136,7 @@ function renderCalendar() {
 
   const monthNames = ["Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень", "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"];
 
-  // Режим «Графік релізів»
+  
   if (state.calendarStatus === 'releases') {
     const cache = readReleaseCache();
     const candidates = Object.values(lib).filter(x => x.id && (x.status === 'watching' || x.status === 'planned'));
@@ -275,7 +272,7 @@ function renderCalendar() {
   const itemTs = calendarStatusTs;
   let allItems = Object.values(lib).filter(x => (x.status === 'watching' || x.status === 'watched') && itemTs(x) > 0);
 
-  // Навіть якщо переглядів ще нема — даємо можливість переключитись на Графік релізів
+  
   let items = allItems;
   if (state.calendarStatus === 'watching') items = items.filter(x => x.status === 'watching');
   else if (state.calendarStatus === 'watched') items = items.filter(x => x.status === 'watched');

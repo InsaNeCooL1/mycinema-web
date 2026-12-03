@@ -1,6 +1,6 @@
-/* ========================================================= */
-/* PERF OPTIMIZATION (FPS & MOBILE WEBVIEW)                  */
-/* ========================================================= */
+
+
+
 .rec-dismiss {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -17,7 +17,7 @@
 
 
 
-/* [LAYOUT] Десктоп-стиль: явно обмежений атрибутом, щоб не впливати на мобайл. */
+
 
   #overlay #card.is-person .card-scroll {
     padding: 72px 40px 40px;
@@ -129,17 +129,17 @@
 .series-prog-val.yellow { color: var(--accent); }
 .series-prog-val.red { color: var(--danger); }
 
-/* CSS-CLEANED */
 
-/* ========================================================= */
-/* UI FIXES: SEARCH CANCEL & TASTE EXPAND                    */
-/* ========================================================= */
+
+
+
+
 input#q::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
 }
 
-/* [LAYOUT] Десктоп-стиль: явно обмежений атрибутом, щоб не впливати на мобайл. */
+
 
   body #results > .taste-summary-container.is-expanded {
     flex: 0 0 100%;
@@ -148,44 +148,44 @@ input#q::-webkit-search-cancel-button {
 
 
 
-/* ========================================================= */
-/* [MOOD-OVERFLOW-V2] Плитки в один рядок, поступове звуження */
-/* ========================================================= */
 
-/* Запобіжник для контейнера */
+
+
+
+
 .mood-pills {
     max-width: 100%;
     box-sizing: border-box;
 }
 
-/* Мобільний: горизонтальний скрол + видимий скролбар */
 
 
-/* Десктоп: один рядок, поступове зменшення відступів */
+
+
 
     body #results .mood-pills {
-        flex-wrap: nowrap; /* СУВОРО ОДИН РЯДОК */
+        flex-wrap: nowrap; 
         height: 44px;
         max-height: 44px;
-        overflow-x: auto; /* Якщо не влазить - горизонтальний скрол */
+        overflow-x: auto; 
         overflow-y: hidden;
         padding: 4px;
         align-items: center;
         scrollbar-width: thin;
         scrollbar-color: var(--accent) rgba(var(--white-rgb), .05);
     }
-    /* Прибираємо скролбар-смужку, бо на десктопі вона зайва (скролимо мишкою/тачем) */
+    
     body #results .mood-pills::-webkit-scrollbar {
         height: 0px;
         display: none;
     }
     body #results .mood-pill {
         height: 34px;
-        /* Поступове зменшення відступів та шрифту */
+        
         padding: 0 clamp(6px, 1vw, 16px);
         font-size: clamp(11px, 1vw, 13px);
         gap: clamp(2px, 0.5vw, 6px);
-        flex-shrink: 0; /* Не стискаємо самі плитки, але вони самі зменшуються */
+        flex-shrink: 0; 
     }
 
 

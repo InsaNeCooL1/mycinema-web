@@ -1,4 +1,4 @@
-/* FIX-COMPANY-AND-OBS-CSS */
+
 .nav-item.nav-item-accent {
   background: linear-gradient(135deg, rgba(var(--accent-rgb), .14), rgba(var(--accent-rgb), .05));
   border: 1px solid rgba(var(--accent-rgb), .28);
@@ -108,7 +108,7 @@
 }
 
 
-/* FIX-SKELETON-AVATAR-CSS */
+
 @keyframes mcShimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -218,7 +218,7 @@
 }
 
 
-/* FIX-COUNTRIES-AND-DUAL-ACCENT-PILLS */
+
 .recs-controls-bar {
   display: flex;
   flex-wrap: wrap;
@@ -236,7 +236,7 @@
   background: linear-gradient(135deg, rgba(var(--accent-rgb), .10), rgba(var(--accent-rgb), .03));
   border: 1px solid rgba(var(--accent-rgb), .24);
 }
-/* FIX-DESKTOP-MOODS — настрої поруч із перемикачем «Фільми / Серіали». */
+
 .home-head-controls {
   display: flex;
   align-items: center;
@@ -271,7 +271,7 @@
 }
 
 
-/* FIX-SMOOTH-TRANSITIONS */
+
 @keyframes mcTabFade {
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -282,7 +282,7 @@
 
 
 
-/* FIX-OBS-SHARE-CSS */
+
 .obs-share-btn {
   padding: 7px 14px;
   border-radius: var(--r-sm);
@@ -374,9 +374,8 @@
   justify-content: center;
 }
 
-/* Мобільна головна: ховаємо лише режими, а не весь бар —
-   інакше разом з ними зникають пілюлі настрою. */
-/* [LAYOUT] Мобільний стиль: scopes через атрибут, щоб не впливати на десктоп. */
+
+
 
 
 

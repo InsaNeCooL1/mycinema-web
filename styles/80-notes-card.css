@@ -1,4 +1,4 @@
-/* FIX-QUICK-NOTE */
+
 .quick-note-overlay {
   position: fixed;
   inset: 0;
@@ -87,7 +87,7 @@
   background: var(--accent-hover);
 }
 
-/* FIX-NOTES-TIMELINE */
+
 .btn-add-note {
   width: 100%;
   padding: 14px;
@@ -152,9 +152,7 @@
 
 
 
-/* =========================================
-   CARD BACK BUTTON (FINAL CLEAN)
-   ========================================= */
+
 .card-bar {
   position: absolute;
   top: 0;
@@ -189,7 +187,7 @@
   background: rgba(var(--accent-rgb), 0.25);
 }
 
-/* FIX-NOTES-FEED-STRUCTURE */
+
 .note-feed-card {
   display: flex;
   gap: 12px;

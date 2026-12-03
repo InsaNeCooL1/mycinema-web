@@ -1,4 +1,4 @@
-/* FIX-ACTOR-BTN-SIZE — tap target 22→30px для mobile a11y */
+
 .actor-adjust-btn {
   width: 30px;
   height: 30px;
@@ -6,12 +6,12 @@
 }
 
 
-/* FIX-SEARCH-GLASS-THEME — color follows current theme (bg-1 at 65%, text at 8%) */
+
 
   .search-container {
-    background: rgba(15, 14, 19, 0.65); /* fallback: navy */
+    background: rgba(15, 14, 19, 0.65); 
     background: color-mix(in srgb, var(--bg-1) 65%, transparent);
-    border: 1px solid rgba(var(--white-rgb), .08); /* fallback */
+    border: 1px solid rgba(var(--white-rgb), .08); 
     border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
   }
 
@@ -20,10 +20,10 @@
 
 
 
-/* FIX-RELEASE-REC-BADGE-CSS — badge on poster (home) */
+
 .rec-badge {
   position: absolute;
-  top: 8px; /* FIX-BADGE-BIGGER */
+  top: 8px; 
   left: 8px;
   padding: 4px 10px;
   border-radius: var(--r-xs);
@@ -43,7 +43,7 @@
 .rec-badge.stream { color: var(--coral); border-color: rgba(255, 123, 92, .5); }
 
 
-/* SETTINGS-GROUPS — меню з 4 пунктів і 4 окремі модалки */
+
 .settings-modal.open { display: flex; }
 .settings-group-modal .settings-box { max-width: 560px; }
 .settings-group-btn {
@@ -84,10 +84,10 @@
 .settings-field-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .settings-field-actions .settings-btn { width: auto; flex: 1 1 140px; }
 .settings-field-status { font-size: 12px; min-height: 1.2em; color: var(--text-muted); }
-/* display:flex на .settings-section перекриває звичайний [hidden] */
+
 .settings-section[hidden] { display: none; }
 
-/* FIX-SETTINGS-REORG — шрифти, підзаголовки, account-menu, lang-btn */
+
 .settings-box {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
@@ -169,7 +169,7 @@
 }
 
 
-/* FIX-MENU-SVG-V2 */
+
 .account-menu {
   z-index: 9999;
   pointer-events: auto;

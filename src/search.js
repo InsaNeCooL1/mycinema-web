@@ -3,7 +3,7 @@
 let acReqId = 0;
 
 function hideAutocomplete() { 
-  acReqId++; // будь-який незавершений autocomplete-запит стає застарілим
+  acReqId++; 
   autocomplete.classList.add("hidden"); 
   autocomplete.replaceChildren(); 
 }
@@ -19,9 +19,9 @@ function readSearchHistory() {
 
 function addToHistory(q) {
   let hist = readSearchHistory();
-  hist = hist.filter(x => x !== q); // Видаляємо дублікат, якщо вже був
-  hist.unshift(q); // Додаємо на початок
-  if (hist.length > 10) hist = hist.slice(0, 10); // Обмежуємо 10 записами
+  hist = hist.filter(x => x !== q); 
+  hist.unshift(q); 
+  if (hist.length > 10) hist = hist.slice(0, 10); 
   try { localStorage.setItem('mycinema.search_history', JSON.stringify(hist)); } catch (e) {}
 }
 
@@ -98,7 +98,7 @@ if (filterBtn) {
 function performFullSearch() {
   const q = input.value.trim();
   if (!q) return;
-  addToHistory(q); // <-- Додаємо в історію при пошуку
+  addToHistory(q); 
   hideAutocomplete();
   hideFilterDropdown();
   state.filter.query = q;
@@ -120,7 +120,7 @@ input.addEventListener("input", () => {
   acTimer = setTimeout(async () => {
     try {
       const data = await tmdbFetch(`/search/multi?language=uk-UA&query=${encodeURIComponent(q)}&include_adult=false`);
-      // Пізня відповідь не має перемальовувати список для вже зміненого запиту.
+      
       if (reqId !== acReqId || input.value.trim() !== q) return;
       showAutocomplete(data.results, q);
     } catch (e) {}
