@@ -573,7 +573,7 @@ function renderObservatoryShareCanvas(tabId, format) {
     let nonUs = 0;
     items.forEach(it => {
       const avg = computeItemRating(it).avg;
-      const cList = it.countries.slice(0, 2);
+      const cList = it.countries.slice(0, 3);
       if (!(cList.length === 1 && cList[0] === 'US')) nonUs++;
       cList.forEach(code => {
         const m = typeof getCountryMeta === 'function' ? getCountryMeta(code) : { code, flag: '🌐', name: code };

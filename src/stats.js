@@ -1,7 +1,7 @@
 'use strict';
 
 function renderStatistics() {
-  box.style.padding = '0';
+  box.style.padding = 'var(--mc-home-pad, 0)';
   box.replaceChildren();
   const wrap = el('div', 'home-wrap');
   const head = el('div', 'section-head');
@@ -852,7 +852,7 @@ function renderCountriesTab() {
 
   items.forEach(item => {
     const avg = computeItemRating(item).avg;
-    const cList = item.countries.slice(0, 2);
+    const cList = item.countries.slice(0, 3);
     const isUsOnly = cList.length === 1 && cList[0] === 'US';
     if (!isUsOnly) nonUsCount++;
 
@@ -908,7 +908,7 @@ function renderCountriesTab() {
     const recRegionBuckets = { europe: [], asia: [], latam: [] };
 
     recentItems.forEach(it => {
-      it.countries.slice(0, 2).forEach(code => {
+      it.countries.slice(0, 3).forEach(code => {
         const m = getCountryMeta(code);
         if (m.code !== 'US') {
           if (!recCountryBuckets.has(m.code)) recCountryBuckets.set(m.code, { meta: m, items: [] });
@@ -1324,7 +1324,7 @@ function computeWrappedStats(mode, periodKey) {
     const avg = computeItemRating(item).avg;
     if (avg > 0) rated.push({ item, avg, delta: item.tmdbRating > 0 ? (avg - item.tmdbRating) : 0 });
     (item.genres || []).forEach(gid => { gMap[gid] = (gMap[gid] || 0) + 1; });
-    (item.countries || []).slice(0, 2).forEach(code => { cMap[code] = (cMap[code] || 0) + 1; });
+    (item.countries || []).slice(0, 3).forEach(code => { cMap[code] = (cMap[code] || 0) + 1; });
     (item.cast || []).slice(0, 5).forEach(a => { if (a?.id) aMap[a.id] = { name: a.name, cnt: (aMap[a.id]?.cnt || 0) + 1 }; });
     (item.directors || []).forEach(dr => { if (dr?.id) dMap[dr.id] = { name: dr.name, cnt: (dMap[dr.id]?.cnt || 0) + 1 }; });
   });
