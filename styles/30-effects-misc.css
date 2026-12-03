@@ -233,10 +233,6 @@
   to   { transform: translate3d(0, 600px, 0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mcm-snow::before,
-  .mcm-snow::after { animation: none; }
-}
 /* === /MCM Snow v3 === */
 
 

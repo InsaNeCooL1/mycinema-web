@@ -2332,7 +2332,7 @@ function renderHomeRails(recs, wrap) {
   const paint = (res) => {
     host.querySelectorAll('.rail-section').forEach(sec => { if (sec._railIO) sec._railIO.disconnect(); });
     host.replaceChildren();
-    res.rails.forEach((r, i) => host.append(renderRailSection(r, i < 4)));
+    res.rails.forEach((r) => host.append(renderRailSection(r, true)));
   };
   paint(result);
 
