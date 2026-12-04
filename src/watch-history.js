@@ -209,8 +209,9 @@
       var groups = {};
       d.sessions.forEach(function (s) {
         var gk = s.key || s.title;
-        if (!groups[gk]) groups[gk] = { key: s.key || '', title: s.title, type: s.type || '', items: [] };
+        if (!groups[gk]) groups[gk] = { key: s.key || '', title: s.title, type: s.type || '', items: [], last: null };
         groups[gk].items.push(s);
+        if (!groups[gk].last || (Number(s.ts) || 0) > (Number(groups[gk].last.ts) || 0)) groups[gk].last = s;
       });
       Object.keys(groups).forEach(function (gk) {
         var g = groups[gk];
@@ -218,7 +219,7 @@
         var top = mk('div', 'wh-group-head');
         var info = mk('div', 'wh-group-info');
         info.append(mk('div', 'wh-group-title', g.title));
-        info.append(mk('div', 'wh-group-meta', g.items.length + ' перегляд(и) · останній ' + fmt(g.items[0].position)));
+        info.append(mk('div', 'wh-group-meta', g.items.length + ' перегляд(и) · останній ' + fmt((g.last || g.items[0]).position)));
         top.append(info);
 
         var cont = mk('button', 'wh-continue', '▶ Продовжити');
@@ -269,20 +270,19 @@
         top.append(cont);
         card.append(top);
 
-        g.items.forEach(function (s) {
-          var row = mk('div', 'wh-row');
-          var when = mk('div', 'wh-when');
-          var dt = new Date(Number(s.ts) || 0);
-          when.append(mk('span', 'wh-date', isNaN(dt.getTime()) ? '' : dt.toLocaleString('uk-UA')));
-          if (s.source) when.append(mk('span', 'wh-source', s.source));
-          row.append(when);
-          var detail = mk('div', 'wh-detail');
-          detail.append(mk('span', 'wh-code', s.part || ''));
-          detail.append(mk('span', 'wh-pos', s.opened ? 'відкрито плеєр' : '⏱ ' + fmt(s.position)));
-          if (!s.opened && s.seconds > 0) detail.append(mk('span', 'wh-dur', 'переглянуто ' + fmt(s.seconds)));
-          row.append(detail);
-          card.append(row);
-        });
+        var s = g.last || g.items[0];
+        var row = mk('div', 'wh-row');
+        var when = mk('div', 'wh-when');
+        var dt = new Date(Number(s.ts) || 0);
+        when.append(mk('span', 'wh-date', isNaN(dt.getTime()) ? '' : dt.toLocaleString('uk-UA')));
+        if (s.source) when.append(mk('span', 'wh-source', s.source));
+        row.append(when);
+        var detail = mk('div', 'wh-detail');
+        detail.append(mk('span', 'wh-code', s.part || ''));
+        detail.append(mk('span', 'wh-pos', s.opened ? 'відкрито плеєр' : '⏱ ' + fmt(s.position)));
+        if (!s.opened && s.seconds > 0) detail.append(mk('span', 'wh-dur', 'переглянуто ' + fmt(s.seconds)));
+        row.append(detail);
+        card.append(row);
         list.append(card);
       });
     }

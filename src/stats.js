@@ -3,7 +3,7 @@
 function renderStatistics() {
   box.style.padding = 'var(--mc-home-pad, 0)';
   box.replaceChildren();
-  const wrap = el('div', 'home-wrap');
+  const wrap = el('div', 'home-wrap mc-observatory');
   const head = el('div', 'section-head');
   head.style.marginTop = '20px';
   head.style.alignItems = 'center';

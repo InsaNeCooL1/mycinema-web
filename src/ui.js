@@ -42,17 +42,26 @@ document.getElementById('poster-zoom').addEventListener('click', (e) => {
 
 
 
+function restoreNoSearch() {
+  const t = (typeof state !== 'undefined' && state.tab) ? state.tab : 'home';
+  document.body.classList.toggle('no-search', !(t === 'home' || t === 'filter'));
+}
+
 function toggleDesktopSearch() {
   const open = document.body.classList.toggle('mc-search-open');
   if (open) {
+    document.body.classList.remove('no-search');
     const input = document.getElementById('q');
     if (input) { input.focus(); input.select(); }
+  } else {
+    restoreNoSearch();
   }
 }
 
 function closeDesktopSearch() {
   if (!document.body.classList.contains('mc-search-open')) return;
   document.body.classList.remove('mc-search-open');
+  restoreNoSearch();
   if (typeof hideAutocomplete === 'function') hideAutocomplete();
   if (typeof hideFilterDropdown === 'function') hideFilterDropdown();
 }

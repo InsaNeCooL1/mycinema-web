@@ -568,7 +568,7 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-user-select: none; user-select: none;
   }
-  .overview-text, .rec-why, .person-bio, .hp-desc, .note-feed-text { -webkit-user-select: text; user-select: text; }
+  .overview-text, .rec-why, .person-bio, .note-feed-text { -webkit-user-select: text; user-select: text; }
 
   
   input, textarea, select { font-size: 16px !important; }
@@ -588,4 +588,20 @@
 
 @media (min-width: 768px) and (max-width: 899px) {
   #card .card-bar { display: flex !important; }
+}
+
+.section-sub, .notes-hint, .temp-avatar-sub { display: none; }
+.mc-observatory .section-sub, .mc-observatory .notes-hint, .mc-observatory .temp-avatar-sub { display: revert; }
+
+@media (min-width: 1024px) {
+  #sidebar { zoom: 1; width: calc(100vw / 1); max-width: calc(100vw / 1); right: auto; }
+  body:not(.mc-search-open):not(.no-search) { padding-top: calc(68px * 1); }
+  body.no-search { padding-top: calc(64px * 1); }
+  #sidebar, body.scrolled #sidebar {
+    background-color: #050505 !important;
+    background-image: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .home-hero { margin-top: calc(68px * 1); }
 }

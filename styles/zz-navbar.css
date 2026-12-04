@@ -239,6 +239,7 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
 
 :root { --mc-home-pad: 0 12px; }
 #sidebar { padding: 0 12px; }
+@media (min-width: 1024px) { #sidebar { padding-left: 40px; padding-right: 40px; } }
 .sidebar-logo { font-size: 28px; margin-left: 0; }
 .search-island { margin-left: 12px; }
 .card-scroll { padding-left: 12px; padding-right: 12px; }
