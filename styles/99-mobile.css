@@ -304,7 +304,6 @@
   .mobile-tabs-wrap .card-tab-content { padding: 0 8px; }
 
   
-  #card.is-person .card-scroll { display: flex; flex-direction: row; gap: 14px; }
   #card.is-person .person-header { flex-direction: row; align-items: center; gap: 14px; }
   #card.is-person .person-photo { width: 92px; height: 92px; }
 
@@ -420,6 +419,7 @@
   #overlay { padding: 0; }
   #overlay #card, #overlay #card .card-scroll { width: 100%; max-width: 100%; }
   #overlay #card .card-scroll { padding: 0 0 calc(var(--mob-bottom-h) + 28px); }
+  #overlay #card.is-person .card-scroll { padding: 12px 12px calc(var(--mob-bottom-h) + 28px); }
 
   
   .card-desktop-root {

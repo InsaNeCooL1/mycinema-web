@@ -19,9 +19,11 @@
 
 
 
+@media (min-width: 900px) {
   #overlay #card.is-person .card-scroll {
     padding: 72px 40px 40px;
   }
+}
 
 
 .person-lib-badge {
