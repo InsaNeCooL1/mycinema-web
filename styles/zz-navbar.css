@@ -5,9 +5,7 @@
 #sidebar {
   height: 68px;
   padding: 0 28px;
-  background: rgba(11, 11, 14, .72);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(11, 11, 14, .96);
   border-bottom: 1px solid rgba(255,255,255,.05);
   box-shadow: none;
 }
@@ -30,7 +28,6 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
   border-radius: 999px;
   background: rgba(255,255,255,.04);
   border: 1px solid rgba(255,255,255,.06);
-  backdrop-filter: blur(14px);
   overflow: visible;
 }
 #sidebar .sidebar-nav .nav-item,
@@ -341,12 +338,12 @@ body:not(.mc-search-open):not(.no-search) { padding-top: 68px; }
   background: transparent !important;
   border-bottom: 0 !important;
   box-shadow: none !important;
-  transition: background .3s ease, border-color .3s ease, backdrop-filter .3s ease;
+  transition: background .3s ease, border-color .3s ease;
 }
 body.scrolled #sidebar {
-  background: rgba(11,11,14,.82) !important;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(11,11,14,.95) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-bottom: 1px solid rgba(255,255,255,.05) !important;
 }
 body:has(.home-hero) { padding-top: 0 !important; }
@@ -373,6 +370,9 @@ body:has(.home-hero) { padding-top: 0 !important; }
 
 
 .sidebar-nav, .search-island, .history-island, .utility-dock, .top-island, .taste-top-btn.mood-chip {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  /* keep dense backgrounds; avoid 6 extra backdrop-filter layers over scrolling content */
+}
+
+@media (max-width: 1023px) {
+  #sidebar { background: rgba(11,11,14,.95) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }

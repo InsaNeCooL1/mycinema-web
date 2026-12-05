@@ -40,7 +40,7 @@
     try { localStorage.setItem('mycinema.room', JSON.stringify({ url: String(next.roomUrl || '') })); } catch (e) {}
     return next;
   }
-  function getUrl() { return String(getOnline().roomUrl || DEFAULT_ROOM_URL); }
+  function getUrl() { return normalizeUrl(getOnline().roomUrl) || DEFAULT_ROOM_URL; }
   function enabled() { return !!getUrl() && isNetworkEnabled(); }
   function serviceConfig() {
     var o = getOnline();
@@ -185,15 +185,20 @@
     frame = document.createElement('iframe');
     frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent';
     frame.setAttribute('allow', 'fullscreen; local-network-access');
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-presentation');
     frame.onload = function () { clearTimeout(loadTimer); msg.style.display = 'none'; };
-    loadTimer = setTimeout(function () {
-      msg.style.display = 'flex';
-      msg.textContent = 'Кімната не відповідає.';
-      var retry = document.createElement('button');
-      retry.textContent = 'Повторити'; retry.style.cssText = BTN;
-      retry.onclick = function () { msg.textContent = 'Завантаження…'; frame.src = url; };
-      msg.append(retry);
-    }, 12000);
+    var startLoadTimer = function () {
+      clearTimeout(loadTimer);
+      loadTimer = setTimeout(function () {
+        msg.style.display = 'flex';
+        msg.textContent = 'Кімната не відповідає.';
+        var retry = document.createElement('button');
+        retry.textContent = 'Повторити'; retry.style.cssText = BTN;
+        retry.onclick = function () { msg.textContent = 'Завантаження…'; startLoadTimer(); frame.src = url; };
+        msg.replaceChildren(retry);
+      }, 12000);
+    };
+    startLoadTimer();
 
     body.append(msg, frame);
     overlay.append(bar, body);

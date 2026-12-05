@@ -132,7 +132,7 @@ function renderSimilarTab(ctx) {
     if (item.year) mr.append(el('span', '', item.year));
     if (item.tmdbRating > 0) {
       if (item.year) mr.append(el('span', '', '·'));
-      mr.append(el('span', 'similar-rating', item.tmdbRating.toFixed(1)));
+      mr.append(el('span', 'similar-rating', (Number(item.tmdbRating) || 0).toFixed(1)));
     }
     c.append(mr);
     c.addEventListener('click', () => openMediaFromStack(item));

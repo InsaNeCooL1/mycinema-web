@@ -1,7 +1,7 @@
 
 
 .taste-summary-container { max-width: 720px; margin: 0 auto; padding: 16px 16px 12px; }
-.taste-summary { width: 100%; padding: 14px 18px; background: linear-gradient(135deg, rgba(var(--accent-rgb), .10), rgba(197, 163, 255, .06)); border: 1px solid rgba(var(--accent-rgb), .20); border-radius: var(--r-sm); display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all .25s; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); position: relative; overflow: hidden; }
+.taste-summary { width: 100%; padding: 14px 18px; background: linear-gradient(135deg, rgba(var(--accent-rgb), .10), rgba(197, 163, 255, .06)); border: 1px solid rgba(var(--accent-rgb), .20); border-radius: var(--r-sm); display: flex; align-items: center; gap: 12px; cursor: pointer; transition: background .25s ease, border-color .25s ease, transform .25s ease; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); position: relative; overflow: hidden; }
 .taste-summary:hover { background: linear-gradient(135deg, rgba(var(--accent-rgb), .16), rgba(197, 163, 255, .10)); border-color: rgba(var(--accent-rgb), .35); transform: translateY(-1px); }
 .taste-summary-label { flex: 1; text-align: left; font-weight: 600; font-size: 14px; color: var(--text); }
 .taste-summary-value { font-family: var(--mono); font-weight: 800; color: var(--accent); font-size: 15px; flex-shrink: 0; }

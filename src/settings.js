@@ -22,6 +22,7 @@ function openSettingsGroup(name) {
     setTab('settings');
     return;
   }
+  if (typeof restoreSettingsPageBoxes === 'function') restoreSettingsPageBoxes();
   closeAllSettingsModals();
   refreshSettingsControls();
   var modal = document.getElementById(id);
@@ -79,6 +80,7 @@ function _clearReleaseCaches() {
   state.home.sig = null;
   state.home.recs = null;
   state.home.general = null;
+  if (typeof invalidateHomeDom === 'function') invalidateHomeDom();
 }
 function onDigitalOnlyToggle(on) {
   settings.digitalOnly = !!on;
@@ -100,11 +102,23 @@ function onStatusBadgeToggle(on) {
   settings.showStatusBadges = !!on;
   localStorage.setItem('mycinema.showStatusBadges', on ? 'true' : 'false');
   if (typeof touchAppearance === 'function') touchAppearance();
+  if (typeof invalidateHomeDom === 'function') invalidateHomeDom();
   if (state.tab === 'home') refresh();
 }
 
+function onTitleLogosToggle(on) {
+  settings.titleLogos = !!on;
+  localStorage.setItem('mycinema.titleLogos', on ? 'true' : 'false');
+  if (typeof touchAppearance === 'function') touchAppearance();
+  if (typeof invalidateHomeDom === 'function') invalidateHomeDom();
+  if (state.tab === 'home') refresh();
+}
+
+window.onTitleLogosToggle = onTitleLogosToggle;
+
 function closeSettings() {
   closeAllSettingsModals();
+  if (typeof state !== 'undefined' && state.tab === 'settings' && typeof renderSettingsPage === 'function') renderSettingsPage();
 }
 
 function onPosterBgToggle(on) {
@@ -182,7 +196,7 @@ function importLibrary() {
       const nowTs = Date.now();
       for (const k of Object.keys(data)) if (!data[k].updated) data[k].updated = nowTs; 
       
-      const mergedImport = mergeLibraries(lib, {}, data, {});
+      const mergedImport = mergeLibraries(lib, libTombstones, data, libTombstones);
       lib = mergedImport.items;
       libTombstones = mergedImport.deleted;
       for (const k of Object.keys(lib)) _dirtyItems.add(k); 

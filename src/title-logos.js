@@ -30,15 +30,38 @@ function readTitleLogoCache() {
   return c && typeof c === 'object' && !Array.isArray(c) ? c : {};
 }
 
-function writeTitleLogoCache(cache) {
+// Debounce cache persistence: don't rewrite up to TITLE_LOGO_MAX keys into
+// IndexedDB once per title logo; flush in batches + on pagehide.
+let _titleLogoWriteTimer = null;
+let _pendingTitleLogoCache = null;
+
+function flushTitleLogoCache() {
+  if (_titleLogoWriteTimer) { clearTimeout(_titleLogoWriteTimer); _titleLogoWriteTimer = null; }
+  const cache = _pendingTitleLogoCache;
+  if (!cache) return;
+  _pendingTitleLogoCache = null;
   try {
-    const entries = Object.entries(cache);
+    let entries = Object.entries(cache);
     if (entries.length > TITLE_LOGO_MAX) {
       entries.sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
       cache = Object.fromEntries(entries.slice(0, TITLE_LOGO_MAX));
     }
     if (typeof mcCacheSet === 'function') mcCacheSet(TITLE_LOGO_CACHE, cache);
   } catch (e) {}
+}
+
+function scheduleTitleLogoCacheWrite(cache) {
+  _pendingTitleLogoCache = cache;
+  if (_titleLogoWriteTimer) clearTimeout(_titleLogoWriteTimer);
+  _titleLogoWriteTimer = setTimeout(flushTitleLogoCache, 1200);
+}
+
+function writeTitleLogoCache(cache) {
+  scheduleTitleLogoCacheWrite(cache);
+}
+
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('pagehide', flushTitleLogoCache);
 }
 
 
@@ -69,6 +92,7 @@ function fetchTitleLogo(item) {
     .catch(() => null)
     .then(path => {
       _titleLogoMem.set(key, path);
+      while (_titleLogoMem.size > TITLE_LOGO_MAX) _titleLogoMem.delete(_titleLogoMem.keys().next().value);
       const c = readTitleLogoCache();
       c[key] = { ts: Date.now(), path: path };
       writeTitleLogoCache(c);
@@ -90,6 +114,7 @@ function applyTitleLogo(item, titleEl, className, force) {
     img.className = (className || 'rec-title-logo') + ' logo-normal';
     img.alt = String(titleEl.textContent || item.title || '');
     img.loading = 'lazy';
+    img.decoding = 'async';
     img.src = url;
     titleEl.replaceChildren(img);
 

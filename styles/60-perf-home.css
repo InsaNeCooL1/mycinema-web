@@ -190,3 +190,15 @@ input#q::-webkit-search-cancel-button {
 
 
 
+
+/* Перф: не рендеримо рейки/секції, які зараз поза екраном.
+   auto + contain-intrinsic-size запам'ятовує реальну висоту після першого рендеру. */
+.rail-section, .home-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 300px;
+}
+.rec-card { contain: layout style; }
+
+/* reserve space close to a real rail so scrollHeight doesn't jump while
+   content-visibility paints sections on scroll */
+.rail-section { contain-intrinsic-size: auto 256px; }

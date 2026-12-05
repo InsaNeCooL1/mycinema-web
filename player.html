@@ -2,6 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-store">
 <title>MyCinema · Плеєр</title>
 <style>
@@ -80,7 +81,7 @@
 <body>
 <div id="stage">
   <div id="preload"><i></i></div>
-  <video id="video" playsinline></video>
+  <video id="video" playsinline aria-label="Відео"></video>
   <div id="audio-wrap" hidden>
     <span>Озвучка:</span>
     <select id="audio-sel" aria-label="Вибір озвучки"></select>
@@ -248,8 +249,14 @@
   }
 
   function toggleFullscreen() {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (stage.requestFullscreen) stage.requestFullscreen();
+    if (document.fullscreenElement) { document.exitFullscreen().catch(function () {}); return; }
+    var req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+    if (!req) {
+      /* iPhone не підтримує fullscreen для div — використовуємо нативний відео-режим */
+      if (video && video.webkitEnterFullscreen) { try { video.webkitEnterFullscreen(); } catch (e) {} }
+      return;
+    }
+    try { Promise.resolve(req.call(stage)).catch(function () {}); } catch (e) {}
   }
 
   

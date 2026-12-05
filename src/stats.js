@@ -85,7 +85,7 @@ function buildMetaLoaderBanner() {
       renderStatistics();
       await fetchAllMissingMeta();
       state.stats.castLoading = false;
-      renderStatistics();
+      if (state.tab === 'statistics') renderStatistics();
     });
     loader.append(btn);
   }
@@ -1408,7 +1408,7 @@ function renderWrappedTab() {
     const ins = el('div', 'insight-card');
     ins.append(el('div', 'insight-label', '💎 Відкриття періоду'));
     const tx = el('div', 'insight-text');
-    tx.innerHTML = `«${escapeHtml(w.surprise.item.title)}» — ти поставив <strong>${fmtNum(w.surprise.avg)}</strong> при TMDB ${w.surprise.item.tmdbRating.toFixed(1)}.`;
+    tx.innerHTML = `«${escapeHtml(w.surprise.item.title)}» — ти поставив <strong>${fmtNum(w.surprise.avg)}</strong> при TMDB ${(Number(w.surprise.item.tmdbRating) || 0).toFixed(1)}.`;
     ins.append(tx);
     wrap.append(ins);
   }
@@ -1416,7 +1416,7 @@ function renderWrappedTab() {
     const ins = el('div', 'insight-card');
     ins.append(el('div', 'insight-label', '🤨 Головний контраст'));
     const tx = el('div', 'insight-text');
-    tx.innerHTML = `«${escapeHtml(w.letdown.item.title)}» не зайшло: <strong>${fmtNum(w.letdown.avg)}</strong> при TMDB ${w.letdown.item.tmdbRating.toFixed(1)}.`;
+    tx.innerHTML = `«${escapeHtml(w.letdown.item.title)}» не зайшло: <strong>${fmtNum(w.letdown.avg)}</strong> при TMDB ${(Number(w.letdown.item.tmdbRating) || 0).toFixed(1)}.`;
     ins.append(tx);
     wrap.append(ins);
   }

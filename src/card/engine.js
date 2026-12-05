@@ -118,7 +118,8 @@ function refreshCardControlsInPlace(ctx) {
 let _mcPageScrollBeforeCard = null;
 function _mcSavePageScroll() {
   if (_mcPageScrollBeforeCard === null) _mcPageScrollBeforeCard = window.scrollY || 0;
-  window.scrollTo(0, 0); 
+  // do NOT window.scrollTo(0, 0): overlay is position:fixed; avoid scroll reset,
+  // style/layout recalculation and home-DOM re-paint behind the card.
 }
 function _mcRestorePageScroll() {
   if (_mcPageScrollBeforeCard === null) return;
@@ -366,7 +367,15 @@ window.addEventListener('popstate', async (e) => {
       overlay.classList.remove('open');
     
     var _didFlush = (typeof _flushPendingSetTab === 'function') ? _flushPendingSetTab() : false;
-    if (!_didFlush) refresh();
+    if (!_didFlush) {
+      // don't full re-render home unless library/sig changed; cached DOM is intact
+      var _wasDirty = _libDirtySinceCardOpen;
+      _libDirtySinceCardOpen = false;
+      if (_wasDirty) {
+        if (typeof invalidateHomeDom === 'function') invalidateHomeDom();
+        refresh();
+      }
+    }
     _mcRestorePageScroll();
   }
   else renderCard(true);
@@ -400,7 +409,7 @@ function renderCard(restore) {
     if (glowPath) {
       const glow = el('div', 'card-ambient-glow' +
         (typeof settings !== 'undefined' && settings.posterBg ? ' card-poster-bg' : ''));
-      glow.style.backgroundImage = `url("${TMDB_IMG}w780${glowPath}")`;
+      glow.style.backgroundImage = `url("${TMDB_IMG}w300${glowPath}")`;
       card.append(glow);
     }
   }

@@ -998,7 +998,6 @@ async function buildSmartRecommendations(seeds, mood, mode) {
     }
 
     const final = [...enriched, ...rest].sort((a, b) => b._sortScore - a._sortScore);
-    final.sort((a, b) => b._sortScore - a._sortScore);
 
     
     const out = [];
@@ -1090,10 +1089,11 @@ function readRecsCache(sig, critical) {
     if (age >= RECS_TTL && !offline) return null;
     if (critical && c.critical !== critical) return null;
     if (c.sig === sig || offline) {
-      if (c.data && Array.isArray(c.data.items)) {
-        c.data = { ...c.data, items: c.data.items.filter(x => x && !(typeof isTrackedInLib === 'function' ? isTrackedInLib(x.key) : !!lib[x.key])) };
+      let data = c.data;
+      if (data && Array.isArray(data.items)) {
+        data = { ...data, items: data.items.filter(x => x && !(typeof isTrackedInLib === 'function' ? isTrackedInLib(x.key) : !!lib[x.key])) };
       }
-      return c.data;
+      return data;
     }
   } catch {}
   return null;
@@ -1541,6 +1541,61 @@ function computeRecsSignature(seeds) {
 
 let _homeRenderScroll = 0;
 
+// ---- cached home DOM (don't rebuild on tab switch / card close) ----------
+let _homeCache = null;
+let _homeScrollOnLeave = 0;
+
+function getHomeCache() {
+  if (_homeCache) return _homeCache;
+  _homeCache = document.createElement('div');
+  _homeCache.id = 'home-view';
+  _homeCache.hidden = true;
+  _homeCache.className = 'home-view-cache';
+  if (document.body) document.body.appendChild(_homeCache);
+  return _homeCache;
+}
+
+function stashHomeDom() {
+  cancelRailIdle();
+  const wrap = box && box.querySelector('.home-wrap');
+  if (!wrap) return;
+  _homeScrollOnLeave = window.scrollY || 0;
+  getHomeCache().appendChild(wrap);   // move, not destroy
+}
+
+function restoreHomeDom() {
+  const cache = getHomeCache();
+  const wrap = cache.querySelector('.home-wrap');
+  if (!wrap) return false;
+  cache.hidden = true;
+  box.replaceChildren();
+  box.style.padding = 'var(--mc-home-pad, 0)';
+  box.appendChild(wrap);
+  const y = _homeScrollOnLeave || 0;
+  _homeScrollOnLeave = 0;
+  // restore after layout; heights are already known, no reload/re-render
+  try { window.scrollTo(0, y); } catch (e) {}
+  setTimeout(() => { try { window.scrollTo(0, y); } catch (e) {} }, 0);
+  if (typeof resumeRailIdle === 'function') resumeRailIdle(box);
+  return true;
+}
+
+function invalidateHomeDom() {
+  cancelRailIdle();
+  if (typeof state !== 'undefined' && state.home) state.home.renderedSig = null;
+  const cache = _homeCache;
+  if (cache) {
+    const wrap = cache.querySelector('.home-wrap');
+    if (wrap) wrap.remove();
+  }
+}
+
+// expose for app.js / settings.js / card engine
+window.stashHomeDom = stashHomeDom;
+window.restoreHomeDom = restoreHomeDom;
+window.invalidateHomeDom = invalidateHomeDom;
+window.cancelRailIdle = cancelRailIdle;
+
 async function loadHome() {
   
   if (state.tab === 'home' && box.querySelector('.home-wrap')) _homeRenderScroll = window.scrollY;
@@ -1659,12 +1714,14 @@ async function loadHome() {
   if (!seeds.length) {
     state.home.recs = { items: [], seeds: 0, mood: state.home.mood, mode: state.home.mode };
     state.home.sig = sig;
+    state.home.renderedSig = sig;
     renderHomeContent(taste);
     return;
   }
-  if (state.home.recs && state.home.sig === sig) { renderHomeContent(taste); return; }
+  if (state.home.recs && state.home.sig === sig && state.home.renderedSig === sig && box.querySelector('.home-wrap')) return;
+  if (state.home.recs && state.home.sig === sig) { state.home.renderedSig = sig; renderHomeContent(taste); return; }
   const cached = readRecsCache(sig, critical); 
-  if (cached) {  state.home.recs = maybeShuffleRecs(cached, state.home.refreshNonce); state.home.sig = sig; state.home.shown = { movie: 14, tv: 14 } ; renderHomeContent(taste); return; }
+  if (cached) {  state.home.recs = maybeShuffleRecs(cached, state.home.refreshNonce); state.home.sig = sig; state.home.shown = { movie: 14, tv: 14 } ; state.home.renderedSig = sig; renderHomeContent(taste); return; }
   if (state.home.loading === sig) return;
 
   
@@ -1680,6 +1737,7 @@ async function loadHome() {
     state.home.recs = maybeShuffleRecs(data, state.home.refreshNonce);
     state.home.sig = sig;
     state.home.shown = { movie: 14, tv: 14 } ;
+    state.home.renderedSig = sig;
     renderHomeContent(taste);
   } catch (e) {
     if (state.home.loading !== sig) return;
@@ -1726,13 +1784,22 @@ function recCard(item, allowDismiss, wide) {
   const wrap = el('div', 'rec-poster-wrap');
   const p = el('img', 'rec-poster');
   const widePath = wide && item.backdrop;
-  p.src = TMDB_IMG + (widePath ? 'w780' : 'w342') + (widePath || item.poster || '');
+  const _narrow = typeof window !== 'undefined' && (window.innerWidth || 0) <= 767;
   p.loading = 'lazy'; p.decoding = 'async';
+  if (widePath) {
+    // card is 230–320 CSS px (~365 device px at DPR 1.25); w780 was oversized
+    const size = _narrow ? 'w300' : 'w500';
+    p.src = TMDB_IMG + size + widePath;
+    p.srcset = `${TMDB_IMG}w300${widePath} 300w, ${TMDB_IMG}w500${widePath} 500w`;
+    p.sizes = '(max-width: 767px) 45vw, 320px';
+  } else {
+    p.src = TMDB_IMG + 'w342' + (widePath || item.poster || '');
+  }
   wrap.append(p);
   if (wide) {
     const titleOverlay = el('div', 'wide-poster-title', item.title || '');
     wrap.append(titleOverlay);
-    if (typeof applyTitleLogo === 'function') applyTitleLogo(item, titleOverlay, 'rec-title-logo', true);
+    if (typeof applyTitleLogo === 'function') applyTitleLogo(item, titleOverlay, 'rec-title-logo');
   }
   if (allowDismiss && typeof dismissRec === 'function') {
     const disBtn = el('button', 'rec-dismiss', '✕');
@@ -1782,6 +1849,12 @@ function recCard(item, allowDismiss, wide) {
   }
   c._mcItem = item;
   c.addEventListener('click', () => openCard(item));
+  // keyboard nav: create focusable cards directly instead of global re-scan
+  if (typeof isKbdNavEnabled === 'function' && isKbdNavEnabled()) {
+    if (!c.hasAttribute('tabindex')) c.setAttribute('tabindex', '0');
+    if (!c.hasAttribute('role')) c.setAttribute('role', 'button');
+    c.dataset.mcA11y = '1';
+  }
   return c;
 }
 
@@ -1789,6 +1862,7 @@ function recCard(item, allowDismiss, wide) {
 
 const HERO_ROTATE_MS = 18000;
 let _heroVisibilityHandler = null;
+let _heroObserver = null;
 
 window.refreshHomeRecs = () => {
   if (typeof mcCacheDel === 'function') mcCacheDel(RECS_CACHE);
@@ -1797,15 +1871,18 @@ window.refreshHomeRecs = () => {
   state.home.shown = { movie: 14, tv: 14 };
   state.home.genShown = {};
   _clearHeroTimer();
+  invalidateHomeDom();
   refresh();
   showSyncToast('✨ Оновлено');
 };
 
 window.setHomeType = (type) => {
   if (type !== 'movie' && type !== 'tv') return;
+  const changed = state.home.tab !== type;
   state.home.tab = type;
   try { localStorage.setItem('mycinema.home.tab', type); } catch (e) {}
   state.home.shown[type] = 14;
+  if (changed) invalidateHomeDom();   // state.home.tab changed
   setTab('home');
 };
 function _clearHeroTimer() {
@@ -1814,6 +1891,7 @@ function _clearHeroTimer() {
     document.removeEventListener('visibilitychange', _heroVisibilityHandler);
     _heroVisibilityHandler = null;
   }
+  if (_heroObserver) { _heroObserver.disconnect(); _heroObserver = null; }
 }
 
 function getTvStreamItems(st) {
@@ -1853,14 +1931,14 @@ function renderHomeHero(hero) {
   const bgA = el('div', 'home-hero-bg active');
   const bgB = el('div', 'home-hero-bg');
   const inner = el('div', 'home-hero-inner');
-  const badge = el('div', 'home-hero-badge', '✨ Для тебе сьогодні');
+  const badge = el('div', 'home-hero-badge', hero.badge || '✨ Для тебе сьогодні');
   const title = el('h1', 'home-hero-title');
   const metaLine = el('div', 'home-hero-meta');
   const why = el('div', 'home-hero-why');
   const actions = el('div', 'home-hero-actions');
-  const moreBtn = el('button', 'hero-btn primary', 'Детальніше');
+  const moreBtn = el('button', 'hero-btn primary', hero.moreLabel || 'Детальніше');
   moreBtn.type = 'button';
-  const listBtn = el('button', 'hero-btn', 'У список');
+  const listBtn = el('button', 'hero-btn', hero.listLabel || 'У список');
   listBtn.type = 'button';
   const dots = el('div', 'home-hero-dots');
   const arrowPrev = el('button', 'hero-arrow hero-arrow-prev');
@@ -1905,8 +1983,9 @@ function renderHomeHero(hero) {
       if (g && g.name) meta += (meta ? ' · ' : '') + g.name;
     }
     if (typeof it._sortScore === 'number') meta += (meta ? ' · ' : '') + Math.round(it._sortScore * 100) + '% збіг';
+    if (hero.streaming) meta += (meta ? ' · ' : '') + hero.streaming;
     metaLine.textContent = meta;
-    why.textContent = (it._reasons || []).join(' · ');
+    why.textContent = [(hero.why || '')].concat(it._reasons || []).filter(Boolean).join(' · ');
     [...dots.children].forEach((d, i) => d.classList.toggle('active', i === idx % slides.length));
   };
   moreBtn.onclick = () => openCard(slides[idx % slides.length]);
@@ -1925,8 +2004,9 @@ function renderHomeHero(hero) {
   });
   paint();
   const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let heroVisible = true;
   const advance = () => { idx = (idx + 1) % slides.length; paint(); };
-  const start = () => { if (!window._mcHeroTimer && !document.hidden && !reduce) window._mcHeroTimer = setInterval(advance, HERO_ROTATE_MS); };
+  const start = () => { if (!window._mcHeroTimer && !document.hidden && heroVisible && !reduce) window._mcHeroTimer = setInterval(advance, HERO_ROTATE_MS); };
   const stop = () => { if (window._mcHeroTimer) { clearInterval(window._mcHeroTimer); window._mcHeroTimer = null; } };
   const go = (delta) => {
     idx = (idx + delta + slides.length) % slides.length;
@@ -1960,12 +2040,80 @@ function renderHomeHero(hero) {
   if (slides.length > 1 && !reduce) {
     _heroVisibilityHandler = () => { if (document.hidden) stop(); else start(); };
     document.addEventListener('visibilitychange', _heroVisibilityHandler);
+    if (typeof IntersectionObserver !== 'undefined') {
+      _heroObserver = new IntersectionObserver((es) => {
+        heroVisible = !!(es[0] && es[0].isIntersecting);
+        if (heroVisible) start(); else stop();
+      }, { threshold: 0 });
+      _heroObserver.observe(sec);
+    }
     start();
   } else {
     arrowPrev.style.display = 'none';
     arrowNext.style.display = 'none';
   }
   return sec;
+}
+
+const INITIAL_RAIL_CARDS = 7;          // visible + 1–2 peek cards
+const RAIL_CHUNK = 4;                 // append chunk on horizontal scroll
+const RAIL_PRELOAD_PX = 320;          // append before the user reaches the end
+const HOME_RAIL_LIMIT = 9;            // active rails rendered immediately
+const HOME_RAIL_BUILD_LIMIT = 18;     // still build full pool, hide rest under a button
+const TV_HUB_EXTRA_LIMIT = 3;         // reserve slots for async TV hub rails
+
+// ---- idle rail rendering ------------------------------------------------
+let _railIdleQueue = [];
+let _railIdleScheduled = false;
+let _railIdleToken = 0;
+const _requestIdle = (typeof requestIdleCallback === 'function')
+  ? requestIdleCallback
+  : (cb) => setTimeout(() => cb({ didTimeout: false, timeRemaining: () => 16 }), 16);
+
+function revealRail(sec) {
+  if (!sec || !sec.isConnected) return;
+  sec.classList.add('revealed');
+  if (sec._railIO) { sec._railIO.disconnect(); sec._railIO = null; }
+}
+
+function cancelRailIdle() {
+  _railIdleToken++;
+  _railIdleQueue.length = 0;
+  _railIdleScheduled = false;
+}
+
+function scheduleRailIdle(sec) {
+  if (!sec || sec.classList.contains('revealed')) return;
+  if (_railIdleQueue.includes(sec)) return;
+  _railIdleQueue.push(sec);
+  if (_railIdleScheduled) return;
+  _railIdleScheduled = true;
+  const token = _railIdleToken;
+  _requestIdle(() => {
+    _railIdleScheduled = false;
+    if (token !== _railIdleToken) return;
+    // one rail per idle tick, never a whole-page repaint
+    const sec = _railIdleQueue.shift();
+    if (sec) revealRail(sec);
+    if (_railIdleQueue.length) scheduleRailIdleQueue(token);
+  });
+}
+
+function scheduleRailIdleQueue(token) {
+  if (_railIdleScheduled) return;
+  _railIdleScheduled = true;
+  _requestIdle(() => {
+    _railIdleScheduled = false;
+    if (token !== _railIdleToken) return;
+    const sec = _railIdleQueue.shift();
+    if (sec) revealRail(sec);
+    if (_railIdleQueue.length) scheduleRailIdleQueue(token);
+  });
+}
+
+function resumeRailIdle(root) {
+  if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll('.rail-section:not(.revealed)').forEach(sec => scheduleRailIdle(sec));
 }
 
 function renderRailSection(rail, immediate) {
@@ -1980,33 +2128,74 @@ function renderRailSection(rail, immediate) {
 
   const stripWrap = el('div', 'rail-strip-wrap');
   const grid = el('div', 'rail-strip');
-  let filled = false;
-  const fillRail = () => {
-    if (filled) return;
-    filled = true;
-    const frag = document.createDocumentFragment();
-    rail.items.forEach(it => frag.append(recCard(it, true, true)));
-    grid.append(frag);
+  const items = Array.isArray(rail.items) ? rail.items.slice() : [];
+  let rendered = 0;
+
+  const appendCard = (it) => {
+    const card = recCard(it, true, true);
+    grid.append(card);
+    rendered++;
+    return card;
   };
+
+  const appendChunk = (count) => {
+    if (rendered >= items.length) return false;
+    const n = Math.min(count, items.length - rendered);
+    const frag = document.createDocumentFragment();
+    // build detached, then append once to reduce layout/paint thrash
+    const holder = document.createDocumentFragment();
+    for (let i = 0; i < n; i++) {
+      const it = items[rendered + i];
+      // recCard appends into a fragment; create in a temp host then move
+      const tmp = document.createElement('div');
+      tmp.append(recCard(it, true, true));
+      while (tmp.firstChild) holder.append(tmp.firstChild);
+    }
+    frag.append(holder);
+    rendered += n;
+    grid.append(frag);
+    return true;
+  };
+
+  const renderInitial = () => {
+    appendChunk(INITIAL_RAIL_CARDS);
+  };
+
+  const reveal = () => { revealRail(sec); };
+
+  renderInitial();
+  sec._mcRailItems = items;
+  sec._mcRailRendered = rendered;
+
   if (immediate || typeof IntersectionObserver === 'undefined') {
-    
-    fillRail();
-    sec.classList.add('revealed');
+    reveal();
   } else {
+    // IO is only a fallback if idle rendering has not reached this rail yet.
     const io = new IntersectionObserver((entries) => {
       if (entries.some(x => x.isIntersecting || x.boundingClientRect.top < window.innerHeight)) {
-        fillRail(); sec.classList.add('revealed'); io.disconnect(); sec._railIO = null;
+        reveal(); io.disconnect(); sec._railIO = null;
       }
-    }, { rootMargin: '500px 0px' });
+    }, { rootMargin: '600px 0px' });
     sec._railIO = io;
     io.observe(sec);
+    scheduleRailIdle(sec);
   }
+
+  const maybeAppendMore = () => {
+    if (rendered >= items.length) return;
+    // append one chunk; keep a synchronous buffer for smooth scrolling
+    if (grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - RAIL_PRELOAD_PX) {
+      appendChunk(RAIL_CHUNK);
+      sec._mcRailRendered = rendered;
+    }
+  };
+
+  grid.addEventListener('scroll', maybeAppendMore, { passive: true });
+
   const step = () => {
-    const card = grid.querySelector('.rec-card');
     return grid.clientWidth * 0.8 || 380;
   };
-  
-  
+
   const prev = el('button', 'recs-strip-arrow recs-strip-prev');
   const next = el('button', 'recs-strip-arrow recs-strip-next');
   prev.type = 'button'; next.type = 'button';
@@ -2014,12 +2203,18 @@ function renderRailSection(rail, immediate) {
   prev.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
   next.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
   prev.addEventListener('click', () => grid.scrollBy({ left: -step(), behavior: 'smooth' }));
-  next.addEventListener('click', () => grid.scrollBy({ left: step(), behavior: 'smooth' }));
+  next.addEventListener('click', () => {
+    appendChunk(RAIL_CHUNK);           // make sure there is somewhere to scroll
+    sec._mcRailRendered = rendered;
+    grid.scrollBy({ left: step(), behavior: 'smooth' });
+  });
   stripWrap.append(prev, grid, next);
   sec.append(head, stripWrap);
   expand.onclick = () => {
-    fillRail();
-    sec.classList.add('revealed');
+    // render the rest only on explicit request
+    while (rendered < items.length) appendChunk(items.length - rendered);
+    sec._mcRailRendered = rendered;
+    reveal();
     const on = sec.classList.toggle('expanded');
     expand.textContent = on ? 'Згорнути' : 'Показати все';
   };
@@ -2040,6 +2235,7 @@ const STREAM_HUBS = [
   { id: 'sky', label: 'Sky', provider: 29, region: 'GB', logo: '/1Yvl9eP3pmktqChitnFhHJHcBtX.png', color: '#e6b0ff', tagline: 'Британські прем’єри й HBO' }
 ];
 const _hubCache = new Map();
+let _hubRenderToken = 0;
 
 function _hubDiscover(hub, extra) {
   const p = new URLSearchParams({
@@ -2118,7 +2314,9 @@ async function fetchHubRails(hubId) {
 }
 
 function renderHubPills(scope) {
-  const active = state.home.hub || 'all';
+  let active = null;
+  try { active = localStorage.getItem('mycinema.home.hub'); } catch (e) {}
+  active = active || state.home.hub || 'all';
   const wrap = el('div', 'hub-pills');
   STREAM_HUBS.forEach(h => {
     const b = el('button', 'hub-pill' + (h.id === active ? ' active' : ''), h.label);
@@ -2127,6 +2325,8 @@ function renderHubPills(scope) {
       state.home.hub = h.id;
       try { localStorage.setItem('mycinema.home.hub', h.id); } catch (e) {}
       _clearHeroTimer();
+      // re-render even when base recommendations sig is unchanged; hub changed
+      if (typeof invalidateHomeDom === 'function') invalidateHomeDom();
       if (scope === 'streamings') renderStreamings(); else refresh();
     };
     wrap.append(b);
@@ -2264,96 +2464,192 @@ function renderStreamings() {
   box.append(grid);
 }
 
+
+// ---- Streaming hero: adapted per hub, not a general hero fallback. --------
+function buildStreamingHubHero(hubId, rails) {
+  const hub = (typeof STREAM_HUBS !== 'undefined' ? STREAM_HUBS.find(x => x.id === hubId) : null) || { id: hubId, label: hubId, tagline: '' };
+  const pool = [];
+  const seen = new Set();
+  (rails || []).forEach(r => {
+    (r.items || []).forEach(it => {
+      if (!it || !it.key || seen.has(it.key)) return;
+      seen.add(it.key);
+      pool.push(it);
+    });
+  });
+  if (!pool.length) return null;
+  const item = pool[0];
+  const slides = pool.slice(1, 6);
+  return {
+    item,
+    slides,
+    badge: '✨ ' + hub.label,
+    streaming: hub.label,
+    why: hub.tagline || ('Добірки для ' + hub.label),
+    moreLabel: 'Детальніше',
+    listLabel: 'У список',
+    hub
+  };
+}
+
+function renderHubHero(host, wrap, hero) {
+  if (!host || !wrap || !hero) return;
+  const old = wrap.querySelector('.home-hero');
+  if (old) old.remove();
+  // hero first, streaming pills UNDER it, then rails; don't put pills above hero.
+  const anchor = wrap.querySelector('.hub-pills') || host;
+  wrap.insertBefore(renderHomeHero(hero), anchor);
+}
+
 function renderHomeRails(recs, wrap) {
   const type = state.home.tab;
-  const items = (recs.items || []).filter(x =>
-    x.type === type &&
-    !(typeof isTrackedInLib === 'function' ? isTrackedInLib(x.key) : !!lib[x.key]) &&
-    !(typeof isDismissed === 'function' && isDismissed(x.key)));
-  const g = state.home.general || {};
-  const genreNames = {};
-  (typeof GENRES !== 'undefined' ? GENRES : []).forEach(x => { genreNames[x.id] = x.name; });
-  const criteria = (typeof RATING_CRITERIA !== 'undefined' ? RATING_CRITERIA : [])
-    .map(x => ({ key: x.key, label: x.label }));
-  const seedYears = (recs.seedList || [])
-    .map(x => parseInt(x.year, 10))
-    .filter(y => y > 1985);
-  const tvStreams = (g.tvStreams || []).map(st => ({
-    id: st.id, title: st.title, logo: st.logo, items: getTvStreamItems(st)
-  }));
-  const opts = {
-    items,
-    general: g,
-    tvStreams,
-    seeds: recs.seedList || [],
-    topGenres: recs.topGenres || [],
-    topCast: recs.topCast || [],
-    topDirectors: recs.topDirectors || [],
-    topKeywords: recs.topKeywords || [],
-    names: recs.names || {},
-    genreNames,
-    collections: recs.collections || [],
-    seedRecs: (recs.seedRecs || []).map(sr => ({
-      key: sr.key,
-      items: (sr.items || []).filter(x =>
-        x.type === type &&
-        !(typeof isTrackedInLib === 'function' ? isTrackedInLib(x.key) : !!lib[x.key]) &&
-        !(typeof isDismissed === 'function' && isDismissed(x.key)))
-    })),
-    criteria,
-    moods: (typeof MOODS !== 'undefined' ? MOODS : {}),
-    seedYears,
-    decades: [1980, 1990, 2000, 2010, 2020],
-    type,
-    mode: recs.mode || state.home.mode || 'balance',
-    userId: (window.currentUser && window.currentUser.uid) || 'guest',
-    dateKey: new Date().toISOString().slice(0, 10),
-    nonce: state.home.refreshNonce || 0,
-    nowYear: new Date().getFullYear(),
-    limit: 18,
-    ratingOf: (x) => (typeof imdbRef === 'function' ? imdbRef(x) : null)
-  };
-  const result = (typeof buildRails === 'function') ? buildRails(opts) : { hero: null, rails: [] };
-  state.home.rails = result;
-  if (result.hero) wrap.append(renderHomeHero(result.hero));
+  _hubRenderToken++;   // invalidate any in-flight hub request
 
+  let hubId = 'all';
   if (type === 'tv') {
-    try { state.home.hub = localStorage.getItem('mycinema.home.hub') || state.home.hub || 'all'; } catch (e) {}
+    try { hubId = localStorage.getItem('mycinema.home.hub') || state.home.hub || 'all'; } catch (e) { hubId = state.home.hub || 'all'; }
+    state.home.hub = hubId;
     wrap.append(renderHubPills());
   }
+  const specificHub = type === 'tv' && hubId !== 'all';
 
   const host = el('div', 'rails-host');
   wrap.append(host);
+  host._mcRemainingRails = [];
+
+  const renderMoreBtn = () => {
+    let btn = host.querySelector('.home-more-rails');
+    if (!host._mcRemainingRails.length) { if (btn) btn.remove(); return; }
+    if (!btn) {
+      btn = el('button', 'home-more home-more-rails', 'Показати ще підбірки');
+      btn.type = 'button';
+      btn.addEventListener('click', () => {
+        const batch = host._mcRemainingRails.splice(0, HOME_RAIL_LIMIT);
+        batch.forEach(r => host.insertBefore(renderRailSection(r, false), btn));
+        cancelRailIdle();
+        resumeRailIdle(host);
+        renderMoreBtn();
+      });
+      host.append(btn);
+    }
+  };
+
   const paint = (res) => {
+    cancelRailIdle();
     host.querySelectorAll('.rail-section').forEach(sec => { if (sec._railIO) sec._railIO.disconnect(); });
     host.replaceChildren();
-    res.rails.forEach((r) => host.append(renderRailSection(r, true)));
+    const all = Array.isArray(res && res.rails) ? res.rails : [];
+    const hubReserve = !specificHub && type === 'tv' ? TV_HUB_EXTRA_LIMIT : 0;
+    const activeCount = Math.max(1, HOME_RAIL_LIMIT - hubReserve);
+    const active = all.slice(0, activeCount);
+    const rest = all.slice(activeCount);
+    // first 4 are synchronous for an instant first screen; rest are idle-rendered
+    active.forEach((r, i) => host.append(renderRailSection(r, i < 4)));
+    host._mcRemainingRails = rest;
+    renderMoreBtn();
+    if (!all.length) host.append(el('div', 'home-note', specificHub ? 'Немає добірок для цього стрімінгу.' : 'Немає рейок для показу.'));
+    resumeRailIdle(host);
   };
-  paint(result);
 
+  // ---- General rails ONLY for «Усі» / non-TV. Specific streaming renders nothing general.
+  if (!specificHub) {
+    const items = (recs.items || []).filter(x =>
+      x.type === type &&
+      !(typeof isTrackedInLib === 'function' ? isTrackedInLib(x.key) : !!lib[x.key]) &&
+      !(typeof isDismissed === 'function' && isDismissed(x.key)));
+    const g = state.home.general || {};
+    const genreNames = {};
+    (typeof GENRES !== 'undefined' ? GENRES : []).forEach(x => { genreNames[x.id] = x.name; });
+    const criteria = (typeof RATING_CRITERIA !== 'undefined' ? RATING_CRITERIA : [])
+      .map(x => ({ key: x.key, label: x.label }));
+    const seedYears = (recs.seedList || [])
+      .map(x => parseInt(x.year, 10))
+      .filter(y => y > 1985);
+    const tvStreams = (g.tvStreams || []).map(st => ({
+      id: st.id, title: st.title, logo: st.logo, items: getTvStreamItems(st)
+    }));
+    const opts = {
+      items,
+      general: g,
+      tvStreams,
+      seeds: recs.seedList || [],
+      topGenres: recs.topGenres || [],
+      topCast: recs.topCast || [],
+      topDirectors: recs.topDirectors || [],
+      topKeywords: recs.topKeywords || [],
+      names: recs.names || {},
+      genreNames,
+      collections: recs.collections || [],
+      seedRecs: (recs.seedRecs || []).map(sr => ({
+        key: sr.key,
+        items: (sr.items || []).filter(x =>
+          x.type === type &&
+          !(typeof isTrackedInLib === 'function' ? isTrackedInLib(x.key) : !!lib[x.key]) &&
+          !(typeof isDismissed === 'function' && isDismissed(x.key)))
+      })),
+      criteria,
+      moods: (typeof MOODS !== 'undefined' ? MOODS : {}),
+      seedYears,
+      decades: [1980, 1990, 2000, 2010, 2020],
+      type,
+      mode: recs.mode || state.home.mode || 'balance',
+      userId: (window.currentUser && window.currentUser.uid) || 'guest',
+      dateKey: new Date().toISOString().slice(0, 10),
+      nonce: state.home.refreshNonce || 0,
+      nowYear: new Date().getFullYear(),
+      limit: HOME_RAIL_BUILD_LIMIT,
+      ratingOf: (x) => (typeof imdbRef === 'function' ? imdbRef(x) : null)
+    };
+    const result = (typeof buildRails === 'function') ? buildRails(opts) : { hero: null, rails: [] };
+    state.home.rails = result;
+    if (result.hero) wrap.insertBefore(renderHomeHero(result.hero), wrap.querySelector('.hub-pills') || host);
+    paint(result);
+  } else {
+    state.home.rails = { hero: null, rails: [] };
+  }
+
+  // ---- TV hub rails ----
   if (type === 'tv' && typeof fetchHubRails === 'function') {
-    const hubId = state.home.hub || 'all';
+    const hubToken = ++_hubRenderToken;
     fetchHubRails(hubId).then(extra => {
       if (!host.isConnected) return;
-      const hubOpts = hubId === 'all'
-        ? Object.assign({}, opts, { extraRails: extra, limit: 20 })
-        : {
-            items: [], general: {}, generalPool: [], tvStreams: [],
-            seeds: [], seedRecs: [], topGenres: [], topCast: [], topDirectors: [],
-            topKeywords: [], names: {}, genreNames: {}, collections: [], criteria: [],
-            moods: {}, seedYears: [], decades: [],
-            type: 'tv', mode: 'none', nowYear: opts.nowYear, userId: opts.userId,
-            dateKey: opts.dateKey, nonce: 0, limit: 12, ratingOf: opts.ratingOf,
-            extraRails: extra
-          };
-      const merged = buildRails(hubOpts);
-      state.home.rails = merged;
-      paint(merged);
+      // ignore stale async hub results if the user switched hub before this resolved
+      if (hubToken !== _hubRenderToken) return;
+      if ((state.home.hub || 'all') !== hubId) return;
+
+      const clean = (extra || []).filter(r => r && r.items && r.items.length);
+
+      if (specificHub) {
+        // IMPORTANT: a specific streaming shows ONLY its own rails, no general/local rails.
+        // Hero is restored, but adapted to THIS streaming, not a general fallback.
+        const hubHero = buildStreamingHubHero(hubId, clean);
+        state.home.rails = { hero: hubHero, rails: clean };
+        paint({ hero: hubHero, rails: clean });
+        renderHubHero(host, wrap, hubHero);
+        return;
+      }
+
+      /* Для «Усі» дозавантажуємо лише нові рейки; картки всередині рейки
+         лишаються порційними. Не заливаємо десятки рейок у DOM посеред скролу. */
+      const have = new Set([...host.querySelectorAll('.rail-section .section-title')].map(x => x.textContent));
+      const room = HOME_RAIL_LIMIT - host.querySelectorAll('.rail-section').length;
+      let added = 0;
+      clean.forEach(r => {
+        if (have.has(r.title)) return;
+        have.add(r.title);
+        if (added < room) {
+          const btn = host.querySelector('.home-more-rails');
+          host.insertBefore(renderRailSection(r, false), btn);
+          added++;
+        } else {
+          host._mcRemainingRails.push(r);
+        }
+      });
+      resumeRailIdle(host);
+      renderMoreBtn();
     });
   }
 }
-
-
 
 
 
@@ -2362,6 +2658,7 @@ function renderHomeContent(taste) {
   if (!state.home.view) {
     try { state.home.view = localStorage.getItem('mycinema.home.view') || 'my'; } catch { state.home.view = 'my'; }
   }
+  cancelRailIdle();
   box.replaceChildren(); box.style.padding = 'var(--mc-home-pad, 0)';
 
   if (state.home.view === 'my') {
@@ -2373,7 +2670,14 @@ function renderHomeContent(taste) {
   if (state.home.view === 'my') {
     const recs = state.home.recs;
 
-    if (recs && recs.seeds > 0) {
+    let _hubSpecific = false;
+    if (state.home.tab === 'tv') {
+      let _hub = state.home.hub;
+      try { _hub = localStorage.getItem('mycinema.home.hub') || _hub || 'all'; } catch (e) {}
+      _hubSpecific = (_hub || 'all') !== 'all';
+    }
+    if (recs && (recs.seeds > 0 || _hubSpecific || state.home.tab === 'tv')) {
+      // always render TV hub pills, even before a TV seed exists
       renderHomeRails(recs, wrap);
     } else {
       wrap.append(el('div', 'home-note', 'Постав оцінку 7+ або ❤️ улюбленому фільму чи серіалу — і тут з\'являться персональні рекомендації.'));
@@ -2508,6 +2812,7 @@ function buildContinueWatchingSection() {
             .then(d => {
               const epsArr = d.episodes || [];
               _nextEpSeasonCache.set(cacheKey, epsArr);
+              while (_nextEpSeasonCache.size > 200) _nextEpSeasonCache.delete(_nextEpSeasonCache.keys().next().value);
               applySeasonData(epsArr);
             })
             .catch(() => {});

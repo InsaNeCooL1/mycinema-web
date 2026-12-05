@@ -299,6 +299,12 @@ function createListItem(r, showNumber, number) {
     item.append(acts);
   }
   item.addEventListener("click", () => openCard(r));
+  // keyboard nav: create focusable list items directly instead of global re-scan
+  if (typeof isKbdNavEnabled === 'function' && isKbdNavEnabled()) {
+    if (!item.hasAttribute('tabindex')) item.setAttribute('tabindex', '0');
+    if (!item.hasAttribute('role')) item.setAttribute('role', 'button');
+    item.dataset.mcA11y = '1';
+  }
   return item;
 }
 

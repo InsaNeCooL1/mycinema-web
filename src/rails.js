@@ -297,7 +297,10 @@ function fmtRailNum(v) {
 function selectDescriptors(ctx, candidates, rng) {
   const pinned = candidates.filter(c => c.pinned);
   const rest = candidates.filter(c => !c.pinned);
-  const quotas = { personal: 5, quality: 2, catalog: 2 };
+  // 9-slot scheme: core + mode pinned, personal 3, quality 2, catalog 2.
+  // With ctx.limit > 9 the pool is still filled with `extras` up to ctx.limit;
+  // with the home limit (9) these quotas keep catalog/quality visible.
+  const quotas = { personal: 3, quality: 2, catalog: 2 };
   const picked = pinned.slice();
   const usedKinds = {};
   const bump = (c) => { usedKinds[c.kind] = (usedKinds[c.kind] || 0) + 1; };

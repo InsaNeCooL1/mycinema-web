@@ -13,7 +13,7 @@
 
 
 
-  #overlay { padding: 24px; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); }
+  #overlay { padding: 24px; background: rgba(0, 0, 0, 0.85); backdrop-filter: none; }
   #overlay:not(.open) { backdrop-filter: none; }
   #card { box-shadow: 0 25px 80px rgba(0,0,0,0.8); border: 1px solid rgba(var(--white-rgb), .08); }
   #overlay #card { max-width: min(1300px, 95vw); width: 100%; height: min(92vh, 100%); border-radius: var(--r-lg); }
@@ -55,7 +55,7 @@
 .sync-indicator.saved { color: var(--success); }
 .sync-indicator.error { color: var(--danger); }
 
-#auth-modal, .settings-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .85); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(8px); padding-top: 0px; padding-bottom: 0px; }
+#auth-modal, .settings-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .85); display: none; align-items: center; justify-content: center; z-index: 1400; backdrop-filter: blur(8px); padding-top: 0px; padding-bottom: 0px; }
 .settings-modal.open { display: flex; }
 .auth-box, .settings-box { background: var(--bg-1); padding: 26px; border-radius: var(--r-lg); width: 90%; max-width: 400px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); display: flex; flex-direction: column; gap: 12px; border: 1px solid rgba(var(--white-rgb), .05); max-height: 85vh; overflow-y: auto; }
 .auth-box h2, .settings-box h2 { margin: 0 0 6px; text-align: center; font-size: 20px; font-family: var(--serif); font-weight: 600; font-style: italic; }

@@ -73,6 +73,10 @@
         if (!canGoBack) {
           window._mcDirectEntry = false;
           try { history.replaceState({ mc: 0 }, '', location.pathname + location.search); } catch (e) {}
+          /* Прямий вхід: історії для кроку назад немає, тому закриваємо
+             картку локально і лише потім перемикаємо таб (інакше setTab
+             зробить ще один history.go і може вийти із застосунку). */
+          cardStack.length = 0;
           closeCard();
           setTab('home');
         } else closeCard();
@@ -170,11 +174,17 @@
       SHEET_PANEL._y0 = e.clientY;
       
       SHEET_PANEL._swiping = SHEET_PANEL.scrollTop <= 0;
+      if (SHEET_PANEL._swiping && SHEET_PANEL.setPointerCapture) {
+        try { SHEET_PANEL.setPointerCapture(e.pointerId); } catch (err) {}
+      }
     });
     SHEET_PANEL.addEventListener('pointermove', (e) => {
       if (!SHEET_PANEL._swiping) return;
       SHEET_PANEL._dy = e.clientY - SHEET_PANEL._y0;
-      if (SHEET_PANEL._dy > 0) SHEET_PANEL.style.transform = `translateY(${SHEET_PANEL._dy}px)`;
+      if (SHEET_PANEL._dy > 0) {
+        if (e.cancelable) e.preventDefault();
+        SHEET_PANEL.style.transform = `translateY(${SHEET_PANEL._dy}px)`;
+      }
     });
     const finish = () => {
       if (!SHEET_PANEL._swiping) return;
@@ -240,10 +250,12 @@
       const tv = r.type === 'tv';
       const watchBtn = mobSheetItem(isW ? 'Переглянуто' : 'Дивлюсь', isW ? MV.check : MV.play, () => {
         const newStatus = isW ? null : 'watched';
-        let newEps = s.watchedEpisodes || [];
-        if (tv && newStatus === 'watched') {
-          newEps = [];
-          ctx.details?.seasons?.forEach(season => {
+        /* Ніколи не стираємо прогрес серій. Якщо серіал щойно позначено
+           переглянутим і список серій порожній, заповнюємо його лише тоді,
+           коли деталі сезонів реально завантажені. */
+        let newEps = (s.watchedEpisodes || []).slice();
+        if (tv && newStatus === 'watched' && newEps.length === 0 && ctx.details?.seasons?.length) {
+          ctx.details.seasons.forEach(season => {
             if (season.season_number !== 0) {
               const cnt = (season.episodes && season.episodes.length) ? season.episodes.length : (season.episode_count || 0);
               for (let i = 1; i <= cnt; i++) newEps.push(season.season_number + '-' + i);
@@ -269,17 +281,29 @@
         if (r.type === 'tv') {
           const done = (s.watchedEpisodes || []).length;
           const total = ctx.details?.number_of_episodes || 0;
-          const meta = done > 0 ? `${done}/${total || '?'} серій · ${Math.round((done / Math.max(1, total)) * 100)}%` : '';
+          const meta = done > 0 ? `${done}/${total || '?'} серій` + (total > 0 ? ` · ${Math.round((done / total) * 100)}%` : '') : '';
           if (meta) body.append(el('div', 'mob-sheet-meta', meta));
         }
       }
       if (lib[r.key]) {
         body.append(mobSheetItem('Видалити', MV.trash, () => {
           mobSheetClose();
-          if (confirm('Видалити тайтл?')) {
+          if (confirm('Прибрати цей тайтл зі списку?\nОцінки, нотатки та прогрес серій збережуться.')) {
             const snap = lib[r.key] || r;
-            removeLibItem(r.key);
-            logActivity && logActivity({ cat: 'remove', sub: 'delete', icon: '🗑️', text: 'Видалено з бібліотеки', item: snap });
+            const hasR = snap.ratings && Object.values(snap.ratings).some(v => v > 0);
+            const hasSR = snap.seasonRatings && Object.keys(snap.seasonRatings).length > 0;
+            const hasNotes = (snap.notes && snap.notes.trim()) || (snap.notesHistory && snap.notesHistory.length > 0);
+            const hasFav = snap.favorite === true;
+            const hasEps = snap.watchedEpisodes && snap.watchedEpisodes.length > 0;
+            const hasTasteFlags = snap.excludeFromProfile !== undefined || snap.antiSeed === true;
+            if (hasR || hasSR || hasNotes || hasFav || hasEps || hasTasteFlags) {
+              lib[r.key].status = null;
+              lib[r.key].updated = Date.now();
+              _dirtyItems.add(r.key);
+            } else {
+              removeLibItem(r.key);
+              logActivity && logActivity({ cat: 'remove', sub: 'delete', icon: '🗑️', text: 'Видалено з бібліотеки', item: snap });
+            }
             saveNow(); closeCard();
           }
         }, ' mob-sheet-item-danger'));

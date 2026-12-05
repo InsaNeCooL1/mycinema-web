@@ -221,7 +221,7 @@
 .rail-strip { min-height: 230px; padding: 24px 2px 14px; margin-top: -12px; }
 .rail-strip .rec-card {
   transform-origin: 50% 88%;
-  transition: transform .32s cubic-bezier(.2,.8,.2,1), filter .32s ease;
+  transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s ease;
 }
 
 
@@ -257,7 +257,7 @@
 
 @media (hover: hover) {
   .rail-strip .rec-card:hover { transform: translateY(-8px) scale(1.11); z-index: 6; }
-  .rail-strip .rec-card:hover .rec-poster { filter: brightness(.72) saturate(1.12); }
+  .rail-strip .rec-card:hover .rec-poster { opacity: .78; }
   .rail-strip .rec-card:hover .rec-poster-wrap::after { opacity: 1; }
   .rail-strip .rec-card:hover .rec-poster-wrap::before { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   .rail-strip .rec-card:hover .row-title { color: var(--accent, #ffb86c); }
@@ -296,6 +296,7 @@
   background: linear-gradient(to top, rgba(14,14,16,.92) 0%, rgba(14,14,16,.45) 38%, transparent 75%);
 }
 .rec-card-wide .rec-poster { aspect-ratio: 16 / 9; height: 100%; object-fit: cover; }
+.rail-strip .rec-poster { box-shadow: none; }
 
 
 .home-hero-dots { pointer-events: none; }
@@ -362,8 +363,8 @@
   object-fit: contain;
   object-position: left bottom;
 }
-.rec-title-logo.logo-normal { filter: drop-shadow(0 2px 10px rgba(0,0,0,.85)); }
-.rec-title-logo.logo-is-dark { filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0,0,0,.8)); opacity: .92; }
+.rec-title-logo.logo-normal { }
+.rec-title-logo.logo-is-dark { filter: brightness(0) invert(1); opacity: .92; }
 .rail-strip .rec-card:hover .wide-poster-title { transform: translateY(-3px); }
 
 

@@ -59,6 +59,7 @@ if (typeof window.MutationObserver === 'undefined') {
 
 
 
+function setupDom() {
 document.body.innerHTML = `
   <input id="q" type="search" placeholder="" />
   <div id="results"></div>
@@ -92,6 +93,8 @@ document.body.innerHTML = `
     <button id="onb-submit"></button>
   </div>
 `;
+}
+setupDom();
 
 
 
@@ -121,6 +124,7 @@ loadScript('src/home.js');
 
 
 beforeEach(() => {
+  vi.clearAllMocks();
   localStorage.clear();
   window.lib = {};
   window.currentUser = null;

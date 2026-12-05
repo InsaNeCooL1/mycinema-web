@@ -23,6 +23,7 @@
     '.mc-pc-buffered{background:rgba(255,255,255,.4);}',
     '.mc-pc-played{background:var(--mc-accent);z-index:1;}',
     '.mc-pc-seek input{position:relative;z-index:2;width:100%;margin:0;height:27px;opacity:0;cursor:pointer;}',
+    '.mc-pc-seek:focus-within .mc-pc-track{box-shadow:0 0 0 2px var(--mc-accent);}',
     '.mc-pc-vol{display:flex;align-items:center;gap:3px;}',
     '.mc-pc-vol input{width:108px;accent-color:var(--mc-accent);cursor:pointer;}',
     '.mc-pc-vol input[hidden]{display:none;}',
@@ -64,6 +65,7 @@
     if (!host || !video) return null;
     var doc = host.ownerDocument;
     injectStyle(doc);
+    var prevControls = video.controls;
     video.controls = false;
 
     var root = doc.createElement('div');
@@ -105,11 +107,13 @@
     var absoluteTime = false;
     var onSeek = typeof opts.onSeek === 'function' ? opts.onSeek : null;
     var seekPreview = null;
-    function duration() { return fixedDuration > 0 ? fixedDuration : (video.duration || 0); }
+    function duration() {
+      var d = fixedDuration > 0 ? fixedDuration : (video.duration || 0);
+      return isFinite(d) && d > 0 ? d : 0;
+    }
     function setTotalDuration(sec) {
       sec = Number(sec) || 0;
-      
-      if (sec > 0) fixedDuration = sec;
+      fixedDuration = sec > 0 ? sec : 0;
       if (typeof syncTime === 'function') syncTime();
     }
     function setTimeOffset(sec, absolute) {
@@ -173,7 +177,7 @@
         seekPreview = target;
         syncTime();
       } else {
-        try { video.currentTime = target; } catch (e) {}
+        try { video.currentTime = target - absOffset(); } catch (e) {}
       }
       show();
     });
@@ -210,7 +214,10 @@
       if (destroyed) return;
       var tag = (e.target && e.target.tagName) || '';
       if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
-      if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); togglePlay(); }
+      if (e.key === ' ' || e.key === 'Spacebar') {
+        if (/^(BUTTON|A)$/.test(tag)) return;
+        e.preventDefault(); togglePlay();
+      }
       else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
         var now = video.currentTime || 0;
@@ -253,6 +260,14 @@
           doc.removeEventListener('keydown', show, { passive: true });
           doc.removeEventListener('keydown', onDocKeydown);
         }
+        video.removeEventListener('play', syncPlay);
+        video.removeEventListener('pause', syncPlay);
+        video.removeEventListener('timeupdate', syncTime);
+        video.removeEventListener('progress', syncTime);
+        video.removeEventListener('loadedmetadata', syncTime);
+        video.removeEventListener('durationchange', syncTime);
+        video.removeEventListener('volumechange', syncVol);
+        video.controls = prevControls;
         if (root.parentNode) root.parentNode.removeChild(root);
       }
     };

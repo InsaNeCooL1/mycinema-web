@@ -113,6 +113,7 @@ async function loadStreamingForForward(ref) {
   const hubId = resolveStreamingHub(ref);
   const hub = (typeof STREAM_HUBS !== 'undefined' ? STREAM_HUBS : []).find(x => x.id === hubId);
   if (!hub || hub.id === 'all') return;
+  overlay.classList.add('open');
   const ctx = makeStreamingCtx(hubId);
   ctx.hub = hub;
   cardStack.push(ctx);

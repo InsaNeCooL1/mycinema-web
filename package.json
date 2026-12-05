@@ -2,6 +2,10 @@
   "name": "mycinema-web",
   "version": "1.0.0",
   "description": "MyCinema WEB — PWA client",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "packageManager": "npm@12.2.3",
   "scripts": {
     "build": "node build.cjs",
     "test": "vitest run",
@@ -20,6 +24,7 @@
   },
   "homepage": "https://github.com/InsaNeCooL1/mycinema-web#readme",
   "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
     "jsdom": "^31.0.1",
     "vitest": "^5.1.0"

@@ -58,9 +58,14 @@ function setTab(t, opts) {
   }
   _cardClosingForNav = false;
   if (t !== 'settings' && typeof restoreSettingsPageBoxes === 'function') restoreSettingsPageBoxes();
+  const _prevTab = state.tab;
+  // cache home DOM instead of destroying it; hide on other tabs, restore on return
+  if (_prevTab === 'home' && t !== 'home' && typeof stashHomeDom === 'function') stashHomeDom();
   state.tab = t;
   
   if (t !== 'home' && typeof _clearHeroTimer === 'function') _clearHeroTimer();
+  if (t !== 'home' && typeof cancelRailIdle === 'function') cancelRailIdle();
+  if (t === 'home' && _prevTab !== 'home' && typeof restoreHomeDom === 'function') restoreHomeDom();
   if (typeof VALID_TABS !== 'undefined' && VALID_TABS.has(t)) {
     try { localStorage.setItem('mycinema.activeTab', t); } catch {}
   }
@@ -106,7 +111,14 @@ function setTypeFilter(f) {
 }
 
 (function initHeaderScroll() {
-  const update = () => document.body.classList.toggle('scrolled', (window.scrollY || 0) >= 40);
+  // only touch the DOM when the 40px threshold is crossed, not on every scroll event
+  let lastScrolled = null;
+  const update = () => {
+    const scrolled = (window.scrollY || 0) >= 40;
+    if (scrolled === lastScrolled) return;
+    lastScrolled = scrolled;
+    document.body.classList.toggle('scrolled', scrolled);
+  };
   window.addEventListener('scroll', update, { passive: true });
   update();
 })();
@@ -273,7 +285,8 @@ document.getElementById('auth-modal')?.addEventListener('click', (e) => {
 
 (function initRadioRoles() {
   function apply() {
-    var groups = document.querySelectorAll('.score-lights');
+    var scope = document.getElementById('card') || document.body;
+    var groups = scope.querySelectorAll('.score-lights');
     for (var g = 0; g < groups.length; g++) {
       var rg = groups[g];
       if (rg.getAttribute('role') !== 'radiogroup') rg.setAttribute('role', 'radiogroup');
@@ -296,8 +309,20 @@ document.getElementById('auth-modal')?.addEventListener('click', (e) => {
     scheduled = true;
     requestAnimationFrame(function () { scheduled = false; apply(); });
   }
-  var obs = new MutationObserver(scheduleApply);
-  obs.observe(document.body, { childList: true, subtree: true });
+  var obs = new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) {
+      var added = muts[i].addedNodes;
+      for (var j = 0; j < added.length; j++) {
+        var n = added[j];
+        if (n.nodeType !== 1) continue;
+        if (n.matches && n.matches('.score-lights, .light')) { scheduleApply(); return; }
+        if (n.querySelector && n.querySelector('.score-lights, .light')) { scheduleApply(); return; }
+      }
+    }
+  });
+  // observe only the card subtree, not the whole document (score blocks are created there)
+  var obsRoot = document.getElementById('card') || document.body;
+  obs.observe(obsRoot, { childList: true, subtree: true });
   document.addEventListener('click', function(e) {
     var light = e.target.closest && e.target.closest('.light');
     if (!light) return;

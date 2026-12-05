@@ -6,6 +6,10 @@ const COMPANY_CACHE_MAX = 25;
 
 const _companyInfoMem = new Map();
 const _companyPageMem = new Map();
+const COMPANY_MEM_MAX = 100;
+function _trimCompanyMem(m) {
+  while (m.size > COMPANY_MEM_MAX) m.delete(m.keys().next().value);
+}
 
 function readCompanyCacheAll() {
   const raw = typeof mcCacheGet === 'function' ? mcCacheGet(COMPANY_CACHE_KEY, {}) : {};
@@ -49,7 +53,7 @@ async function fetchCompanyInfoCached(companyId) {
   if (entry && entry.info && (Date.now() - (entry.ts || 0)) < COMPANY_CACHE_TTL) {
     entry.ts = Date.now();
     writeCompanyCacheAll(cache);
-    _companyInfoMem.set(idStr, entry.info);
+    _companyInfoMem.set(idStr, entry.info); _trimCompanyMem(_companyInfoMem);
     return entry.info;
   }
 
@@ -69,7 +73,7 @@ async function fetchCompanyInfoCached(companyId) {
     } : null
   };
 
-  _companyInfoMem.set(idStr, info);
+  _companyInfoMem.set(idStr, info); _trimCompanyMem(_companyInfoMem);
   cache[idStr] = { ...(cache[idStr] || {}), ts: Date.now(), info };
   writeCompanyCacheAll(cache);
   return info;
@@ -91,7 +95,7 @@ async function fetchCompanyDiscoverPage(companyId, mediaType, sortBy, page) {
         totalResults: entry[cacheField].totalResults || 0,
         totalPages: entry[cacheField].totalPages || 1
       };
-      _companyPageMem.set(memKey, res);
+      _companyPageMem.set(memKey, res); _trimCompanyMem(_companyPageMem);
       return res;
     }
   }
@@ -120,7 +124,7 @@ async function fetchCompanyDiscoverPage(companyId, mediaType, sortBy, page) {
     totalResults: d.total_results || items.length,
     totalPages: d.total_pages || 1
   };
-  _companyPageMem.set(memKey, res);
+  _companyPageMem.set(memKey, res); _trimCompanyMem(_companyPageMem);
 
   if (isDefaultFirst) {
     const cache = readCompanyCacheAll();

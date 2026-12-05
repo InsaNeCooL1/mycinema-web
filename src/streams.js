@@ -177,7 +177,8 @@
       if (!res || !next || next.indexOf('#') === 0) continue;
       var w = parseInt(res[1], 10), h = parseInt(res[2], 10);
       var label = w >= 3000 ? '4K' : (w >= 1900 ? '1080p' : (h >= 700 ? '720p' : h + 'p'));
-      var vurl = next.indexOf('http') === 0 ? next : baseUrl + next.replace(/^\.?\//, '');
+      var vurl;
+      try { vurl = new URL(next, baseUrl).href; } catch (e) { vurl = next.indexOf('http') === 0 ? next : baseUrl + next.replace(/^\.?\//, ''); }
       variants.push({ width: w, height: h, label: label, url: vurl });
     }
     variants.sort(function (a, b) { return b.width - a.width; });
@@ -190,16 +191,19 @@
     if (qualCache[m3u8Url]) return Promise.resolve(qualCache[m3u8Url]);
     var base = m3u8Url.substring(0, m3u8Url.lastIndexOf('/') + 1);
     
-    var directFetch = fetch(m3u8Url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var tm = ctl ? setTimeout(function () { ctl.abort(); }, 8000) : null;
+    var directFetch = fetch(m3u8Url, ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).finally(function () { if (tm) clearTimeout(tm); });
     var loadPlaylist = /^https?:\/\/(?:[^/?#]*\.)?tortuga\.tw\//i.test(m3u8Url)
       ? directFetch
       : (typeof px === 'function' ? px(m3u8Url).catch(function () { return directFetch; }) : directFetch);
     return loadPlaylist.then(function (text) {
       var v = parseMaster(text, base);
-      qualCache[m3u8Url] = v;
+      if (v && v.length) qualCache[m3u8Url] = v;
       return v;
     }).catch(function () {
-      qualCache[m3u8Url] = [];
+      /* не кешуємо порожній результат: тимчасова помилка не має
+         назавжди позбавляти джерело списку якостей */
       return [];
     });
   }
@@ -798,7 +802,7 @@
     } else if (targetEl) {
       var req = targetEl.requestFullscreen || targetEl.webkitRequestFullscreen;
       if (req) {
-        Promise.resolve(req.call(targetEl)).then(function () { setNativeFullscreen(true); }).catch(function () { setNativeFullscreen(true); });
+        Promise.resolve(req.call(targetEl)).then(function () { setNativeFullscreen(true); }).catch(function () { setNativeFullscreen(false); });
       } else {
         setNativeFullscreen(true);
       }
@@ -827,10 +831,12 @@
     if (v) {
       var vid = v.querySelector('video');
       var watchedTime = 0;
+      var watchedSec = 0;
       if (vid) {
         watchedTime = vid.currentTime || 0;
         if (v._resumeKey) saveResumePos(v._resumeKey, vid.currentTime || 0, vid.duration || 0);
         if (v._whPlayAt) { v._whWatchedMs = (v._whWatchedMs || 0) + (Date.now() - v._whPlayAt); v._whPlayAt = 0; }
+        watchedSec = Math.floor((v._whWatchedMs || 0) / 1000);
         if (window.MCWH && v._whMeta && (v._whWatchedMs || 0) >= 3000) {
           window.MCWH.record({
             key: v._whMeta.key || '', title: v._whMeta.title || '', type: v._whMeta.type || '',
@@ -846,7 +852,7 @@
       if (v._controls) { try { v._controls.destroy(); } catch (e) {} }
       var onClosed = v._onClosed;
       v.remove();
-      if (typeof onClosed === 'function') onClosed(watchedTime);
+      if (typeof onClosed === 'function') onClosed(watchedSec);
     }
   }
 
@@ -975,7 +981,7 @@
 
     var video = document.createElement('video');
     video.controls = false; video.autoplay = true; video.playsInline = true;
-    video.setAttribute('playsinline', ''); video.setAttribute('crossorigin', 'anonymous');
+    video.setAttribute('playsinline', '');
     video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain;';
 
     if (subtitle) {
@@ -1113,11 +1119,12 @@
           video.removeEventListener('loadedmetadata', seek);
         };
         if (pos > 0) video.addEventListener('loadedmetadata', seek);
-        video.play().catch(function () {});
+        video.play().catch(function () { if (typeof showSyncToast === 'function') showSyncToast('▶ Натисніть, щоб відтворити'); });
       }
       if (isHls && !meta.forceHls && video.canPlayType('application/vnd.apple.mpegurl')) {
+        if (ov._hls) { try { ov._hls.destroy(); } catch (e) {} ov._hls = null; }
         video.src = mediaSrc;
-        video.addEventListener('loadedmetadata', applyNativeAudio);
+        video.addEventListener('loadedmetadata', applyNativeAudio, { once: true });
         afterSeek();
       } else if (isHls) {
         ensureHls().then(function (Hls) {
@@ -1128,7 +1135,8 @@
               hlsOpts.loader = createProxyLoader(Hls.DefaultConfig.loader);
               hlsOpts.fLoader = createProxyLoader(Hls.DefaultConfig.fLoader || Hls.DefaultConfig.loader);
             }
-            var hls = ov._hls || new Hls(hlsOpts);
+            if (ov._hls) { try { ov._hls.destroy(); } catch (e) {} ov._hls = null; }
+            var hls = new Hls(hlsOpts);
             ov._hls = hls;
             hls.loadSource(mediaSrc);
             if (!hls.media) hls.attachMedia(video);
@@ -1144,7 +1152,7 @@
       } else {
         if (ov._hls) { try { ov._hls.destroy(); } catch (e) {} ov._hls = null; }
         video.src = mediaSrc;
-        video.addEventListener('loadedmetadata', applyNativeAudio);
+        video.addEventListener('loadedmetadata', applyNativeAudio, { once: true });
         afterSeek();
       }
     }

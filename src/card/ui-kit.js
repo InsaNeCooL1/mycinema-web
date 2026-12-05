@@ -212,7 +212,7 @@
       const val = d.vote_average * 10;
       const b = el('span', 'rating-tmdb');
       b.title = 'TMDB';
-      b.innerHTML = `${RATING_CHIPS.tmdb}<span class="${getTempClass(val)}">${d.vote_average.toFixed(1)}</span>`;
+      b.innerHTML = `${RATING_CHIPS.tmdb}<span class="${getTempClass(val)}">${(Number(d.vote_average) || 0).toFixed(1)}</span>`;
       ratingsWrap.append(b);
     }
     if (ctx.omdb) {
@@ -250,7 +250,10 @@
     if (r.type === 'tv') {
       const isWatching = s.status === 'watching';
       const watchBtn = el('button', 'title-watch-btn' + (isWatching ? ' active' : ''), 'Дивлюсь');
-      watchBtn.onclick = () => { update(r, { status: isWatching ? null : 'watching' }); };
+      watchBtn.onclick = () => {
+        const cur = (typeof lib !== 'undefined' && lib[r.key]) ? lib[r.key] : {};
+        update(r, { status: cur.status === 'watching' ? null : 'watching' });
+      };
       metaRow2.append(watchBtn);
     }
     if (metaRow2.children.length > 0) wrap.append(metaRow2);
@@ -400,6 +403,7 @@
         if (((lib[r.key] || {}).status || '') === val) return;
         const cur = lib[r.key] || {};
         let eps = cur.watchedEpisodes || [];
+        if (r.type === 'tv' && !val && eps.length && !confirm('Скинути статус і стерти прогрес серій (' + eps.length + ')?')) return;
         if (r.type === 'tv' && !val) eps = [];
         update(r, { status: val || null, watchedEpisodes: eps });
         paint();
@@ -432,7 +436,10 @@
       b.onclick = () => {
         const newStatus = s.status === val ? null : val;
         let newEps = s.watchedEpisodes || [];
-        if (r.type === 'tv' && (newStatus === 'planned' || newStatus === 'dropped' || newStatus === null)) { newEps = []; }
+        if (r.type === 'tv' && (newStatus === 'planned' || newStatus === 'dropped' || newStatus === null) && newEps.length) {
+          if (!confirm('Скинути статус і стерти прогрес серій (' + newEps.length + ')?')) return;
+          newEps = [];
+        }
         update(r, { status: newStatus, watchedEpisodes: newEps });
       };
       wrap.append(b);

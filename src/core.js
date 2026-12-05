@@ -1441,7 +1441,12 @@ function setKbdNavEnabled(on) {
       });
     };
     observer = new MutationObserver((mutations) => {
-      mutations.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) pendingNodes.add(n); }));
+      mutations.forEach(m => m.addedNodes.forEach(n => {
+        if (n.nodeType !== 1) return;
+        if (n.classList.contains('ripple')) return;
+        // ignore images/logos and any subtree that can't contain focusable targets
+        if (n.matches(selectors) || n.querySelector(selectors)) pendingNodes.add(n);
+      }));
       if (!a11yFrame) a11yFrame = requestAnimationFrame(flushNodes);
     });
     observer.observe(document.body, { childList: true, subtree: true });
